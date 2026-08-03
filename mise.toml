@@ -1,0 +1,5 @@
+[tools]
+node = "26"
+
+[hooks]
+postinstall = "corepack enable"

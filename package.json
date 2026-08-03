@@ -1,22 +1,33 @@
 {
   "name": "kiddo-place",
-  "main": "expo-router/entry",
   "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
+  },
   "dependencies": {
-    "@expo/ui": "~57.0.8",
-    "expo": "~57.0.9",
-    "expo-constants": "~57.0.8",
-    "expo-device": "~57.0.1",
-    "expo-font": "~57.0.1",
-    "expo-glass-effect": "~57.0.1",
-    "expo-image": "~57.0.1",
-    "expo-linking": "~57.0.4",
-    "expo-router": "~57.0.9",
-    "expo-splash-screen": "~57.0.5",
-    "expo-status-bar": "~57.0.1",
-    "expo-symbols": "~57.0.1",
-    "expo-system-ui": "~57.0.2",
-    "expo-web-browser": "~57.0.2",
+    "@expo/ui": "57.0.8",
+    "expo": "57.0.9",
+    "expo-constants": "57.0.8",
+    "expo-device": "57.0.1",
+    "expo-font": "57.0.1",
+    "expo-glass-effect": "57.0.1",
+    "expo-image": "57.0.1",
+    "expo-linking": "57.0.4",
+    "expo-router": "57.0.9",
+    "expo-splash-screen": "57.0.5",
+    "expo-status-bar": "57.0.1",
+    "expo-symbols": "57.0.1",
+    "expo-system-ui": "57.0.2",
+    "expo-web-browser": "57.0.2",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.2",
@@ -29,15 +40,10 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
+    "eslint-config-expo": "^57.0.1",
+    "oxfmt": "^0.61.0",
+    "oxlint": "^1.76.0",
     "typescript": "~6.0.3"
   },
-  "scripts": {
-    "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "lint": "expo lint"
-  },
-  "private": true
+  "packageManager": "pnpm@11.19.0+sha512.7881f3ed590d472c4a955e2b88b2121791116066dcc88cbca3849ec9b60f1bbaa6d2ccb221fa91da4e1c65bef2bcbe379365aea7ac539c7bf86dedc3a1b22dce"
 }
