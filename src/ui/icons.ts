@@ -64,4 +64,9 @@ export const icons = {
     android: "search",
     web: "search",
   },
+  phone: {
+    ios: "phone.fill",
+    android: "phone",
+    web: "phone",
+  },
 } as const
