@@ -1,5 +1,6 @@
-import { useState, type PropsWithChildren } from "react"
+import { type PropsWithChildren } from "react"
 import { ScrollView, type ScrollViewProps } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 export function ScrollScreen({
   children,
@@ -7,17 +8,16 @@ export function ScrollScreen({
   style,
   ...props
 }: PropsWithChildren<ScrollViewProps>) {
-  const [viewportHeight, setViewportHeight] = useState(0)
+  const insets = useSafeAreaInsets()
 
   return (
     <ScrollView
       {...props}
       style={[{ flex: 1 }, style]}
       contentContainerStyle={[
-        { minHeight: viewportHeight },
         contentContainerStyle,
+        { paddingBottom: insets.bottom + 24 },
       ]}
-      onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}
     >
       {children}
     </ScrollView>

@@ -20,6 +20,7 @@ import { formatAuthError } from "@/lib/auth"
 import { createCheckIn } from "@/lib/data"
 import type { Place } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
+import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
 import { Checkbox } from "@/ui/checkbox"
 import {
@@ -319,8 +320,16 @@ export default function CheckIn() {
 
           <View style={{ height: 20 }} />
 
-          <Pressable
-            disabled={!selectedPlace || handleSubmit.isPending}
+          <AppButton
+            title={
+              handleSubmit.isPending
+                ? "Checking in"
+                : selectedPlace
+                  ? `Check in at ${selectedPlace.name}`
+                  : "Select a place to check in"
+            }
+            loading={handleSubmit.isPending}
+            disabled={!selectedPlace}
             onPress={() => {
               if (selectedPlace) {
                 handleSubmit.mutate({
@@ -330,36 +339,8 @@ export default function CheckIn() {
                 })
               }
             }}
-            style={[
-              {
-                minHeight: 54,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: 16,
-                backgroundColor: "#6FDC3D",
-                paddingHorizontal: 18,
-              },
-              (!selectedPlace || handleSubmit.isPending) && {
-                backgroundColor: "#FFFFFF18",
-              },
-            ]}
-          >
-            <AppText
-              weight="semibold"
-              style={[
-                { color: "#10210E", textAlign: "center" },
-                (!selectedPlace || handleSubmit.isPending) && {
-                  color: colors.background,
-                },
-              ]}
-            >
-              {handleSubmit.isPending
-                ? "Checking in..."
-                : selectedPlace
-                  ? `Check in at ${selectedPlace.name}`
-                  : "Select a place to check in"}
-            </AppText>
-          </Pressable>
+            style={{ paddingHorizontal: 18 }}
+          />
         </BottomSheetScrollView>
       </BottomSheet>
     </View>

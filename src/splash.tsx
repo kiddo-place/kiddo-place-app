@@ -1,14 +1,16 @@
-import { SplashScreen } from "expo-router"
+import { SplashScreen, useRootNavigationState } from "expo-router"
+import { useEffect } from "react"
 
 import { useAuth } from "@/providers/auth-provider"
 
-SplashScreen.preventAutoHideAsync()
-
 export function SplashScreenController() {
   const { loading } = useAuth()
-  if (!loading) {
-    SplashScreen.hideAsync()
-  }
+  const rootNavigationState = useRootNavigationState()
+  const navigationReady = Boolean(rootNavigationState?.key)
+
+  useEffect(() => {
+    if (!loading && navigationReady) void SplashScreen.hideAsync()
+  }, [loading, navigationReady])
 
   return null
 }

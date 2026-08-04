@@ -1,4 +1,12 @@
 export const colors = {
   white: "#EAF1FB",
   background: "#0d1526",
+  cyan: "#3DDCFF",
+  cyanLight: "#8DEBFF",
+  lime: "#6FDC3D",
+  limeLight: "#A9F27E",
+  yellow: "#FFC93D",
+  muted: "#8B98B2",
+  soft: "#C8D3E7",
+  card: "#FFFFFF08",
 }

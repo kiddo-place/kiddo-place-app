@@ -1,234 +1,192 @@
-import { RefreshControl, Text, View, Button } from "react-native"
+import { useMutation } from "@tanstack/react-query"
+import { useHeaderHeight } from "expo-router/react-navigation"
+import { useState } from "react"
+import {
+  Alert,
+  RefreshControl,
+  SectionList,
+  StyleSheet,
+  View,
+} from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { styles } from "@/components/screen"
 import { useFeed } from "@/data/feed"
 import { formatAuthError } from "@/lib/auth"
 import { checkout } from "@/lib/data"
 import type { FeedItem } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
-import { AppText } from "@/ui/app-text"
-import { Card } from "@/ui/card"
-import { ScrollScreen } from "@/ui/scroll-screen"
+import { FeedCard } from "@/ui/feed-card"
+import { FeedEmptyState } from "@/ui/feed-empty-state"
+import { FeedIntro } from "@/ui/feed-intro"
+import { ListHeader } from "@/ui/list-header"
+import { SectionHeading } from "@/ui/section-heading"
+import { colors } from "@/ui/theme"
 
-function dateLabel(timestamp: FeedItem["checkedInAt"]) {
-  return timestamp?.toDate().toLocaleString() ?? "Just now"
+type FeedSection = {
+  title: string
+  color?: "green" | "blue"
+  count?: number
+  data: FeedItem[]
 }
 
 export default function Feed() {
   const { firebaseUser } = useAuth()
-
+  const headerHeight = useHeaderHeight()
   const feedQuery = useFeed()
+  const insets = useSafeAreaInsets()
+  const [isRefreshing, setIsRefreshing] = useState(false)
 
-  async function checkOut(checkInId: string) {
+  async function refreshFeed() {
+    setIsRefreshing(true)
     try {
-      await checkout(checkInId)
-    } catch (checkoutError) {
-      alert(formatAuthError(checkoutError))
+      await feedQuery.refetch()
+    } finally {
+      setIsRefreshing(false)
     }
   }
 
-  return (
-    <ScrollScreen
-      refreshControl={
-        <RefreshControl
-          refreshing={feedQuery.isRefetching}
-          onRefresh={() => void feedQuery.refetch()}
-        />
-      }
-    >
-      <View style={{ gap: 16, paddingVertical: 16 }}>
-        {!!feedQuery.error && (
-          <Text style={styles.error}>{formatAuthError(feedQuery.error)}</Text>
-        )}
+  const handleCheckout = useMutation({
+    mutationFn: (checkInId: string) => checkout(checkInId),
+    onError: (error) => {
+      Alert.alert("Could not check out", formatAuthError(error))
+    },
+  })
 
-        {!!feedQuery.data?.currentUserCheckin && (
-          <View style={{ paddingHorizontal: 16 }}>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 8,
-                marginBottom: 12,
-              }}
-            >
-              <Dot color="blue" />
-              <AppText weight="semibold" style={{ fontSize: 17 }}>
-                You are checked in
-              </AppText>
-            </View>
-            <FeedCard
-              key={feedQuery.data.currentUserCheckin.checkInId}
-              item={feedQuery.data.currentUserCheckin}
-              currentUserId={firebaseUser?.uid}
-              onCheckOut={checkOut}
-            />
-          </View>
-        )}
+  function confirmCheckout(checkInId: string) {
+    Alert.alert(
+      "Check out?",
+      "This will show your friends they shouldn't bother to join anymore.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Check out",
+          style: "destructive",
+          onPress: () => handleCheckout.mutate(checkInId),
+        },
+      ],
+    )
+  }
 
-        {!!feedQuery.data?.activeFriendCheckins.length && (
-          <View style={{ paddingHorizontal: 16 }}>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 8,
-                marginBottom: 12,
-              }}
-            >
-              <Dot color="green" />
-              <AppText weight="semibold" style={{ fontSize: 17 }}>
-                Active friends
-              </AppText>
-            </View>
-            {feedQuery.data?.activeFriendCheckins.map((checkin) => (
-              <View key={checkin.checkInId} style={{ marginBottom: 12 }}>
-                <FeedCard item={checkin} currentUserId={firebaseUser?.uid} />
-              </View>
-            ))}
-          </View>
-        )}
-
-        {!!feedQuery.data?.pastCheckins.length && (
-          <View style={{ paddingHorizontal: 16 }}>
-            <View
-              style={{
-                marginBottom: 12,
-              }}
-            >
-              <AppText
-                weight="semibold"
-                style={{ fontSize: 17, color: "#7D8BAB" }}
-              >
-                Past check-ins
-              </AppText>
-            </View>
-
-            {feedQuery.data.pastCheckins.map((checkin) => (
-              <View key={checkin.checkInId} style={{ marginBottom: 12 }}>
-                <FeedCard item={checkin} currentUserId={firebaseUser?.uid} />
-              </View>
-            ))}
-          </View>
-        )}
-      </View>
-    </ScrollScreen>
+  const data = feedQuery.data
+  const hasFeedItems = Boolean(
+    data?.currentUserCheckin ||
+    data?.activeFriendCheckins.length ||
+    data?.pastCheckins.length,
   )
-}
-
-function FeedCard({
-  item,
-  currentUserId,
-  onCheckOut,
-}: {
-  item: FeedItem
-  currentUserId?: string
-  onCheckOut?: (checkInId: string) => void
-}) {
-  const isCurrentUser = item.ownerId === currentUserId
+  const sections = (
+    [
+      data?.currentUserCheckin
+        ? {
+            title: "Your check-in",
+            color: "blue",
+            data: [data.currentUserCheckin],
+          }
+        : undefined,
+      data?.activeFriendCheckins.length
+        ? {
+            title: "Friends nearby",
+            color: "green",
+            count: data.activeFriendCheckins.length,
+            data: data.activeFriendCheckins,
+          }
+        : undefined,
+      data?.pastCheckins.length
+        ? {
+            title: "Past check-ins",
+            data: data.pastCheckins,
+          }
+        : undefined,
+    ] as (FeedSection | undefined)[]
+  ).filter((section): section is FeedSection => section !== undefined)
 
   return (
-    <View
-      style={{
-        opacity: item.status === "checkedOut" ? 0.6 : 1,
-      }}
-    >
-      <Card
-        variant={
-          item.status === "active" && isCurrentUser
-            ? "glow"
-            : item.status === "active"
-              ? "highlight"
-              : "gray"
-        }
-      >
-        <AppText style={{ fontSize: 15 }}>
-          <AppText weight="semibold">{item.ownerDisplayName}</AppText>
-          {item.status === "active" && (
-            <View style={{ paddingBottom: 3, paddingStart: 6, paddingEnd: 3 }}>
-              <Dot color="green" size="sm" />
-            </View>
-          )}
-          <AppText style={{ color: "#7D8BAB" }}> at </AppText>
-          <AppText weight="medium">{item.location.name}</AppText>
-        </AppText>
-        <AppText style={{ fontSize: 13, marginTop: 4 }}>
-          {item.children.length > 0 && (
-            <AppText style={{ color: "#7D8BAB" }}>
-              with {item.children.join(", ")}
-              {"  •  "}
-            </AppText>
-          )}
-          {item.status === "active" && (
-            <AppText style={{ color: "#6FDC3D" }}>
-              {dateLabel(item.checkedInAt)}
-            </AppText>
-          )}
-          {item.status === "checkedOut" && item.checkedOutAt && (
-            <AppText style={{ color: "#7D8BAB" }}>
-              Ended {dateLabel(item.checkedOutAt)}
-            </AppText>
-          )}
-        </AppText>
-        <AppText style={{ fontSize: 13, color: "#7D8BAB", marginTop: 2 }}>
-          {item.location.address}
-        </AppText>
-        {!!item.note && (
-          <AppText
-            style={{
-              fontSize: 15,
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              backgroundColor: "#FFFFFF13",
-              borderColor: "#FFFFFF33",
-              color: "#CDD7EC",
-              borderWidth: 1,
-              marginTop: 8,
-              borderRadius: 14,
-              borderTopStartRadius: 4,
-            }}
-          >
-            {item.note}
-          </AppText>
-        )}
-        {item.ownerId === currentUserId && item.status === "active" && (
-          <View style={{ marginTop: 20 }}>
-            <Button
-              onPress={() => onCheckOut?.(item.checkInId)}
-              title="Check out"
+    <View style={styles.screen}>
+      <SectionList<FeedItem, FeedSection>
+        style={styles.list}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: headerHeight, paddingBottom: insets.bottom + 24 },
+        ]}
+        sections={sections}
+        keyExtractor={(item) => item.checkInId}
+        renderItem={({ item }) => (
+          <View style={styles.cardContainer}>
+            <FeedCard
+              item={item}
+              currentUserId={firebaseUser?.uid}
+              onCheckOut={() => confirmCheckout(item.checkInId)}
             />
           </View>
         )}
-      </Card>
+        renderSectionHeader={({ section }) => (
+          <View style={styles.sectionHeader}>
+            <SectionHeading
+              label={section.title}
+              color={section.color}
+              count={section.count}
+            />
+          </View>
+        )}
+        ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
+        SectionSeparatorComponent={() => (
+          <View style={styles.sectionSeparator} />
+        )}
+        ListHeaderComponent={
+          <ListHeader
+            intro={<FeedIntro />}
+            error={
+              feedQuery.error ? formatAuthError(feedQuery.error) : undefined
+            }
+            errorTitle="The feed is taking a break"
+            pending={feedQuery.isPending}
+            pendingTitle="Finding your circle"
+            pendingDetail="Loading the latest check-ins..."
+          />
+        }
+        ListEmptyComponent={
+          feedQuery.isSuccess && !hasFeedItems ? <FeedEmptyState /> : null
+        }
+        initialNumToRender={8}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing || feedQuery.isRefetching}
+            onRefresh={() => void refreshFeed()}
+            colors={[colors.lime, colors.cyan]}
+            tintColor={colors.lime}
+            progressBackgroundColor={colors.background}
+            progressViewOffset={headerHeight}
+          />
+        }
+      />
     </View>
   )
 }
 
-function Dot({
-  color,
-  size = "md",
-}: {
-  color: "green" | "blue"
-  size?: "sm" | "md"
-}) {
-  const hex = {
-    green: "#6FDC3D",
-    blue: "#3DDCFF",
-  }[color]
-  const px = {
-    sm: 6,
-    md: 7,
-  }[size]
-
-  return (
-    <View
-      style={{
-        borderRadius: "50%",
-        width: px,
-        height: px,
-        top: 1,
-        backgroundColor: hex,
-        boxShadow: `0 0 0 ${px / 2}px ${hex}33`,
-      }}
-    />
-  )
-}
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  list: {
+    backgroundColor: colors.background,
+  },
+  content: {
+    paddingBottom: 36,
+  },
+  cardContainer: {
+    paddingHorizontal: 16,
+  },
+  sectionHeader: {
+    marginTop: 24,
+    paddingHorizontal: 16,
+  },
+  itemSeparator: {
+    height: 12,
+  },
+  sectionSeparator: {
+    height: 12,
+  },
+})

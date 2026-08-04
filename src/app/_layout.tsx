@@ -2,7 +2,7 @@ import { QueryClientProvider, focusManager } from "@tanstack/react-query"
 import { DarkTheme, Stack, ThemeProvider } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
 import { useEffect } from "react"
-import { AppState, AppStateStatus } from "react-native"
+import { AppState, AppStateStatus, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 
 import { AuthProvider, useAuth } from "@/providers/auth-provider"
@@ -42,26 +42,34 @@ export default function TabLayout() {
 
 function RootNavigator() {
   const { firebaseUser, profile, loading } = useAuth()
-  if (loading) return null
 
   const isLoggedInUser = !!firebaseUser && !!profile
   const isOnboarding = !!firebaseUser && !profile
   const isUnauthed = !firebaseUser
 
   return (
-    <Stack
-      screenOptions={{ contentStyle: { backgroundColor: colors.background } }}
-    >
-      <Stack.Protected guard={isLoggedInUser}>
-        <Stack.Screen name="(app)" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={isOnboarding}>
-        <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={isUnauthed}>
-        <Stack.Screen name="(sign-in)" options={{ headerShown: false }} />
-      </Stack.Protected>
-    </Stack>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      {!loading && (
+        <Stack
+          screenOptions={{
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
+          <Stack.Protected guard={isLoggedInUser}>
+            <Stack.Screen name="(app)" options={{ headerShown: false }} />
+          </Stack.Protected>
+          <Stack.Protected guard={isOnboarding}>
+            <Stack.Screen
+              name="(onboarding)"
+              options={{ headerShown: false }}
+            />
+          </Stack.Protected>
+          <Stack.Protected guard={isUnauthed}>
+            <Stack.Screen name="(sign-in)" options={{ headerShown: false }} />
+          </Stack.Protected>
+        </Stack>
+      )}
+    </View>
   )
 }
 

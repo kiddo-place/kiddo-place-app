@@ -1,39 +1,177 @@
-import { Stack, useRouter } from "expo-router"
-import { Linking, Button, Text } from "react-native"
+import { useRouter } from "expo-router"
+import { useHeaderHeight } from "expo-router/react-navigation"
+import { SymbolView, type SymbolViewProps } from "expo-symbols"
+import { Alert, Linking, Pressable, SectionList, View } from "react-native"
 
-import { Screen, SectionTitle, Title } from "@/components/screen"
 import { firebaseAuth } from "@/lib/auth"
+import { AppText } from "@/ui/app-text"
 import { colors } from "@/ui/theme"
+
+type SettingItem = {
+  label: string
+  icon: SymbolViewProps["name"]
+  onPress: () => void
+  destructive?: boolean
+  chevron?: boolean
+}
+
+const chevronIcon = {
+  ios: "chevron.right",
+  android: "chevron_right",
+  web: "chevron_right",
+} satisfies SymbolViewProps["name"]
+
+const debugIcon = {
+  ios: "ladybug.fill",
+  android: "bug_report",
+  web: "bug_report",
+} satisfies SymbolViewProps["name"]
 
 export default function Settings() {
   const router = useRouter()
+  const headerHeight = useHeaderHeight()
+  const sections: { title: string; data: SettingItem[] }[] = [
+    {
+      title: "Account",
+      data: [
+        {
+          label: "Profile",
+          icon: {
+            ios: "person.crop.circle",
+            android: "person",
+            web: "person",
+          },
+          onPress: () => router.push("/(app)/settings/profile" as never),
+          chevron: true,
+        },
+        {
+          label: "Sign out",
+          icon: {
+            ios: "rectangle.portrait.and.arrow.right",
+            android: "logout",
+            web: "logout",
+          },
+          onPress: () =>
+            Alert.alert(
+              "Sign out?",
+              "You can log in again with your previous sign in method.",
+              [
+                {
+                  text: "Cancel",
+                  style: "cancel",
+                },
+                {
+                  text: "Sign out",
+                  style: "destructive",
+                  onPress: () => firebaseAuth.signOut(),
+                },
+              ],
+            ),
+          destructive: true,
+        },
+      ],
+    },
+    {
+      title: "About",
+      data: [
+        {
+          label: "Contact",
+          icon: {
+            ios: "envelope",
+            android: "mail",
+            web: "mail",
+          },
+          onPress: () => void Linking.openURL("mailto:kontakt@kiddo.place"),
+        },
+      ],
+    },
+    ...(__DEV__
+      ? [
+          {
+            title: "Developer",
+            data: [
+              {
+                label: "Debug",
+                icon: debugIcon,
+                onPress: () => router.push("/(app)/settings/debug" as never),
+                chevron: true,
+              },
+            ],
+          },
+        ]
+      : []),
+  ]
 
   return (
-    <Screen>
-      <Stack.Screen
-        options={{
-          title: "Settings",
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <SectionList
+        sections={sections}
+        keyExtractor={(item) => item.label}
+        contentContainerStyle={{
+          paddingTop: headerHeight + 16,
+          paddingHorizontal: 16,
+          paddingBottom: 32,
         }}
+        stickySectionHeadersEnabled={false}
+        renderSectionHeader={({ section }) => (
+          <AppText weight="semibold" style={{ fontSize: 17 }}>
+            {section.title}
+          </AppText>
+        )}
+        renderItem={({ item }) => <SettingsRow item={item} />}
+        SectionSeparatorComponent={() => <View style={{ height: 16 }} />}
+        ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
       />
-      <Title>Settings</Title>
-      <Text>Manage your account and app information.</Text>
-      <SectionTitle>Account</SectionTitle>
-      <Button
-        title="Profile"
-        onPress={() => router.push("/(app)/settings/profile" as never)}
-      />
-      <Button title="Sign out" onPress={() => firebaseAuth.signOut()} />
-      <SectionTitle>About</SectionTitle>
-      <Button
-        title="Licenses"
-        onPress={() => router.push("/(app)/settings/licenses" as never)}
-      />
-      <Button
-        title="Contact"
-        onPress={() => void Linking.openURL("mailto:kontakt@kiddo.place")}
-      />
-    </Screen>
+    </View>
+  )
+}
+
+function SettingsRow({ item }: { item: SettingItem }) {
+  const tintColor = item.destructive ? "#FF7A8A" : colors.white
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={item.label}
+      onPress={item.onPress}
+      style={({ pressed }) => [
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+          minHeight: 66,
+          paddingHorizontal: 12,
+          borderRadius: 18,
+          backgroundColor: pressed ? "#FFFFFF14" : "#FFFFFF08",
+          transform: pressed ? [{ scale: 0.99 }] : [],
+        },
+      ]}
+    >
+      <View
+        style={{
+          alignItems: "center",
+          justifyContent: "center",
+          width: 38,
+          height: 38,
+          borderRadius: 12,
+          backgroundColor: item.destructive ? "#FF7A8A18" : "#3DDCFF18",
+        }}
+      >
+        <SymbolView name={item.icon} size={20} tintColor={tintColor} />
+      </View>
+      <AppText
+        weight="medium"
+        style={{
+          flex: 1,
+          color: item.destructive ? "#FF9AA6" : colors.white,
+          fontSize: 16,
+        }}
+      >
+        {item.label}
+      </AppText>
+      {item.chevron && (
+        <SymbolView name={chevronIcon} size={18} tintColor="#8B98B2" />
+      )}
+    </Pressable>
   )
 }

@@ -1,0 +1,90 @@
+import { StyleSheet, View } from "react-native"
+
+import type { FriendRequest } from "@/lib/types"
+
+import { AppButton } from "./app-button"
+import { AppText } from "./app-text"
+import { ChildrenSummary } from "./children-summary"
+import { icons } from "./icons"
+import { PersonAvatar } from "./person-avatar"
+import { colors } from "./theme"
+
+export function FriendRequestCard({
+  request,
+  onAccept,
+  onIgnore,
+}: {
+  request: FriendRequest
+  onAccept: () => void
+  onIgnore: () => void
+}) {
+  return (
+    <View style={styles.card}>
+      <View style={styles.header}>
+        <PersonAvatar displayName={request.requesterDisplayName} />
+        <View style={styles.identity}>
+          <AppText weight="semibold" style={styles.name}>
+            {request.requesterDisplayName}
+          </AppText>
+          <AppText style={styles.subtitle}>Wants to join your circle</AppText>
+        </View>
+      </View>
+
+      <ChildrenSummary names={request.requesterChildren} color="green" />
+
+      <View style={styles.actions}>
+        <AppButton
+          title="Accept"
+          variant="primary"
+          icon={icons.accept}
+          accessibilityLabel={`Accept ${request.requesterDisplayName}`}
+          onPress={onAccept}
+          style={styles.actionButton}
+        />
+        <AppButton
+          title="Ignore"
+          variant="secondary"
+          accessibilityLabel={`Ignore ${request.requesterDisplayName}`}
+          onPress={onIgnore}
+          style={styles.actionButton}
+        />
+      </View>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  card: {
+    padding: 18,
+    borderWidth: 1,
+    borderColor: "#3DDCFF35",
+    borderRadius: 23,
+    backgroundColor: "#3DDCFF08",
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  identity: {
+    flex: 1,
+    gap: 3,
+  },
+  name: {
+    color: colors.white,
+    fontSize: 18,
+  },
+  subtitle: {
+    color: colors.muted,
+    fontSize: 14,
+    lineHeight: 19,
+  },
+  actions: {
+    flexDirection: "row",
+    gap: 9,
+    marginTop: 18,
+  },
+  actionButton: {
+    flex: 1,
+  },
+})
