@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query"
-import { Link, Stack, useRouter } from "expo-router"
+import { Stack, useRouter } from "expo-router"
 import { SymbolView } from "expo-symbols"
 import { useState } from "react"
 import { Alert, Button, Pressable, View } from "react-native"

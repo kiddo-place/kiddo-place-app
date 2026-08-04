@@ -1766,3 +1766,6 @@ INFO: Detected non-HTTP/2 connection.
 [debug] [2026-08-04T20:29:57.208Z] [worker-europe-west3-sendFriendRequest-f5e83f3f-d734-4bcf-8609-71c74f99039b]: IDLE {"metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west3-sendFriendRequest"},"extension":{},"message":"[worker-europe-west3-sendFriendRequest-f5e83f3f-d734-4bcf-8609-71c74f99039b]: IDLE"}}
 [debug] [2026-08-04T20:29:57.208Z] Finishing up request with event=close {"metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west3-sendFriendRequest"},"extension":{},"message":"Finishing up request with event=close"}}
 [debug] [2026-08-04T20:29:57.209Z] [work-queue] {"queuedWork":[],"queueLength":0,"runningWork":[],"workRunningCount":0}
+[debug] [2026-08-04T20:30:24.837Z] Aug 04, 2026 10:30:24 PM io.gapi.emulators.netty.HttpVersionRoutingHandler channelRead
+INFO: Detected non-HTTP/2 connection.
+ {"metadata":{"emulator":{"name":"firestore"},"message":"Aug 04, 2026 10:30:24 PM io.gapi.emulators.netty.HttpVersionRoutingHandler channelRead\nINFO: Detected non-HTTP/2 connection.\n"}}
