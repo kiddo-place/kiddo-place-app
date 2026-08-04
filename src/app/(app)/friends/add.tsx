@@ -9,9 +9,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { formatAuthError } from "@/lib/auth"
 import { sendFriendRequest } from "@/lib/data"
 import { AddFriendIntro } from "@/ui/add-friend-intro"
-import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
-import { AppTextInput } from "@/ui/app-text-input"
+import { FriendCodeForm } from "@/ui/friend-code-form"
 import { icons } from "@/ui/icons"
 import { colors } from "@/ui/theme"
 
@@ -40,8 +39,6 @@ export default function AddFriend() {
       Alert.alert("Could not add friend", formatAuthError(error))
     },
   })
-
-  const canSubmit = Boolean(code.trim())
 
   return (
     <View style={styles.screen}>
@@ -80,53 +77,12 @@ export default function AddFriend() {
         <AddFriendIntro />
 
         {!handleAddFriends.isSuccess && (
-          <View style={styles.formCard}>
-            <View style={styles.formHeading}>
-              <View style={styles.formIcon}>
-                <SymbolView
-                  name={icons.code}
-                  size={19}
-                  tintColor={colors.yellow}
-                />
-              </View>
-              <View style={styles.formHeadingCopy}>
-                <AppText weight="semibold" style={styles.formTitle}>
-                  Enter their code
-                </AppText>
-                <AppText style={styles.formSubtitle}>
-                  Ask your friend to share their kiddo.place code.
-                </AppText>
-              </View>
-            </View>
-
-            <AppTextInput
-              value={code}
-              onChangeText={setCode}
-              placeholder="KIDDO7"
-              placeholderTextColor="#60708D"
-              autoCapitalize="characters"
-              keyboardType="default"
-              autoCorrect={false}
-              maxLength={12}
-              returnKeyType="send"
-              onSubmitEditing={() => {
-                if (canSubmit && !handleAddFriends.isPending) {
-                  handleAddFriends.mutate(code.trim())
-                }
-              }}
-              style={styles.input}
-            />
-
-            <AppButton
-              title="Send friend request"
-              icon={icons.send}
-              loading={handleAddFriends.isPending}
-              accessibilityLabel="Send friend request"
-              disabled={!canSubmit || handleAddFriends.isPending}
-              onPress={() => handleAddFriends.mutate(code.trim())}
-              style={styles.submitButton}
-            />
-          </View>
+          <FriendCodeForm
+            code={code}
+            onChangeCode={setCode}
+            busy={handleAddFriends.isPending}
+            onSubmit={(friendCode) => handleAddFriends.mutate(friendCode)}
+          />
         )}
 
         <View style={styles.infoCard}>
@@ -153,53 +109,6 @@ const styles = StyleSheet.create({
   },
   content: {
     gap: 16,
-  },
-  formCard: {
-    marginHorizontal: 16,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: "#FFFFFF1C",
-    borderRadius: 23,
-    backgroundColor: "#FFFFFF08",
-  },
-  formHeading: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  formIcon: {
-    alignItems: "center",
-    justifyContent: "center",
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    backgroundColor: "#FFC93D18",
-  },
-  formHeadingCopy: {
-    flex: 1,
-    gap: 3,
-  },
-  formTitle: {
-    color: colors.white,
-    fontSize: 18,
-  },
-  formSubtitle: {
-    color: colors.muted,
-    fontSize: 14,
-    lineHeight: 19,
-  },
-  input: {
-    minHeight: 58,
-    marginTop: 20,
-    borderColor: "#3DDCFF55",
-    borderRadius: 16,
-    backgroundColor: "#0D1526",
-    fontSize: 22,
-    letterSpacing: 2.5,
-    textAlign: "center",
-  },
-  submitButton: {
-    marginTop: 14,
   },
   infoCard: {
     marginHorizontal: 16,

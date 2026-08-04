@@ -1,11 +1,18 @@
+import { useMutation } from "@tanstack/react-query"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useState } from "react"
-import { Button, Text, TextInput } from "react-native"
+import { Alert, StyleSheet, View } from "react-native"
 
-import { Screen, Title, styles } from "@/components/screen"
 import { formatAuthError } from "@/lib/auth"
 import { createProfile } from "@/lib/data"
 import { useAuth } from "@/providers/auth-provider"
+import { AppButton } from "@/ui/app-button"
+import { AppText } from "@/ui/app-text"
+import { AuthShell } from "@/ui/auth-shell"
+import { icons } from "@/ui/icons"
+import { OnboardingHeader } from "@/ui/onboarding-header"
+import { ProfileForm } from "@/ui/profile-form"
+import { colors } from "@/ui/theme"
 
 export default function ProfileOnboarding() {
   const router = useRouter()
@@ -14,68 +21,102 @@ export default function ProfileOnboarding() {
   const [displayName, setDisplayName] = useState(
     firebaseUser?.displayName ?? "",
   )
-  const [children, setChildren] = useState([""])
-  const [error, setError] = useState("")
-  const [busy, setBusy] = useState(false)
+  const [childNames, setChildNames] = useState([""])
 
-  function updateChild(index: number, name: string) {
-    setChildren((current) =>
+  const normalizedInviteCode = Array.isArray(inviteCode)
+    ? inviteCode[0]
+    : inviteCode
+
+  const finishOnboarding = useMutation({
+    mutationFn: () =>
+      createProfile({
+        inviteCode: normalizedInviteCode ?? "",
+        displayName: displayName.trim(),
+        children: childNames.map((child) => child.trim()).filter(Boolean),
+      }),
+    onSuccess: async () => {
+      await refreshProfile()
+      router.replace("/(app)" as never)
+    },
+    onError: (error) => {
+      Alert.alert("Could not create profile", formatAuthError(error))
+    },
+  })
+
+  function handleChangeChild(index: number, name: string) {
+    setChildNames((current) =>
       current.map((child, childIndex) => (childIndex === index ? name : child)),
     )
   }
 
-  function addChild() {
-    if (children.length < 12) setChildren((current) => [...current, ""])
-  }
-
-  async function finishOnboarding() {
-    setError("")
-    setBusy(true)
-    try {
-      await createProfile({
-        inviteCode: Array.isArray(inviteCode) ? inviteCode[0] : inviteCode,
-        displayName,
-        children: children.map((child) => child.trim()).filter(Boolean),
-      })
-      await refreshProfile()
-      router.replace("/(app)" as never)
-    } catch (createError) {
-      setError(formatAuthError(createError))
-    } finally {
-      setBusy(false)
+  function handleAddChild() {
+    if (childNames.length < 12) {
+      setChildNames((current) => [...current, ""])
     }
   }
 
+  function handleRemoveChild(index: number) {
+    setChildNames((current) =>
+      current.filter((_, childIndex) => childIndex !== index),
+    )
+  }
+
+  const canFinish = Boolean(displayName.trim()) && !finishOnboarding.isPending
+
   return (
-    <Screen>
-      <Title>Your profile</Title>
-      <Text>Tell your friends who they will find at the playground.</Text>
-      <TextInput
-        style={styles.input}
-        value={displayName}
-        onChangeText={setDisplayName}
-        placeholder="Your display name"
-        autoCapitalize="words"
-      />
-      <Text style={styles.sectionTitle}>Children</Text>
-      {children.map((child, index) => (
-        <TextInput
-          key={index}
-          style={styles.input}
-          value={child}
-          onChangeText={(name) => updateChild(index, name)}
-          placeholder={`Child ${index + 1} name`}
+    <AuthShell>
+      <View style={styles.content}>
+        <OnboardingHeader step={2} />
+
+        <View style={styles.heading}>
+          <AppText weight="bold" style={styles.title}>
+            Make it yours.
+          </AppText>
+          <AppText style={styles.description}>
+            Tell your friends who they will find at the playground.
+          </AppText>
+        </View>
+
+        <ProfileForm
+          displayName={displayName}
+          childNames={childNames}
+          horizontalInset={0}
+          autoFocusNewChild
+          onChangeDisplayName={setDisplayName}
+          onChangeChild={handleChangeChild}
+          onAddChild={handleAddChild}
+          onRemoveChild={handleRemoveChild}
         />
-      ))}
-      {children.length < 12 && (
-        <Button title="Add another child" onPress={addChild} />
-      )}
-      <Button
-        title={busy ? "Creating profile..." : "Finish onboarding"}
-        onPress={finishOnboarding}
-        disabled={busy || !displayName.trim()}
-      />
-      {!!error && <Text style={styles.error}>{error}</Text>}
-    </Screen>
+
+        <AppButton
+          title="Finish setup"
+          icon={icons.accept}
+          loading={finishOnboarding.isPending}
+          disabled={!canFinish}
+          onPress={() => finishOnboarding.mutate()}
+        />
+      </View>
+    </AuthShell>
   )
 }
+
+const styles = StyleSheet.create({
+  content: {
+    flex: 1,
+    justifyContent: "center",
+    gap: 25,
+  },
+  heading: {
+    gap: 8,
+  },
+  title: {
+    color: colors.white,
+    fontSize: 32,
+    lineHeight: 38,
+  },
+  description: {
+    color: "#AAB8D0",
+    fontSize: 16,
+    lineHeight: 23,
+  },
+})

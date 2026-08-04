@@ -147,7 +147,11 @@ export default function Feed() {
           />
         }
         ListEmptyComponent={
-          feedQuery.isSuccess && !hasFeedItems ? <FeedEmptyState /> : null
+          feedQuery.isSuccess && !hasFeedItems ? (
+            <View style={{ marginTop: 16 }}>
+              <FeedEmptyState />
+            </View>
+          ) : null
         }
         initialNumToRender={8}
         refreshControl={

@@ -12,6 +12,7 @@ import { AppTextInput } from "@/ui/app-text-input"
 import { AuthBrand } from "@/ui/auth-brand"
 import { AuthShell } from "@/ui/auth-shell"
 import { icons } from "@/ui/icons"
+import { StepIndicator } from "@/ui/step-indicator"
 import { colors } from "@/ui/theme"
 
 type PhoneStep = "phone" | "code"
@@ -77,15 +78,7 @@ export default function PhoneSignIn() {
           />
         </View>
 
-        <View style={styles.progress}>
-          <View style={[styles.progressBar, styles.progressActive]} />
-          <View
-            style={[
-              styles.progressBar,
-              step === "code" && styles.progressActive,
-            ]}
-          />
-        </View>
+        <StepIndicator step={step === "code" ? 2 : 1} total={2} />
 
         {step === "phone" ? (
           <PhoneNumberStep
@@ -269,19 +262,6 @@ const styles = StyleSheet.create({
     minHeight: 42,
     paddingHorizontal: 13,
     borderRadius: 13,
-  },
-  progress: {
-    flexDirection: "row",
-    gap: 7,
-  },
-  progressBar: {
-    flex: 1,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#FFFFFF18",
-  },
-  progressActive: {
-    backgroundColor: colors.cyan,
   },
   stepContent: {
     gap: 21,
