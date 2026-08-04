@@ -1,6 +1,12 @@
 # dependencies
 node_modules/
 
+google-services.json
+GoogleService-Info.plist
+
+firestore-debug.log
+functions/lib/
+
 # Expo
 .expo/
 dist/
@@ -29,6 +35,7 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
 
 # typescript

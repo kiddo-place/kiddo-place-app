@@ -1,2 +1,18 @@
+packages:
+  - functions
+
 allowBuilds:
+  "@firebase/util": true
+  dtrace-provider: true
+  protobufjs: true
+  re2: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@react-native-firebase/app@26.1.0'
+  - '@react-native-firebase/auth@26.1.0'
+  - '@react-native-firebase/firestore@26.1.0'
+  - '@react-native-firebase/functions@26.1.0'
+  - '@react-native-firebase/analytics@26.1.0'
+  - '@react-native-firebase/messaging@26.1.0'
+patchedDependencies:
+  expo-modules-jsi@57.0.4: patches/expo-modules-jsi@57.0.4.patch

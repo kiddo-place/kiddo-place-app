@@ -1,0 +1,20 @@
+{
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "kiddoplace-53c0c",
+    "storage_bucket": "kiddoplace-53c0c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:local",
+        "android_client_info": {
+          "package_name": "place.kiddo.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [{ "current_key": "demo-api-key" }]
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,44 @@
+import type { Timestamp } from "@react-native-firebase/firestore"
+
+export type UserProfile = {
+  displayName: string
+  children: string[]
+  friendCode: string
+  friendCodeNormalized: string
+  createdAt?: Timestamp
+  updatedAt?: Timestamp
+}
+
+export type Friend = {
+  uid: string
+  displayName: string
+  children: string[]
+  addedAt?: Timestamp
+}
+
+export type FriendRequest = {
+  requesterId: string
+  requesterDisplayName: string
+  requesterChildren: string[]
+  createdAt?: Timestamp
+}
+
+export type Place = {
+  id: string
+  name: string
+  address: string
+  latitude: number
+  longitude: number
+}
+
+export type FeedItem = {
+  checkInId: string
+  ownerId: string
+  ownerDisplayName: string
+  children: string[]
+  location: Place
+  note: string
+  status: "active" | "checkedOut"
+  checkedInAt?: Timestamp
+  checkedOutAt?: Timestamp | null
+}
