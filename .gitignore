@@ -4,7 +4,9 @@ node_modules/
 google-services.json
 GoogleService-Info.plist
 
+firebase-debug.log
 firestore-debug.log
+*debug.log
 functions/lib/
 
 # Expo
