@@ -29,6 +29,7 @@ export type Place = {
   address: string
   latitude: number
   longitude: number
+  distanceMeters?: number
 }
 
 export type FeedItem = {

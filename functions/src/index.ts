@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase-admin/app"
 import { FieldValue, getFirestore } from "firebase-admin/firestore"
+import { defineSecret } from "firebase-functions/params"
 import {
   HttpsError,
   onCall,
@@ -11,6 +12,7 @@ initializeApp()
 const db = getFirestore()
 const REGION = "europe-west3"
 const MAX_CHILDREN = 12
+const googlePlacesApiKey = defineSecret("GOOGLE_PLACES_API_KEY")
 
 type Profile = {
   displayName: string
@@ -117,6 +119,254 @@ function friendSnapshot(uid: string, profile: Profile) {
     addedAt: FieldValue.serverTimestamp(),
   }
 }
+
+type PlacesSearch = {
+  query: string
+  latitude: number
+  longitude: number
+}
+
+type GooglePlace = {
+  id?: string
+  displayName?: { text?: string }
+  formattedAddress?: string
+  location?: { latitude?: number; longitude?: number }
+  types?: string[]
+}
+
+type NormalizedPlace = {
+  id: string
+  name: string
+  address: string
+  latitude: number
+  longitude: number
+  distanceMeters: number
+  priority: number
+}
+
+const nearbySearchTerms = ["playground", "park", "library"]
+const MAX_NEARBY_DISTANCE_METERS = 10000
+const addressPlaceTypes = new Set([
+  "intersection",
+  "premise",
+  "route",
+  "street_address",
+  "subpremise",
+])
+
+function parsePlacesSearch(value: unknown): PlacesSearch {
+  if (!value || typeof value !== "object") {
+    throw new HttpsError("invalid-argument", "Choose a search location.")
+  }
+
+  const input = value as Record<string, unknown>
+  const query = typeof input.query === "string" ? input.query.trim() : ""
+  const latitude = input.latitude
+  const longitude = input.longitude
+
+  if (
+    typeof latitude !== "number" ||
+    typeof longitude !== "number" ||
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    throw new HttpsError("invalid-argument", "Choose a valid search location.")
+  }
+
+  return {
+    query: query.slice(0, 120),
+    latitude,
+    longitude,
+  }
+}
+
+async function searchGooglePlaces(
+  apiKey: string,
+  query: string,
+  latitude: number,
+  longitude: number,
+) {
+  let response: Response
+  try {
+    response = await fetch(
+      "https://places.googleapis.com/v1/places:searchText",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Goog-Api-Key": apiKey,
+          "X-Goog-FieldMask":
+            "places.id,places.displayName,places.formattedAddress,places.location,places.types",
+        },
+        body: JSON.stringify({
+          textQuery: query,
+          languageCode: "en",
+          maxResultCount: 10,
+          rankPreference: "DISTANCE",
+          locationBias: {
+            circle: {
+              center: { latitude, longitude },
+              radius: 5000,
+            },
+          },
+        }),
+      },
+    )
+  } catch (error) {
+    console.error("Places API request could not reach Google", error)
+    throw new HttpsError(
+      "unavailable",
+      "The Functions emulator could not reach Google Places.",
+    )
+  }
+
+  if (!response.ok) {
+    const responseText = await response.text()
+    let apiMessage = `HTTP ${response.status}`
+    try {
+      const payload = JSON.parse(responseText) as {
+        error?: { message?: unknown }
+      }
+      if (typeof payload.error?.message === "string") {
+        apiMessage = payload.error.message
+      }
+    } catch {
+      // Keep the HTTP status when Google does not return JSON.
+    }
+    console.error("Places API request failed", response.status, responseText)
+    const errorCode =
+      response.status === 429
+        ? "resource-exhausted"
+        : response.status >= 400 && response.status < 500
+          ? "failed-precondition"
+          : "internal"
+    throw new HttpsError(errorCode, `Google Places: ${apiMessage}`)
+  }
+
+  const payload = (await response.json()) as { places?: GooglePlace[] }
+  return payload.places ?? []
+}
+
+function distanceInMeters(
+  first: { latitude: number; longitude: number },
+  second: { latitude: number; longitude: number },
+) {
+  const earthRadius = 6371000
+  const latitudeDelta = ((second.latitude - first.latitude) * Math.PI) / 180
+  const longitudeDelta = ((second.longitude - first.longitude) * Math.PI) / 180
+  const firstLatitude = (first.latitude * Math.PI) / 180
+  const secondLatitude = (second.latitude * Math.PI) / 180
+  const value =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.sin(longitudeDelta / 2) ** 2 *
+      Math.cos(firstLatitude) *
+      Math.cos(secondLatitude)
+
+  return Math.round(
+    2 * earthRadius * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value)),
+  )
+}
+
+function placePriority(types: string[] = []) {
+  return types.some((type) => type === "park" || type === "playground") ? 0 : 1
+}
+
+function normalizeGooglePlace(
+  place: GooglePlace,
+  origin: { latitude: number; longitude: number },
+): NormalizedPlace | null {
+  const latitude = place.location?.latitude
+  const longitude = place.location?.longitude
+  const name = place.displayName?.text
+
+  if (
+    typeof place.id !== "string" ||
+    typeof name !== "string" ||
+    typeof latitude !== "number" ||
+    typeof longitude !== "number"
+  ) {
+    return null
+  }
+
+  const types = Array.isArray(place.types) ? place.types : []
+  return {
+    id: place.id,
+    name,
+    address: place.formattedAddress ?? "Nearby",
+    latitude,
+    longitude,
+    distanceMeters: distanceInMeters(origin, { latitude, longitude }),
+    priority: placePriority(types),
+  }
+}
+
+function normalizeGooglePlaces(
+  places: GooglePlace[],
+  origin: { latitude: number; longitude: number },
+  maxDistanceMeters?: number,
+) {
+  const uniquePlaces = new Map<string, NormalizedPlace>()
+
+  places.forEach((place) => {
+    const normalized = normalizeGooglePlace(place, origin)
+    if (normalized && !uniquePlaces.has(normalized.id)) {
+      uniquePlaces.set(normalized.id, normalized)
+    }
+  })
+
+  return Array.from(uniquePlaces.values())
+    .filter(
+      (place) =>
+        maxDistanceMeters === undefined ||
+        place.distanceMeters <= maxDistanceMeters,
+    )
+    .sort(
+      (left, right) =>
+        left.priority - right.priority ||
+        left.distanceMeters - right.distanceMeters,
+    )
+    .slice(0, 10)
+    .map(({ priority: _priority, ...place }) => place)
+}
+
+export const searchPlaces = onCall(
+  { region: REGION, secrets: [googlePlacesApiKey] },
+  async (request) => {
+    requireUid(request)
+    const { query, latitude, longitude } = parsePlacesSearch(request.data)
+    const apiKey = googlePlacesApiKey.value().trim()
+
+    if (!apiKey) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Places search is not configured.",
+      )
+    }
+
+    const origin = { latitude, longitude }
+    const queries = query ? [query] : nearbySearchTerms
+    const responses = await Promise.all(
+      queries.map((term) =>
+        searchGooglePlaces(apiKey, term, latitude, longitude),
+      ),
+    )
+    const places = responses.flat().filter((place) => {
+      if (!query) return true
+      return !place.types?.some((type) => addressPlaceTypes.has(type))
+    })
+    return {
+      places: normalizeGooglePlaces(
+        places,
+        origin,
+        query ? undefined : MAX_NEARBY_DISTANCE_METERS,
+      ),
+    }
+  },
+)
 
 export const validateFriendCode = onCall(
   { region: REGION },

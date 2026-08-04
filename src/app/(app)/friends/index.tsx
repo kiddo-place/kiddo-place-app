@@ -1,126 +1,218 @@
-import { useEffect, useState } from "react"
-import { Button, Text, TextInput, View } from "react-native"
+import { useMutation } from "@tanstack/react-query"
+import { Stack, useRouter } from "expo-router"
+import { SymbolView } from "expo-symbols"
+import { Alert, Button, Pressable, RefreshControl, View } from "react-native"
 
-import { Screen, SectionTitle, Title, styles } from "@/components/screen"
+import { useFriends } from "@/data/friends"
 import { formatAuthError } from "@/lib/auth"
-import {
-  removeFriend,
-  respondToFriendRequest,
-  sendFriendRequest,
-  subscribeToFriendRequests,
-  subscribeToFriends,
-} from "@/lib/data"
-import type { Friend, FriendRequest } from "@/lib/types"
+import { removeFriend, respondToFriendRequest } from "@/lib/data"
 import { useAuth } from "@/providers/auth-provider"
+import { AppText } from "@/ui/app-text"
+import { Card } from "@/ui/card"
+import { ScrollScreen } from "@/ui/scroll-screen"
+import { colors } from "@/ui/theme"
 
 export default function Friends() {
-  const { firebaseUser, profile } = useAuth()
-  const [friends, setFriends] = useState<Friend[]>([])
-  const [requests, setRequests] = useState<FriendRequest[]>([])
-  const [code, setCode] = useState("")
-  const [error, setError] = useState("")
-  const [message, setMessage] = useState("")
+  const { profile } = useAuth()
+  const router = useRouter()
 
-  useEffect(() => {
-    if (!firebaseUser) return
-    const unsubscribeFriends = subscribeToFriends(firebaseUser.uid, setFriends)
-    const unsubscribeRequests = subscribeToFriendRequests(
-      firebaseUser.uid,
-      setRequests,
+  const friendsQuery = useFriends()
+
+  const handleRequestRespond = useMutation({
+    mutationFn: (opts: { requesterId: string; action: "accept" | "ignore" }) =>
+      respondToFriendRequest(opts.requesterId, opts.action),
+    onSuccess: () => friendsQuery.refetch(),
+    onError: (error) => {
+      Alert.alert("Could not respond to friend request", formatAuthError(error))
+    },
+  })
+
+  const handleRemoveFriend = useMutation({
+    mutationFn: (opts: { friendId: string }) => removeFriend(opts.friendId),
+    onSuccess: () => friendsQuery.refetch(),
+    onError: (error) => {
+      Alert.alert("Could not remove friend", formatAuthError(error))
+    },
+  })
+
+  function confirmIgnoreRequest(requesterId: string) {
+    Alert.alert(
+      "Ignore friend request?",
+      "This friend request will be removed. The friend can send you a request again. They won't be notified that you ignored.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Ignore",
+          style: "destructive",
+          onPress: () =>
+            handleRequestRespond.mutate({
+              requesterId,
+              action: "ignore",
+            }),
+        },
+      ],
     )
-    return () => {
-      unsubscribeFriends()
-      unsubscribeRequests()
-    }
-  }, [firebaseUser])
-
-  async function addFriend() {
-    setError("")
-    setMessage("")
-    try {
-      await sendFriendRequest(code)
-      setCode("")
-      setMessage("Friend request sent.")
-    } catch (sendError) {
-      setError(formatAuthError(sendError))
-    }
   }
 
-  async function respond(requesterId: string, action: "accept" | "ignore") {
-    setError("")
-    try {
-      await respondToFriendRequest(requesterId, action)
-    } catch (responseError) {
-      setError(formatAuthError(responseError))
-    }
-  }
-
-  async function remove(friendId: string) {
-    setError("")
-    try {
-      await removeFriend(friendId)
-    } catch (removeError) {
-      setError(formatAuthError(removeError))
-    }
+  function confirmRemoveFriend(friendId: string) {
+    Alert.alert(
+      "Remove friend?",
+      "This friend will be removed. You can't see their checkins anymore, and they can't see yours anymore. They won't see you as a friend anymore.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Remove friend",
+          style: "destructive",
+          onPress: () =>
+            handleRemoveFriend.mutate({
+              friendId,
+            }),
+        },
+      ],
+    )
   }
 
   return (
-    <Screen>
-      <View style={styles.row}>
-        <Title>Friends</Title>
-        <View style={{ flex: 1 }} />
+    <ScrollScreen
+      refreshControl={
+        <RefreshControl
+          refreshing={friendsQuery.isRefetching}
+          onRefresh={() => void friendsQuery.refetch()}
+        />
+      }
+    >
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Add friend"
+              hitSlop={8}
+              onPress={() => router.push("/(app)/friends/add")}
+            >
+              <SymbolView
+                name={{
+                  ios: "person.badge.plus",
+                  android: "person_add",
+                }}
+                size={24}
+                tintColor={colors.white}
+              />
+            </Pressable>
+          ),
+        }}
+      />
+      <View
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: "#FFFFFF11" }}
+      >
+        <AppText weight="semibold" style={{ fontSize: 17 }}>
+          Your friend code
+        </AppText>
+        <AppText
+          weight="semibold"
+          style={{ fontSize: 36, textAlign: "center", paddingVertical: 22 }}
+        >
+          {profile?.friendCode}
+        </AppText>
+        <AppText weight="medium" style={{ color: "#7D8BAB" }}>
+          Share your code with someone so they can add you as a friend, or
+          invite them with your friend code to kiddo.place.
+        </AppText>
       </View>
-      <Text>Your friend code: {profile?.friendCode}</Text>
-      <Text style={styles.muted}>
-        Share it with a parent, or enter theirs below.
-      </Text>
-      <TextInput
-        style={styles.input}
-        value={code}
-        onChangeText={setCode}
-        placeholder="Friend code"
-        autoCapitalize="characters"
-        autoCorrect={false}
-      />
-      <Button
-        title="Send friend request"
-        onPress={addFriend}
-        disabled={!code.trim()}
-      />
-      {!!message && <Text>{message}</Text>}
-      {!!error && <Text style={styles.error}>{error}</Text>}
 
-      <SectionTitle>Requests</SectionTitle>
-      {!requests.length && (
-        <Text style={styles.muted}>No pending requests.</Text>
-      )}
-      {requests.map((request) => (
-        <View key={request.requesterId} style={styles.card}>
-          <Text>{request.requesterDisplayName} wants to be friends.</Text>
-          <View style={styles.row}>
-            <Button
-              title="Accept"
-              onPress={() => respond(request.requesterId, "accept")}
-            />
-            <Button
-              title="Ignore"
-              onPress={() => respond(request.requesterId, "ignore")}
-            />
-          </View>
+      <View
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: "#FFFFFF11" }}
+      >
+        <AppText weight="semibold" style={{ fontSize: 17, paddingBottom: 22 }}>
+          Friend Requests
+        </AppText>
+        {!friendsQuery.data?.friendRequests.length && (
+          <AppText weight="medium" style={{ color: "#7D8BAB" }}>
+            No pending friend requests.
+          </AppText>
+        )}
+        <View style={{ gap: 16 }}>
+          {friendsQuery.data?.friendRequests.map((request) => (
+            <Card variant="highlight" key={request.requesterId}>
+              <AppText>
+                <AppText weight="semibold">
+                  {request.requesterDisplayName}
+                </AppText>
+                {!!request.requesterChildren.length && (
+                  <>
+                    <AppText style={{ color: "#7D8BAB" }}> with </AppText>
+                    <AppText weight="semibold">
+                      {request.requesterChildren.join(", ")}
+                    </AppText>
+                  </>
+                )}
+                <AppText style={{ color: "#7D8BAB" }}>
+                  {" "}
+                  wants to be friends.
+                </AppText>
+              </AppText>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <Button
+                  title="Accept"
+                  onPress={() =>
+                    handleRequestRespond.mutate({
+                      requesterId: request.requesterId,
+                      action: "accept",
+                    })
+                  }
+                />
+                <Button
+                  title="Ignore"
+                  onPress={() => confirmIgnoreRequest(request.requesterId)}
+                />
+              </View>
+            </Card>
+          ))}
         </View>
-      ))}
+      </View>
 
-      <SectionTitle>Your friends</SectionTitle>
-      {!friends.length && <Text style={styles.muted}>No friends yet.</Text>}
-      {friends.map((friend) => (
-        <View key={friend.uid} style={styles.card}>
-          <Text>{friend.displayName}</Text>
-          <Text style={styles.muted}>
-            Kids: {friend.children.join(", ") || "Not added"}
-          </Text>
-          <Button title="Remove friend" onPress={() => remove(friend.uid)} />
+      <View
+        style={{ padding: 16, borderBottomWidth: 1, borderColor: "#FFFFFF11" }}
+      >
+        <AppText weight="semibold" style={{ fontSize: 17, paddingBottom: 22 }}>
+          Your Friends
+        </AppText>
+        {!friendsQuery.data?.friends.length && (
+          <AppText weight="medium" style={{ color: "#7D8BAB" }}>
+            You don't have any kiddo.place friends yet. Invite someone with your
+            friend code!
+          </AppText>
+        )}
+        <View style={{ gap: 16 }}>
+          {friendsQuery.data?.friends.map((friend) => (
+            <Card variant="gray" key={friend.uid}>
+              <AppText>
+                <AppText weight="semibold">{friend.displayName}</AppText>
+                {!!friend.children.length && (
+                  <>
+                    <AppText style={{ color: "#7D8BAB" }}> with </AppText>
+                    <AppText weight="semibold">
+                      {friend.children.join(", ")}
+                    </AppText>
+                  </>
+                )}
+              </AppText>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <Button
+                  title="Remove friend"
+                  onPress={() => confirmRemoveFriend(friend.uid)}
+                />
+              </View>
+            </Card>
+          ))}
         </View>
-      ))}
-    </Screen>
+      </View>
+    </ScrollScreen>
   )
 }

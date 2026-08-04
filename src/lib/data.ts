@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
   limit,
   onSnapshot,
   orderBy,
@@ -40,25 +41,47 @@ export async function getProfile(uid: string) {
   return { ...data, children: normalizeChildren(data.children) } as UserProfile
 }
 
+function feedQuery(uid: string) {
+  const feed = collection(firebaseFirestore, "users", uid, "feedItems")
+  return query(feed, orderBy("checkedInAt", "desc"), limit(50))
+}
+
+function feedItemFromDocument(document: {
+  data: () => Record<string, unknown>
+}) {
+  const data = document.data()
+  return {
+    ...data,
+    children: normalizeChildren(data.children),
+  } as FeedItem
+}
+
+export async function getFeed(uid: string) {
+  const snapshot = await getDocs(feedQuery(uid))
+  return snapshot.docs.map(feedItemFromDocument)
+}
+
 export function subscribeToFeed(
   uid: string,
   onChange: (items: FeedItem[]) => void,
 ) {
-  const feed = collection(firebaseFirestore, "users", uid, "feedItems")
-  return onSnapshot(
-    query(feed, orderBy("checkedInAt", "desc"), limit(50)),
-    (snapshot) => {
-      onChange(
-        snapshot.docs.map((document) => {
-          const data = document.data()
-          return {
-            ...data,
-            children: normalizeChildren(data.children),
-          } as FeedItem
-        }),
-      )
-    },
-  )
+  return onSnapshot(feedQuery(uid), (snapshot) => {
+    onChange(snapshot.docs.map(feedItemFromDocument))
+  })
+}
+
+export async function getFriends(uid: string) {
+  const friends = collection(firebaseFirestore, "users", uid, "friends")
+  const snapshot = await getDocs(query(friends, orderBy("displayName", "asc")))
+
+  return snapshot.docs.map((document) => {
+    const data = document.data()
+
+    return {
+      ...data,
+      children: normalizeChildren(data.children),
+    } as Friend
+  })
 }
 
 export function subscribeToFriends(
@@ -80,6 +103,20 @@ export function subscribeToFriends(
       )
     },
   )
+}
+
+export async function getFriendRequests(uid: string) {
+  const requests = collection(firebaseFirestore, "users", uid, "friendRequests")
+  const snapshot = await getDocs(query(requests, orderBy("createdAt", "desc")))
+
+  return snapshot.docs.map((document) => {
+    const data = document.data()
+
+    return {
+      ...data,
+      requesterChildren: normalizeChildren(data.children),
+    } as FriendRequest
+  })
 }
 
 export function subscribeToFriendRequests(

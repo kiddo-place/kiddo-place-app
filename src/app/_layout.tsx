@@ -3,6 +3,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
 import { useEffect } from "react"
 import { AppState, AppStateStatus, useColorScheme } from "react-native"
+import { GestureHandlerRootView } from "react-native-gesture-handler"
 
 import { AuthProvider, useAuth } from "@/providers/auth-provider"
 import { queryClient } from "@/query"
@@ -26,14 +27,16 @@ export default function TabLayout() {
   useRefreshOnFocus()
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider value={darkTheme}>
-        <AuthProvider>
-          <SplashScreenController />
-          <RootNavigator />
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider value={darkTheme}>
+          <AuthProvider>
+            <SplashScreenController />
+            <RootNavigator />
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   )
 }
 

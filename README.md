@@ -15,7 +15,8 @@ than Expo Go.
    expected shape for a local-only build; real Google and Apple sign-in also
    require the OAuth client values from Firebase Console.
 3. Start the Auth, Firestore, Functions, and Emulator UI services with
-   `pnpm emulators`.
+   `pnpm emulators`. Emulator data is restored from and saved to the local
+   `emulator-data/` directory when the process exits.
 4. In another terminal, seed the first local invite with
    `pnpm seed:emulators`. This creates the `KIDDO` invite code.
 5. Build and run the native development client with `pnpm ios` or `pnpm android`.
@@ -40,10 +41,14 @@ Google sign-in uses `react-native-nitro-google-signin` and needs
 sign-in is provided by `expo-apple-authentication` and is available on iOS.
 Phone sign-in uses the native RNFirebase SMS flow.
 
-Nearby place discovery is native: `react-native-google-places-sdk` queries the
-Google Places SDK on the device, while `expo-maps` renders the native Apple Maps
-or Google Maps view. Set `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` for real place data;
-the emulator/demo build uses local fallback places when it is absent.
+Nearby place discovery uses the authenticated `searchPlaces` callable Function,
+which calls Google Places API (New) from the server. The function needs a
+`GOOGLE_PLACES_API_KEY` secret restricted to Places API (New). For local
+Functions emulation, put `GOOGLE_PLACES_API_KEY=...` in
+`functions/.secret.local`. Do not commit that file. If Functions are deployed
+later, configure the same value with `firebase functions:secrets:set`. The app's
+`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` is only used by `expo-maps` for the Android map
+renderer and should remain restricted to the native app identifiers.
 
 ## Data model
 
