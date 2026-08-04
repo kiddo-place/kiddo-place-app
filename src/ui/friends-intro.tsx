@@ -23,7 +23,7 @@ export function FriendsIntro({ friendCode }: { friendCode?: string }) {
             YOUR FRIEND CODE
           </AppText>
         </View>
-        <AppText weight="bold" style={styles.code}>
+        <AppText weight="bold" style={styles.code} selectable>
           {friendCode || "------"}
         </AppText>
         <AppText style={styles.codeHint}>
