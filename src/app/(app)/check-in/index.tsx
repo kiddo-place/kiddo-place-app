@@ -1,17 +1,8 @@
-import BottomSheet, {
-  BottomSheetScrollView,
-  BottomSheetTextInput,
-} from "@gorhom/bottom-sheet"
+import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet"
 import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
 import { useEffect, useRef, useState } from "react"
-import {
-  ActivityIndicator,
-  Alert,
-  Platform,
-  Pressable,
-  View,
-} from "react-native"
+import { Alert, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useLocation } from "@/data/location"
@@ -22,13 +13,17 @@ import type { Place } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
-import { Checkbox } from "@/ui/checkbox"
+import { CheckInChildCard } from "@/ui/check-in-child-card"
+import { CheckInNoteInput } from "@/ui/check-in-note-input"
+import { CheckInPlaceList } from "@/ui/check-in-place-list"
+import { CheckInSearchInput } from "@/ui/check-in-search-input"
 import {
   NativeMap,
   NativeMapCameraViewport,
   NativeMapController,
   NativeMapCoordinates,
 } from "@/ui/native-map"
+import { SectionHeading } from "@/ui/section-heading"
 import { colors } from "@/ui/theme"
 
 export default function CheckIn() {
@@ -157,168 +152,65 @@ export default function CheckIn() {
         snapPoints={["50%", "85%"]}
         enableDynamicSizing={false}
         enablePanDownToClose={false}
-        backgroundStyle={{ backgroundColor: colors.background }}
-        handleIndicatorStyle={{ backgroundColor: "#8B98B2" }}
+        backgroundStyle={styles.sheet}
+        handleStyle={styles.handle}
+        handleIndicatorStyle={styles.handleIndicator}
       >
         <BottomSheetScrollView
           contentContainerStyle={[
-            { padding: 20, paddingTop: 16 },
-            { paddingBottom: 20 + insets.bottom },
+            styles.content,
+            { paddingBottom: 24 + insets.bottom },
           ]}
           keyboardShouldPersistTaps="handled"
         >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 10,
-              borderRadius: 14,
-              borderWidth: 1,
-              borderColor: "#FFFFFF22",
-              backgroundColor: "#FFFFFF08",
-              paddingRight: 14,
-            }}
-          >
-            <BottomSheetTextInput
+          <View style={styles.section}>
+            <SectionHeading label="Choose a place" color="blue" />
+            <CheckInSearchInput
               value={searchQuery}
+              isFetching={placesQuery.isFetching}
               onChangeText={handleSearchChange}
-              placeholder="Search near this location..."
-              placeholderTextColor="#8B98B2"
-              style={{
-                flex: 1,
-                minHeight: 52,
-                paddingHorizontal: 16,
-                color: colors.white,
-                fontSize: 16,
-                fontFamily: Platform.select({
-                  android: "Fredoka_400Regular",
-                  ios: "Fredoka-Regular",
-                }),
-              }}
-              returnKeyType="search"
-              autoCorrect={false}
             />
-            {placesQuery.isFetching && Boolean(searchQuery.trim()) && (
-              <ActivityIndicator color="#6FDC3D" />
+            <CheckInPlaceList
+              places={placesQuery.data}
+              isLoading={placesQuery.isLoading}
+              selectedPlaceId={selectedPlace?.id}
+              onSelect={handleSelectPlace}
+            />
+          </View>
+
+          <View style={styles.section}>
+            <SectionHeading
+              label="Who's coming?"
+              color="green"
+              count={selectedChildren.length}
+            />
+            {profile?.children.length ? (
+              <View style={styles.cardList}>
+                {profile.children.map((child) => (
+                  <CheckInChildCard
+                    key={child}
+                    name={child}
+                    selected={selectedChildren.includes(child)}
+                    onPress={() => handlePressChild(child)}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View style={styles.inlineEmpty}>
+                <AppText style={styles.inlineEmptyText}>
+                  No children added yet. You can still check in.
+                </AppText>
+              </View>
             )}
           </View>
 
-          <AppText
-            weight="semibold"
-            style={{ paddingTop: 24, paddingBottom: 16 }}
-          >
-            Nearby places
-          </AppText>
-
-          {placesQuery.isLoading && (
-            <AppText style={{ color: "#8B98B2" }}>
-              Finding places near you...
+          <View style={styles.section}>
+            <SectionHeading label="Leave a note" color="blue" />
+            <AppText style={styles.sectionHint}>
+              Optional details for friends who might join you.
             </AppText>
-          )}
-
-          {!placesQuery.isLoading && !placesQuery.data?.length && (
-            <AppText style={{ color: "#8B98B2" }}>
-              No nearby places match your search.
-            </AppText>
-          )}
-
-          <View style={{ gap: 8 }}>
-            {placesQuery.data?.map((place) => {
-              const selected = selectedPlace?.id === place.id
-
-              return (
-                <Pressable
-                  key={place.id}
-                  onPress={() => handleSelectPlace(place)}
-                  style={[
-                    {
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 12,
-                      borderRadius: 16,
-                      borderWidth: 1,
-                      borderColor: "#FFFFFF18",
-                      backgroundColor: "#FFFFFF05",
-                      padding: 14,
-                    },
-                    selected && {
-                      borderColor: "#6FDC3D88",
-                      backgroundColor: "#6FDC3D12",
-                    },
-                  ]}
-                >
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <AppText weight="medium">{place.name}</AppText>
-                    <AppText style={{ color: "#8B98B2" }}>
-                      {place.address}
-                    </AppText>
-                  </View>
-                  <AppText style={{ color: "#8B98B2" }}>
-                    {formatDistance(place.distanceMeters)}
-                  </AppText>
-                </Pressable>
-              )
-            })}
+            <CheckInNoteInput value={note} onChangeText={setNote} />
           </View>
-
-          <AppText
-            weight="semibold"
-            style={{ paddingTop: 24, paddingBottom: 16 }}
-          >
-            Who&apos;s with you?
-          </AppText>
-
-          <View style={{ gap: 8 }}>
-            {profile?.children.map((child) => {
-              return (
-                <Checkbox
-                  key={child}
-                  selected={selectedChildren.includes(child)}
-                  onPress={() => handlePressChild(child)}
-                >
-                  {child}
-                </Checkbox>
-              )
-            })}
-          </View>
-
-          {!profile?.children.length && (
-            <AppText style={{ color: "#8B98B2" }}>
-              No children added yet.
-            </AppText>
-          )}
-
-          <AppText
-            weight="semibold"
-            style={{ paddingTop: 24, paddingBottom: 16 }}
-          >
-            Add a note (optional)
-          </AppText>
-          <BottomSheetTextInput
-            value={note}
-            onChangeText={setNote}
-            placeholder="Add a note..."
-            placeholderTextColor="#8B98B2"
-            multiline
-            maxLength={240}
-            style={{
-              minHeight: 88,
-              borderRadius: 14,
-              borderWidth: 1,
-              borderColor: "#FFFFFF22",
-              padding: 14,
-              color: colors.white,
-              fontSize: 16,
-              textAlignVertical: "top",
-              fontFamily: Platform.select({
-                android: "Fredoka_400Regular",
-                ios: "Fredoka-Regular",
-              }),
-            }}
-            autoCorrect={false}
-          />
-
-          <View style={{ height: 20 }} />
 
           <AppButton
             title={
@@ -339,7 +231,7 @@ export default function CheckIn() {
                 })
               }
             }}
-            style={{ paddingHorizontal: 18 }}
+            style={styles.submit}
           />
         </BottomSheetScrollView>
       </BottomSheet>
@@ -347,8 +239,50 @@ export default function CheckIn() {
   )
 }
 
-function formatDistance(distanceMeters?: number) {
-  if (typeof distanceMeters !== "number") return ""
-  if (distanceMeters < 1000) return `${Math.round(distanceMeters)} m`
-  return `${(distanceMeters / 1000).toFixed(1)} km`
-}
+const styles = StyleSheet.create({
+  sheet: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    backgroundColor: "#111D31",
+  },
+  handle: {
+    paddingTop: 10,
+    paddingBottom: 5,
+  },
+  handleIndicator: {
+    width: 42,
+    backgroundColor: "#8B98B2",
+  },
+  content: {
+    gap: 22,
+    padding: 16,
+    paddingTop: 10,
+  },
+  section: {
+    gap: 12,
+  },
+  cardList: {
+    gap: 10,
+  },
+  sectionHint: {
+    marginTop: -4,
+    color: colors.muted,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  inlineEmpty: {
+    padding: 15,
+    borderWidth: 1,
+    borderColor: "#FFFFFF14",
+    borderRadius: 17,
+    backgroundColor: "#FFFFFF06",
+  },
+  inlineEmptyText: {
+    color: colors.muted,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  submit: {
+    marginTop: -4,
+  },
+})

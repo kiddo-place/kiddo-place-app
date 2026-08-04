@@ -24,6 +24,10 @@ const entries: DebugEntry[] = [
     label: "Friends preview",
     route: "/(app)/settings/debug/friends",
   },
+  {
+    label: "Check-in preview",
+    route: "/(app)/settings/debug/check-in",
+  },
 ]
 
 export default function DebugMenu() {

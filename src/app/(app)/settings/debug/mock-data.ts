@@ -10,15 +10,32 @@ function timestamp(hoursAgo: number) {
   } as NonNullable<FeedItem["checkedInAt"]>
 }
 
-function place(id: string, name: string, address: string): Place {
+function place(
+  id: string,
+  name: string,
+  address: string,
+  distanceMeters?: number,
+): Place {
   return {
     id,
     name,
     address,
     latitude: 52.52,
     longitude: 13.405,
+    distanceMeters,
   }
 }
+
+export const debugCheckInPlaces: Place[] = [
+  place("debug-check-in-park", "Volkspark", "Am Friedrichshain 1, Berlin", 240),
+  place("debug-check-in-cafe", "Kiez Cafe", "Warschauer Str. 12, Berlin", 850),
+  place(
+    "debug-check-in-library",
+    "City Library",
+    "Breite Str. 36, Berlin",
+    1_400,
+  ),
+]
 
 export const debugFeedItems: FeedItem[] = [
   {

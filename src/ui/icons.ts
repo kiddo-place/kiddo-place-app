@@ -59,4 +59,9 @@ export const icons = {
     android: "add",
     web: "add",
   },
+  search: {
+    ios: "magnifyingglass",
+    android: "search",
+    web: "search",
+  },
 } as const

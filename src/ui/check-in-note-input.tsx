@@ -1,0 +1,43 @@
+import { BottomSheetTextInput } from "@gorhom/bottom-sheet"
+import { Platform, StyleSheet } from "react-native"
+
+import { colors } from "./theme"
+
+export function CheckInNoteInput({
+  value,
+  onChangeText,
+}: {
+  value: string
+  onChangeText: (value: string) => void
+}) {
+  return (
+    <BottomSheetTextInput
+      value={value}
+      onChangeText={onChangeText}
+      placeholder="Anything your friends should know?"
+      placeholderTextColor={colors.muted}
+      multiline
+      maxLength={240}
+      style={styles.input}
+      autoCorrect={false}
+    />
+  )
+}
+
+const styles = StyleSheet.create({
+  input: {
+    minHeight: 96,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#FFFFFF22",
+    borderRadius: 17,
+    color: colors.white,
+    fontSize: 16,
+    textAlignVertical: "top",
+    fontFamily: Platform.select({
+      android: "Fredoka_400Regular",
+      ios: "Fredoka-Regular",
+    }),
+    backgroundColor: "#FFFFFF08",
+  },
+})
