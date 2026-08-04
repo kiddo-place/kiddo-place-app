@@ -37,11 +37,11 @@ export default function InviteCode() {
 
         <View style={styles.heading}>
           <AppText weight="bold" style={styles.title}>
-            Join your village.
+            Join kiddo.place.
           </AppText>
           <AppText style={styles.description}>
-            kiddo.place is invite-only, so you always know who is part of your
-            circle.
+            Enter the invite code from a parent friend to start making plans
+            together.
           </AppText>
         </View>
 
@@ -65,8 +65,8 @@ export default function InviteCode() {
               No invite yet?
             </AppText>
             <AppText style={styles.infoText}>
-              Ask a parent friend for their code. You can add more friends once
-              your profile is ready.
+              Ask a parent friend for their kiddo.place code. You can add more
+              friends after setup.
             </AppText>
           </View>
         </View>

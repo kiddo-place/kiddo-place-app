@@ -17,7 +17,7 @@ export function AuthBrand() {
           <Text style={{ color: colors.yellow }}>.</Text>
           <Text style={{ color: colors.lime }}>place</Text>
         </AppText>
-        <AppText style={styles.tagline}>your village, nearby</AppText>
+        <AppText style={styles.tagline}>kids play, parents connect</AppText>
       </View>
     </View>
   )

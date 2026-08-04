@@ -70,10 +70,10 @@ export default function ProfileOnboarding() {
 
         <View style={styles.heading}>
           <AppText weight="bold" style={styles.title}>
-            Make it yours.
+            Set up your profile.
           </AppText>
           <AppText style={styles.description}>
-            Tell your friends who they will find at the playground.
+            Tell friends who you are and which kiddos you usually bring along.
           </AppText>
         </View>
 

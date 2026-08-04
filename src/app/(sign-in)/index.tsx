@@ -136,7 +136,7 @@ export default function SignIn() {
         <AuthError message={error} />
 
         <AppText style={styles.legal}>
-          By continuing, you agree to keep your circle kind, helpful, and
+          By continuing, you agree to keep kiddo.place kind, helpful, and
           respectful.
         </AppText>
       </View>

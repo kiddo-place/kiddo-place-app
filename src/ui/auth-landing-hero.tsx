@@ -1,7 +1,6 @@
 import { StyleSheet, View } from "react-native"
 
 import { AppText } from "./app-text"
-import { PersonAvatar } from "./person-avatar"
 import { colors } from "./theme"
 
 export function AuthLandingHero() {
@@ -11,45 +10,17 @@ export function AuthLandingHero() {
       <View style={styles.eyebrow}>
         <View style={styles.dot} />
         <AppText weight="semibold" style={styles.eyebrowText}>
-          A little more connected
+          Less planning, more play
         </AppText>
       </View>
       <AppText weight="bold" style={styles.title}>
-        Make the everyday places feel like your village.
+        Bring kids together. Make time for yourself.
       </AppText>
       <AppText style={styles.description}>
-        Check in where you are, see your people nearby, and turn small moments
-        into plans.
+        Check in at playgrounds, cafes, and other kid-friendly places to let
+        friends know where you are. They can join with their kiddos, so kids
+        play together while parents meet, chat, and relax.
       </AppText>
-
-      <View style={styles.presenceCard}>
-        <View style={styles.presenceHeader}>
-          <View>
-            <AppText weight="semibold" style={styles.presenceTitle}>
-              Your circle is out there
-            </AppText>
-            <AppText style={styles.presenceDetail}>
-              3 friends active nearby
-            </AppText>
-          </View>
-          <View style={styles.livePill}>
-            <View style={styles.liveDot} />
-            <AppText weight="semibold" style={styles.liveText}>
-              LIVE
-            </AppText>
-          </View>
-        </View>
-        <View style={styles.avatars}>
-          <PersonAvatar displayName="Jordan Lee" color="blue" />
-          <PersonAvatar displayName="Sam Rivera" color="green" />
-          <PersonAvatar displayName="Casey Wong" color="blue" />
-          <View style={styles.moreAvatar}>
-            <AppText weight="semibold" style={styles.moreText}>
-              +
-            </AppText>
-          </View>
-        </View>
-      </View>
     </View>
   )
 }
@@ -103,68 +74,5 @@ const styles = StyleSheet.create({
     color: "#AAB8D0",
     fontSize: 16,
     lineHeight: 23,
-  },
-  presenceCard: {
-    marginTop: 22,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: "#FFFFFF18",
-    borderRadius: 18,
-    backgroundColor: "#0D152699",
-  },
-  presenceHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  presenceTitle: {
-    color: colors.white,
-    fontSize: 15,
-  },
-  presenceDetail: {
-    marginTop: 3,
-    color: colors.muted,
-    fontSize: 13,
-  },
-  livePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: "#6FDC3D18",
-  },
-  liveDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.lime,
-  },
-  liveText: {
-    color: colors.limeLight,
-    fontSize: 10,
-    letterSpacing: 0.7,
-  },
-  avatars: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 14,
-  },
-  moreAvatar: {
-    alignItems: "center",
-    justifyContent: "center",
-    width: 48,
-    height: 48,
-    borderWidth: 1,
-    borderColor: "#FFFFFF26",
-    borderRadius: 16,
-    backgroundColor: "#FFFFFF0A",
-  },
-  moreText: {
-    color: colors.soft,
-    fontSize: 18,
   },
 })
