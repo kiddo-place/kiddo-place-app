@@ -3,7 +3,7 @@ import { AppleMaps, CameraMoveEvent, GoogleMaps } from "expo-maps"
 import { AppleMapsMarker } from "expo-maps/build/apple/AppleMaps.types"
 import { GoogleMapsMarker } from "expo-maps/build/google/GoogleMaps.types"
 import { distanceBetween } from "geofire-common"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -75,12 +75,16 @@ export function NativeMap({
     { maxWidth: 60, maxHeight: 90 },
   )
 
-  const cameraPosition = cameraTarget
-    ? {
-        coordinates: cameraTarget,
-        zoom: cameraZoom.current,
-      }
-    : undefined
+  const cameraPosition = useMemo(
+    () =>
+      cameraTarget
+        ? {
+            coordinates: cameraTarget,
+            zoom: cameraZoom.current,
+          }
+        : undefined,
+    [cameraTarget],
+  )
 
   function moveCameraTo(coordinates: NativeMapCoordinates) {
     setCameraTarget(coordinates)
