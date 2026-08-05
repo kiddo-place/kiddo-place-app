@@ -15,6 +15,10 @@ const googleMapStyle = {
       featureType: "poi",
       stylers: [{ visibility: "off" }],
     },
+    {
+      featureType: "transit",
+      stylers: [{ visibility: "off" }],
+    },
   ]),
 }
 export type NativeMapCoordinates = {
@@ -237,6 +241,7 @@ export function NativeMap({
           ]}
           properties={{
             mapStyleOptions: googleMapStyle,
+            mapType: GoogleMaps.MapType.HYBRID,
             ...(isMyLocationEnabled ? { isMyLocationEnabled: true } : {}),
           }}
           uiSettings={{
@@ -284,6 +289,7 @@ export function NativeMap({
           pointsOfInterest: { including: [] },
           ...(isMyLocationEnabled ? { isMyLocationEnabled: true } : {}),
           selectionEnabled: false,
+          mapType: AppleMaps.MapType.HYBRID,
         }}
         onMapClick={handleMapClick}
         onMarkerClick={handleMarkerClick}
