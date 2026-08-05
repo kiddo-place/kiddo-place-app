@@ -3,6 +3,7 @@ import * as v from "valibot"
 
 import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
+import { feedItemFromCheckIn } from "./lib/check-in"
 import { db } from "./lib/db"
 import { friendSnapshot, profileFromSnapshot } from "./lib/profile"
 
@@ -41,6 +42,24 @@ export const respondToFriendRequest = onCall(async (request) => {
       )
     }
 
+    const activeCheckIns =
+      action === "accept"
+        ? await Promise.all([
+            transaction.get(
+              db
+                .collection("checkIns")
+                .where("ownerId", "==", requesterId)
+                .where("status", "==", "active"),
+            ),
+            transaction.get(
+              db
+                .collection("checkIns")
+                .where("ownerId", "==", request.auth.uid)
+                .where("status", "==", "active"),
+            ),
+          ])
+        : null
+
     transaction.delete(requestRef)
     transaction.delete(
       requesterRef.collection("sentRequests").doc(request.auth.uid),
@@ -61,6 +80,18 @@ export const respondToFriendRequest = onCall(async (request) => {
         requesterRef.collection("friends").doc(request.auth.uid),
         friendSnapshot(request.auth.uid, recipient),
       )
+      activeCheckIns?.[0].docs.forEach((checkIn) => {
+        transaction.set(
+          recipientRef.collection("feedItems").doc(checkIn.id),
+          feedItemFromCheckIn(checkIn.id, checkIn.data()),
+        )
+      })
+      activeCheckIns?.[1].docs.forEach((checkIn) => {
+        transaction.set(
+          requesterRef.collection("feedItems").doc(checkIn.id),
+          feedItemFromCheckIn(checkIn.id, checkIn.data()),
+        )
+      })
     }
   })
 
