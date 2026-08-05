@@ -13,6 +13,8 @@ import {
   type Profile,
 } from "./lib/profile"
 
+const DEMO_INVITE_OWNER_ID = "demo-invite"
+
 const createProfileSchema = v.object({
   inviteCode: v.pipe(v.string(), v.trim(), v.toUpperCase(), v.minLength(1)),
   displayName: displayNameSchema,
@@ -53,9 +55,12 @@ export const createProfile = onCall(async (request) => {
       )
     }
 
+    const isDemoInvite = inviterId === DEMO_INVITE_OWNER_ID
     const inviterRef = db.collection("users").doc(inviterId)
-    const inviterSnapshot = await transaction.get(inviterRef)
-    if (!inviterSnapshot.exists) {
+    const inviterSnapshot = isDemoInvite
+      ? null
+      : await transaction.get(inviterRef)
+    if (!isDemoInvite && !inviterSnapshot?.exists) {
       throw new HttpsError("failed-precondition", "That friend is unavailable.")
     }
 
@@ -64,8 +69,6 @@ export const createProfile = onCall(async (request) => {
       children: body.children,
       friendCode,
     }
-    const inviterProfile = profileFromSnapshot(inviterSnapshot)
-
     transaction.set(userRef, {
       ...newProfile,
       createdAt: FieldValue.serverTimestamp(),
@@ -76,14 +79,17 @@ export const createProfile = onCall(async (request) => {
       ownerDisplayName: newProfile.displayName,
       createdAt: FieldValue.serverTimestamp(),
     })
-    transaction.set(
-      userRef.collection("friends").doc(inviterId),
-      friendSnapshot(inviterId, inviterProfile),
-    )
-    transaction.set(
-      inviterRef.collection("friends").doc(request.auth.uid),
-      friendSnapshot(request.auth.uid, newProfile),
-    )
+    if (inviterSnapshot?.exists) {
+      const inviterProfile = profileFromSnapshot(inviterSnapshot)
+      transaction.set(
+        userRef.collection("friends").doc(inviterId),
+        friendSnapshot(inviterId, inviterProfile),
+      )
+      transaction.set(
+        inviterRef.collection("friends").doc(request.auth.uid),
+        friendSnapshot(request.auth.uid, newProfile),
+      )
+    }
   })
 
   return { friendCode }
