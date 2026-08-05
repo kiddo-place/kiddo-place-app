@@ -30,7 +30,7 @@ type FeedSection = {
 }
 
 export default function Feed() {
-  const { firebaseUser } = useAuth()
+  const { firebaseUser, profile } = useAuth()
   const headerHeight = useHeaderHeight()
   const feedQuery = useFeed()
   const insets = useSafeAreaInsets()
@@ -137,7 +137,14 @@ export default function Feed() {
         )}
         ListHeaderComponent={
           <ListHeader
-            intro={<FeedIntro />}
+            intro={
+              <FeedIntro
+                displayName={profile?.displayName}
+                currentUserCheckin={data?.currentUserCheckin}
+                activeFriendCheckins={data?.activeFriendCheckins}
+                pastCheckins={data?.pastCheckins}
+              />
+            }
             error={
               feedQuery.error ? formatAuthError(feedQuery.error) : undefined
             }

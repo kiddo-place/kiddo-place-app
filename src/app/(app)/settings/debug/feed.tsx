@@ -88,7 +88,16 @@ export default function DebugFeed() {
         )}
         ListHeaderComponent={
           <ListHeader
-            intro={<FeedIntro />}
+            intro={
+              <FeedIntro
+                displayName="Preview"
+                currentUserCheckin={current.find(
+                  (item) => item.status === "active",
+                )}
+                activeFriendCheckins={friends}
+                pastCheckins={past}
+              />
+            }
             errorTitle="The feed is taking a break"
             pending={false}
             pendingTitle="Finding your circle"
