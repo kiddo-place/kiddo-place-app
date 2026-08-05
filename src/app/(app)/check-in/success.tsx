@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router"
-import { Pressable, StyleSheet, View } from "react-native"
+import { SymbolView } from "expo-symbols"
+import { Platform, Pressable, StyleSheet, View } from "react-native"
 import { Confetti } from "react-native-fast-confetti"
 import { SafeAreaView } from "react-native-safe-area-context"
 
@@ -40,9 +41,11 @@ export default function CheckInSuccess() {
           </View>
 
           <View style={styles.checkmarkCircle}>
-            <AppText weight="bold" style={styles.checkmark}>
-              ✓
-            </AppText>
+            <SymbolView
+              name={{ ios: "checkmark", android: "check", web: "check" }}
+              size={48}
+              tintColor="#9DF36D"
+            />
           </View>
 
           <AppText weight="bold" style={styles.title}>
@@ -161,16 +164,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#6FDC3D99",
     backgroundColor: "#6FDC3D22",
-    shadowColor: "#6FDC3D",
-    shadowOpacity: 0.35,
-    shadowRadius: 22,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
-  },
-  checkmark: {
-    color: "#9DF36D",
-    fontSize: 48,
-    lineHeight: 54,
+    ...Platform.select({
+      // shadow causes weird UI artifact on android
+      ios: {
+        shadowColor: "#6FDC3D",
+        shadowOpacity: 0.35,
+        shadowRadius: 22,
+        shadowOffset: { width: 0, height: 8 },
+      },
+    }),
   },
   title: {
     color: colors.white,
