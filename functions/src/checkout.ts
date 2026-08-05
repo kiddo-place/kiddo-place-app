@@ -15,17 +15,35 @@ export const checkout = onCall(async (request) => {
   const { checkInId } = validateBody(request, checkoutSchema)
 
   const checkInRef = db.collection("checkIns").doc(checkInId)
-  const checkInSnapshot = await checkInRef.get()
-  if (
-    !checkInSnapshot.exists ||
-    checkInSnapshot.get("ownerId") !== request.auth.uid
-  ) {
-    throw new HttpsError(
-      "permission-denied",
-      "You can only check out your own check-in.",
-    )
-  }
-  if (checkInSnapshot.get("status") !== "active") {
+  const checkedOutAt = FieldValue.serverTimestamp()
+  const wasActive = await db.runTransaction(async (transaction) => {
+    const [checkInSnapshot, userSnapshot] = await Promise.all([
+      transaction.get(checkInRef),
+      transaction.get(db.collection("users").doc(request.auth.uid)),
+    ])
+    if (
+      !checkInSnapshot.exists ||
+      checkInSnapshot.get("ownerId") !== request.auth.uid
+    ) {
+      throw new HttpsError(
+        "permission-denied",
+        "You can only check out your own check-in.",
+      )
+    }
+    if (checkInSnapshot.get("status") !== "active") {
+      return false
+    }
+
+    transaction.update(checkInRef, { status: "checkedOut", checkedOutAt })
+    if (userSnapshot.get("activeCheckInId") === checkInId) {
+      transaction.update(userSnapshot.ref, {
+        activeCheckInId: FieldValue.delete(),
+      })
+    }
+
+    return true
+  })
+  if (!wasActive) {
     return { checkedOut: true }
   }
 
@@ -38,14 +56,8 @@ export const checkout = onCall(async (request) => {
     request.auth.uid,
     ...friendDocs.docs.map((friend) => friend.id),
   ]
-  const checkedOutAt = FieldValue.serverTimestamp()
   const writer = db.bulkWriter()
 
-  writer.set(
-    checkInRef,
-    { status: "checkedOut", checkedOutAt },
-    { merge: true },
-  )
   recipientIds.forEach((recipientId) => {
     writer.set(
       db

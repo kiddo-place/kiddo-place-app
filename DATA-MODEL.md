@@ -17,6 +17,7 @@ friendCode: string
 friendCodeNormalized: string
 createdAt: timestamp
 updatedAt: timestamp
+activeCheckInId?: string
 ```
 
 ### `friendCodes/{normalizedCode}`
@@ -60,4 +61,5 @@ and the current recipients' copies.
 Callable functions are the only writers. `createProfile`, friend request
 actions, and check-in actions use Admin SDK transactions/batches, keeping
 multi-user invariants out of client code and making the Firestore rules easy to
-audit.
+audit. `activeCheckInId` is reserved with the canonical check-in in one
+transaction so a parent cannot have concurrent active check-ins.

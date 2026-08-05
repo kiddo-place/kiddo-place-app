@@ -16,19 +16,6 @@ export const createCheckIn = onCall(async (request) => {
   const children = selectedChildren(body.children, profile)
   const note = body.note?.trim().slice(0, 240) ?? ""
 
-  const activeCheckIn = await db
-    .collection("checkIns")
-    .where("ownerId", "==", request.auth.uid)
-    .where("status", "==", "active")
-    .limit(1)
-    .get()
-  if (!activeCheckIn.empty) {
-    throw new HttpsError(
-      "already-exists",
-      "Check out of your current check-in first.",
-    )
-  }
-
   const friendDocs = await userRef.collection("friends").get()
   const recipientIds = [
     request.auth.uid,
@@ -45,9 +32,30 @@ export const createCheckIn = onCall(async (request) => {
     checkedInAt: FieldValue.serverTimestamp(),
     checkedOutAt: null,
   }
-  const writer = db.bulkWriter()
 
-  writer.set(checkInRef, checkIn)
+  await db.runTransaction(async (transaction) => {
+    const [currentUserSnapshot, activeCheckIn] = await Promise.all([
+      transaction.get(userRef),
+      transaction.get(
+        db
+          .collection("checkIns")
+          .where("ownerId", "==", request.auth.uid)
+          .where("status", "==", "active")
+          .limit(1),
+      ),
+    ])
+    if (currentUserSnapshot.get("activeCheckInId") || !activeCheckIn.empty) {
+      throw new HttpsError(
+        "already-exists",
+        "Check out of your current check-in first.",
+      )
+    }
+
+    transaction.update(userRef, { activeCheckInId: checkInRef.id })
+    transaction.create(checkInRef, checkIn)
+  })
+
+  const writer = db.bulkWriter()
   recipientIds.forEach((recipientId) => {
     writer.set(
       db
