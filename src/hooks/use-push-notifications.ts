@@ -55,7 +55,6 @@ export function usePushNotifications(uid?: string) {
             Notifications.setNotificationChannelAsync(channel.id, {
               name: channel.name,
               importance: channel.importance,
-              sound: "default",
             }),
           ),
         )

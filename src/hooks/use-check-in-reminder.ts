@@ -54,7 +54,7 @@ function syncCheckInReminder(checkInId?: string, placeName?: string) {
         content: {
           title: "Still checked in?",
           body: `You're still checked in at ${placeName}. Check out when you're gone.`,
-          sound: "default",
+          sound: true,
           data: {
             type: reminderType,
             checkInId,
