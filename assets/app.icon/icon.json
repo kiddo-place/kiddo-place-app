@@ -1,0 +1,61 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "display-p3:0.13538,0.23810,0.35110,1.00000",
+      "display-p3:0.13436,0.17610,0.29361,1.00000"
+    ],
+    "orientation": {
+      "start": {
+        "x": 0.5,
+        "y": 0
+      },
+      "stop": {
+        "x": 0.5,
+        "y": 0.7
+      }
+    }
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "fill": {
+            "linear-gradient": [
+              "display-p3:0.77473,0.90472,0.28837,1.00000",
+              "display-p3:0.66069,0.84845,0.26396,1.00000"
+            ],
+            "orientation": {
+              "start": {
+                "x": 0.5,
+                "y": 0.1897605083088954
+              },
+              "stop": {
+                "x": 0.5,
+                "y": 0.7
+              }
+            }
+          },
+          "hidden": false,
+          "image-name": "icon.png",
+          "name": "icon",
+          "position": {
+            "scale": 1.1,
+            "translation-in-points": [-7, 37]
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": ["watchOS"],
+    "squares": "shared"
+  }
+}
