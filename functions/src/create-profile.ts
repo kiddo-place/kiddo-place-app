@@ -5,6 +5,7 @@ import * as v from "valibot"
 import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
 import { db } from "./lib/db"
+import { sendNotificationToUser } from "./lib/notifications"
 import {
   childrenSchema,
   displayNameSchema,
@@ -29,7 +30,7 @@ export const createProfile = onCall(async (request) => {
   const friendCode = randomFriendCode()
   const friendCodeRef = db.collection("friendCodes").doc(friendCode)
 
-  await db.runTransaction(async (transaction) => {
+  const requestDetails = await db.runTransaction(async (transaction) => {
     const [userSnapshot, inviteSnapshot, newCodeSnapshot] = await Promise.all([
       transaction.get(userRef),
       transaction.get(inviteRef),
@@ -97,7 +98,25 @@ export const createProfile = onCall(async (request) => {
         createdAt: FieldValue.serverTimestamp(),
       })
     }
+
+    return inviterSnapshot?.exists
+      ? {
+          recipientId: inviterId,
+          requesterDisplayName: newProfile.displayName,
+        }
+      : null
   })
+
+  if (requestDetails) {
+    await sendNotificationToUser(requestDetails.recipientId, {
+      title: "New friend request",
+      body: `${requestDetails.requesterDisplayName} wants to be your friend.`,
+      data: {
+        type: "friend-request",
+        requesterId: request.auth.uid,
+      },
+    })
+  }
 
   return { friendCode }
 })

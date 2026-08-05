@@ -158,6 +158,23 @@ export function createProfile(input: {
   )
 }
 
+export function registerDeviceToken(input: {
+  token: string
+  platform: "ios" | "android"
+}) {
+  return callFunction<typeof input, { registered: boolean }>(
+    "registerDeviceToken",
+    input,
+  )
+}
+
+export function unregisterDeviceToken(token: string) {
+  return callFunction<{ token: string }, { unregistered: boolean }>(
+    "unregisterDeviceToken",
+    { token },
+  )
+}
+
 export function updateProfile(input: {
   displayName: string
   children: string[]

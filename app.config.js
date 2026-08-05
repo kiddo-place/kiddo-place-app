@@ -2,6 +2,18 @@ const fs = require("node:fs")
 
 const baseConfig = require("./app.json")
 
+const notificationMode =
+  process.env.EAS_BUILD_PROFILE &&
+  process.env.EAS_BUILD_PROFILE !== "development"
+    ? "production"
+    : "development"
+
+const plugins = baseConfig.expo.plugins.map((plugin) =>
+  plugin === "expo-notifications"
+    ? ["expo-notifications", { mode: notificationMode }]
+    : plugin,
+)
+
 function serviceFile(actualFile, exampleFile) {
   return fs.existsSync(actualFile) ? actualFile : exampleFile
 }
@@ -10,6 +22,7 @@ module.exports = {
   ...baseConfig,
   expo: {
     ...baseConfig.expo,
+    plugins,
     ios: {
       ...baseConfig.expo.ios,
       googleServicesFile: serviceFile(

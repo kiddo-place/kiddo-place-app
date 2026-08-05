@@ -5,6 +5,7 @@ import { useEffect } from "react"
 import { AppState, AppStateStatus, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 
+import { usePushNotifications } from "@/hooks/use-push-notifications"
 import { AuthProvider, useAuth } from "@/providers/auth-provider"
 import { queryClient } from "@/query"
 import { SplashScreenController } from "@/splash"
@@ -42,6 +43,7 @@ export default function TabLayout() {
 
 function RootNavigator() {
   const { firebaseUser, profile, loading } = useAuth()
+  usePushNotifications(firebaseUser?.uid)
 
   const isLoggedInUser = !!firebaseUser && !!profile
   const isOnboarding = !!firebaseUser && !profile

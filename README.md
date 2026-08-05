@@ -21,6 +21,14 @@ than Expo Go.
    `pnpm seed:emulators`. This creates the `KIDDO` invite code.
 5. Build and run the native development client with `pnpm ios` or `pnpm android`.
 
+Push notifications require a rebuilt development or release client; they do not
+work in Expo Go. Android uses the FCM configuration in `google-services.json`.
+For iOS, add an APNs authentication key or certificate to Firebase Cloud
+Messaging and configure the corresponding push credentials for the EAS project.
+The app registers one FCM token per signed-in device under the user's private
+Firestore record. Test iOS delivery on a physical device rather than an iOS
+simulator.
+
 The default emulator host is `127.0.0.1` for iOS Simulator and `10.0.2.2` for
 Android Emulator. For a physical device, set
 `EXPO_PUBLIC_FIREBASE_EMULATOR_HOST` to the computer's LAN address before

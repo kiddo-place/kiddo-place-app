@@ -5,6 +5,7 @@ import * as v from "valibot"
 import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
 import { db } from "./lib/db"
+import { sendNotificationToUser } from "./lib/notifications"
 import { profileFromSnapshot } from "./lib/profile"
 
 const sendFriendRequestSchema = v.object({
@@ -17,14 +18,13 @@ export const sendFriendRequest = onCall(async (request) => {
   const senderRef = db.collection("users").doc(request.auth.uid)
   const codeRef = db.collection("friendCodes").doc(code)
 
-  let recipientId = ""
-  await db.runTransaction(async (transaction) => {
+  const requestDetails = await db.runTransaction(async (transaction) => {
     const codeSnapshot = await transaction.get(codeRef)
     if (!codeSnapshot.exists) {
       throw new HttpsError("not-found", "That friend code was not found.")
     }
 
-    recipientId = String(codeSnapshot.get("ownerId") ?? "")
+    const recipientId = String(codeSnapshot.get("ownerId") ?? "")
     if (!recipientId || recipientId === request.auth.uid) {
       throw new HttpsError("invalid-argument", "You cannot add yourself.")
     }
@@ -81,7 +81,21 @@ export const sendFriendRequest = onCall(async (request) => {
       recipientDisplayName: recipient.displayName,
       createdAt: FieldValue.serverTimestamp(),
     })
+
+    return {
+      recipientId,
+      requesterDisplayName: sender.displayName,
+    }
   })
 
-  return { recipientId }
+  await sendNotificationToUser(requestDetails.recipientId, {
+    title: "New friend request",
+    body: `${requestDetails.requesterDisplayName} wants to be your friend.`,
+    data: {
+      type: "friend-request",
+      requesterId: request.auth.uid,
+    },
+  })
+
+  return { recipientId: requestDetails.recipientId }
 })

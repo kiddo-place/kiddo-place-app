@@ -4,6 +4,7 @@ import { SymbolView, type SymbolViewProps } from "expo-symbols"
 import { Alert, Linking, Pressable, SectionList, View } from "react-native"
 
 import { firebaseAuth } from "@/lib/auth"
+import { unregisterCurrentDeviceToken } from "@/lib/push-notifications"
 import { AppText } from "@/ui/app-text"
 import { colors } from "@/ui/theme"
 
@@ -63,7 +64,7 @@ export default function Settings() {
                 {
                   text: "Sign out",
                   style: "destructive",
-                  onPress: () => firebaseAuth.signOut(),
+                  onPress: () => void signOut(),
                 },
               ],
             ),
@@ -124,6 +125,13 @@ export default function Settings() {
       />
     </View>
   )
+
+  async function signOut() {
+    await unregisterCurrentDeviceToken().catch(() => {
+      /* intentionally left blank. TODO fix in the future */
+    })
+    await firebaseAuth.signOut()
+  }
 }
 
 function SettingsRow({ item }: { item: SettingItem }) {

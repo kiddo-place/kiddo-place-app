@@ -1,6 +1,7 @@
 import { Alert, StyleSheet, View } from "react-native"
 
 import { firebaseAuth } from "@/lib/firebase"
+import { unregisterCurrentDeviceToken } from "@/lib/push-notifications"
 
 import { AppButton } from "./app-button"
 import { AuthBrand } from "./auth-brand"
@@ -19,10 +20,20 @@ export function OnboardingHeader({ step }: { step: number }) {
         {
           text: "Yes, abort",
           style: "destructive",
-          onPress: () => firebaseAuth.signOut(),
+          onPress: () => void abortSignUp(),
         },
       ],
     )
+  }
+
+  async function abortSignUp() {
+    try {
+      await unregisterCurrentDeviceToken()
+    } catch {
+      // Signing out should still work if token cleanup is unavailable.
+    } finally {
+      await firebaseAuth.signOut()
+    }
   }
 
   return (

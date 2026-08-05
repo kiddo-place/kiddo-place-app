@@ -10,6 +10,7 @@ import {
   selectedChildren,
 } from "./lib/check-in"
 import { db } from "./lib/db"
+import { formatChildren, sendNotificationToUser } from "./lib/notifications"
 import { profileFromSnapshot } from "./lib/profile"
 
 export const createCheckIn = onCall(async (request) => {
@@ -21,7 +22,7 @@ export const createCheckIn = onCall(async (request) => {
   const checkInRef = db.collection("checkIns").doc()
   const newPlaceRef = db.collection("places").doc()
 
-  await db.runTransaction(async (transaction) => {
+  const checkInNotification = await db.runTransaction(async (transaction) => {
     const existingPlaceRef =
       body.location.kind === "existing"
         ? db.collection("places").doc(body.location.placeId)
@@ -111,7 +112,29 @@ export const createCheckIn = onCall(async (request) => {
         feedItemFromCheckIn(checkInRef.id, checkIn),
       )
     })
+
+    return {
+      recipientIds: recipientIds.filter(
+        (recipientId) => recipientId !== request.auth.uid,
+      ),
+      ownerDisplayName: profile.displayName,
+      placeName: location.name,
+      children: checkIn.children,
+    }
   })
+
+  await Promise.all(
+    checkInNotification.recipientIds.map((recipientId) =>
+      sendNotificationToUser(recipientId, {
+        title: "Friend checked in",
+        body: `${checkInNotification.ownerDisplayName} just checked in at ${checkInNotification.placeName} with ${formatChildren(checkInNotification.children)}.`,
+        data: {
+          type: "friend-check-in",
+          checkInId: checkInRef.id,
+        },
+      }),
+    ),
+  )
 
   return { checkInId: checkInRef.id }
 })
