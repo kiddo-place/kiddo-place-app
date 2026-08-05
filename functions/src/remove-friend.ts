@@ -17,12 +17,20 @@ export const removeFriend = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "Invalid friend.")
   }
 
-  const oldFeed = await db
-    .collection("users")
-    .doc(request.auth.uid)
-    .collection("feedItems")
-    .where("ownerId", "==", friendId)
-    .get()
+  const [oldFeed, friendFeed] = await Promise.all([
+    db
+      .collection("users")
+      .doc(request.auth.uid)
+      .collection("feedItems")
+      .where("ownerId", "==", friendId)
+      .get(),
+    db
+      .collection("users")
+      .doc(friendId)
+      .collection("feedItems")
+      .where("ownerId", "==", request.auth.uid)
+      .get(),
+  ])
   const writer = db.bulkWriter()
 
   writer.delete(
@@ -40,6 +48,7 @@ export const removeFriend = onCall(async (request) => {
       .doc(request.auth.uid),
   )
   oldFeed.docs.forEach((snapshot) => writer.delete(snapshot.ref))
+  friendFeed.docs.forEach((snapshot) => writer.delete(snapshot.ref))
 
   await writer.close()
   return { removed: true }
