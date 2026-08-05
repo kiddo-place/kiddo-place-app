@@ -1,18 +1,41 @@
 import { HttpsError } from "firebase-functions/v2/https"
 import * as v from "valibot"
 
-import type { Profile } from "./profile"
+import { MAX_CHILDREN, type Profile } from "./profile"
+
+const MAX_CHECK_IN_NOTE_LENGTH = 240
 
 export const checkInSchema = v.object({
   location: v.object({
     id: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
     name: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
     address: v.pipe(v.string(), v.maxLength(240)),
-    latitude: v.number(),
-    longitude: v.number(),
+    latitude: v.pipe(
+      v.number(),
+      v.check(
+        (latitude: number) => Number.isFinite(latitude),
+        "Latitude must be finite.",
+      ),
+      v.toMinValue(-90),
+      v.toMaxValue(90),
+    ),
+    longitude: v.pipe(
+      v.number(),
+      v.check(
+        (longitude: number) => Number.isFinite(longitude),
+        "Longitude must be finite.",
+      ),
+      v.toMinValue(-180),
+      v.toMaxValue(180),
+    ),
   }),
-  children: v.array(v.string()),
-  note: v.optional(v.string()),
+  children: v.pipe(
+    v.array(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(80))),
+    v.maxLength(MAX_CHILDREN),
+  ),
+  note: v.optional(
+    v.pipe(v.string(), v.trim(), v.maxLength(MAX_CHECK_IN_NOTE_LENGTH)),
+  ),
 })
 
 export function selectedChildren(value: string[], profile: Profile) {
