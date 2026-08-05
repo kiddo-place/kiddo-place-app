@@ -44,7 +44,6 @@ export default function AddFriend() {
     <View style={styles.screen}>
       <Stack.Screen
         options={{
-          headerTitle: "Add friend",
           headerBackVisible: false,
           headerRight: () => (
             <Pressable
