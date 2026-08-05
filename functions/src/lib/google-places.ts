@@ -55,7 +55,7 @@ export async function nearyGooglePlaces(opts: {
         headers: {
           "X-Goog-Api-Key": GOOGLE_PLACES_API_KEY.value(),
           "X-Goog-FieldMask":
-            "places.id,places.displayName,places.formattedAddress,places.location,places.types",
+            "places.id,places.displayName,places.shortFormattedAddress,places.formattedAddress,places.location,places.types",
         },
         json: {
           // TODO: included/excluded types wären hier ganz gut
