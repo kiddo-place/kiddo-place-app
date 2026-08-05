@@ -1,3 +1,4 @@
+import { useImage } from "expo-image"
 import { AppleMaps, CameraMoveEvent, GoogleMaps } from "expo-maps"
 import { distanceBetween } from "geofire-common"
 import { forwardRef, useImperativeHandle, useRef } from "react"
@@ -63,6 +64,10 @@ export const NativeMap = forwardRef<NativeMapController, NativeMapProps>(
     },
     ref,
   ) {
+    const newPlaceMarkerIcon = useImage(
+      require("../../assets/images/new-place-marker.svg"),
+      { maxWidth: 48, maxHeight: 64 },
+    )
     const googleMapRef = useRef<GoogleMaps.MapView | null>(null)
     const appleMapRef = useRef<AppleMaps.MapView | null>(null)
     const initialCameraPosition = useRef<{
@@ -180,6 +185,7 @@ export const NativeMap = forwardRef<NativeMapController, NativeMapProps>(
                   {
                     id: "draft-location",
                     coordinates: selectedMarker,
+                    icon: newPlaceMarkerIcon ?? undefined,
                     zIndex: 100,
                   },
                 ]
@@ -214,7 +220,8 @@ export const NativeMap = forwardRef<NativeMapController, NativeMapProps>(
                 {
                   id: "draft-location",
                   coordinates: selectedMarker,
-                  systemImage: "mappin",
+                  systemImage: "plus",
+                  tintColor: "#2E7D32",
                 },
               ]
             : []),
