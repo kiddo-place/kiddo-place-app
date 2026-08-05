@@ -9,9 +9,8 @@ import {
   getFunctions,
   httpsCallable,
 } from "@react-native-firebase/functions"
-import { Platform } from "react-native"
 
-const defaultEmulatorHost = Platform.OS === "android" ? "10.0.2.2" : "127.0.0.1"
+const defaultEmulatorHost = "127.0.0.1"
 const emulatorHost =
   process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST || defaultEmulatorHost
 const useEmulators =

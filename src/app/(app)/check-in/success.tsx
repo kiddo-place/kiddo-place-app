@@ -1,5 +1,4 @@
-import { Stack, useRouter } from "expo-router"
-import { StatusBar } from "expo-status-bar"
+import { useRouter } from "expo-router"
 import { Pressable, StyleSheet, View } from "react-native"
 import { Confetti } from "react-native-fast-confetti"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -12,8 +11,6 @@ export default function CheckInSuccess() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style="light" />
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Confetti
           autoplay

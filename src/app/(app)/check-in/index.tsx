@@ -40,7 +40,6 @@ export default function CheckIn() {
   const insets = useSafeAreaInsets()
   const { profile } = useAuth()
   const sheetRef = useRef<BottomSheet>(null)
-  const cameraZoom = useRef(16)
   const reverseGeocodeRequest = useRef(0)
 
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
@@ -128,7 +127,6 @@ export default function CheckIn() {
   }
 
   function handleMapCameraMove(nextViewport: NativeMapCameraViewport) {
-    cameraZoom.current = nextViewport.zoom
     setViewport(nextViewport)
   }
 
@@ -201,7 +199,7 @@ export default function CheckIn() {
             snippet: place.address,
           }))}
           selectedMarker={newPlaceDraft?.coordinates}
-          zoom={cameraZoom.current}
+          initialZoom={17}
           onMapClick={handleMapClick}
           onMarkerClick={handleMarkerClick}
           onCameraMove={handleMapCameraMove}

@@ -24,8 +24,21 @@ than Expo Go.
 The default emulator host is `127.0.0.1` for iOS Simulator and `10.0.2.2` for
 Android Emulator. For a physical device, set
 `EXPO_PUBLIC_FIREBASE_EMULATOR_HOST` to the computer's LAN address before
-starting Expo. Set `EXPO_PUBLIC_USE_FIREBASE_EMULATORS=false` for a production
-Firebase project.
+starting or restarting Expo. The Firebase emulators are configured to listen on
+all interfaces so that a device on the same network can reach them. Set
+`EXPO_PUBLIC_USE_FIREBASE_EMULATORS=false` for a production Firebase project.
+
+For an Android device connected over USB, use `127.0.0.1` instead and forward
+the ports to the computer. The Android development build also enables
+React Native Firebase's `android_bypass_emulator_url_remap` setting so that
+`127.0.0.1` is not rewritten to the Android Emulator address:
+
+```sh
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:9099 tcp:9099
+adb reverse tcp:8080 tcp:8080
+adb reverse tcp:5001 tcp:5001
+```
 
 ## Firebase configuration
 
@@ -43,8 +56,10 @@ Phone sign-in uses the native RNFirebase SMS flow.
 
 Nearby Kiddo Places are read directly from Firestore for the current map
 viewport. The app's `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` is only used by
-`expo-maps` for the Android map renderer and should remain restricted to the
-native app identifiers.
+`expo-maps` for the Android map renderer. The key must have Maps SDK for
+Android enabled and an Android application restriction for package
+`place.kiddo.app` plus the SHA-1 certificate of the build being run. Debug and
+EAS/Play builds use different certificates.
 
 To import the Cologne playground dataset into the running Firestore emulator:
 
