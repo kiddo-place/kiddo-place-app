@@ -1,10 +1,18 @@
 import { NativeTabs } from "expo-router/unstable-native-tabs"
 import { Platform } from "react-native"
 
+import { useFeed } from "@/data/feed"
+import { useFriends } from "@/data/friends"
 import { colors } from "@/ui/theme"
 
 export default function AppLayout() {
   const android = Platform.OS === "android"
+  const feedQuery = useFeed()
+  const friendsQuery = useFriends()
+  const activeCheckinCount =
+    (feedQuery.data?.currentUserCheckin ? 1 : 0) +
+    (feedQuery.data?.activeFriendCheckins.length ?? 0)
+  const friendRequestCount = friendsQuery.data?.friendRequests.length ?? 0
 
   return (
     <NativeTabs
@@ -36,10 +44,16 @@ export default function AppLayout() {
       <NativeTabs.Trigger name="feed">
         <NativeTabs.Trigger.Label>Feed</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
+        <NativeTabs.Trigger.Badge hidden={!activeCheckinCount}>
+          {activeCheckinCount ? String(activeCheckinCount) : undefined}
+        </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="friends">
         <NativeTabs.Trigger.Icon sf="person.3.fill" md="group" />
         <NativeTabs.Trigger.Label>Friends</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Badge hidden={!friendRequestCount}>
+          {friendRequestCount ? String(friendRequestCount) : undefined}
+        </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Icon sf="gear" md="settings" />
