@@ -1,8 +1,13 @@
 import { useImage } from "expo-image"
 import { AppleMaps, CameraMoveEvent, GoogleMaps } from "expo-maps"
+import { AppleMapsMarker } from "expo-maps/build/apple/AppleMaps.types"
+import { GoogleMapsMarker } from "expo-maps/build/google/GoogleMaps.types"
 import { distanceBetween } from "geofire-common"
-import { Platform } from "react-native"
+import { useEffect, useRef, useState } from "react"
+import { ActivityIndicator, Platform, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { colors } from "@/ui/theme"
 
 const googleMapStyle = {
   json: JSON.stringify([
@@ -51,23 +56,66 @@ export function NativeMap({
   onCameraMove,
 }: NativeMapProps) {
   const insets = useSafeAreaInsets()
+  const googleMapRef = useRef<GoogleMaps.MapView>(null)
+  const appleMapRef = useRef<AppleMaps.MapView>(null)
+  const previousCenter = useRef<NativeMapCoordinates | null>(null)
+  const cameraZoom = useRef(initialZoom)
+  const hasCameraCenter = useRef(Boolean(center))
+  const programmaticGoogleMarkers = useRef(new Set<string>())
+  const [cameraTarget, setCameraTarget] = useState(center)
+  const [mapLoaded, setMapLoaded] = useState(false)
   const newPlaceMarkerIcon = useImage(
     require("../../assets/images/new-place-marker.png"),
     { maxWidth: 60, maxHeight: 90 },
   )
 
-  const cameraPosition = center
+  const cameraPosition = cameraTarget
     ? {
-        coordinates: center,
-        zoom: initialZoom,
+        coordinates: cameraTarget,
+        zoom: cameraZoom.current,
       }
     : undefined
-  const mapKey = center ? "with-location" : "without-location"
+
+  function moveCameraTo(coordinates: NativeMapCoordinates) {
+    setCameraTarget(coordinates)
+    if (Platform.OS === "android") return
+
+    appleMapRef.current?.setCameraPosition({
+      coordinates,
+      zoom: cameraZoom.current,
+    })
+  }
+
+  useEffect(() => {
+    if (!center) {
+      previousCenter.current = null
+      hasCameraCenter.current = false
+      return
+    }
+
+    const previous = previousCenter.current
+    const didCenterChange =
+      previous &&
+      (previous.latitude !== center.latitude ||
+        previous.longitude !== center.longitude)
+    previousCenter.current = center
+
+    if (didCenterChange || !previous) {
+      if (!previous) cameraZoom.current = initialZoom
+      hasCameraCenter.current = true
+      setCameraTarget(center)
+      if (Platform.OS === "ios") moveCameraTo(center)
+    }
+  }, [center, initialZoom])
 
   function handleCameraMove(event: CameraMoveEvent) {
     const { latitude, longitude } = event.coordinates
     if (typeof latitude !== "number" || typeof longitude !== "number") return
 
+    if (Platform.OS === "ios") {
+      setMapLoaded(true)
+    }
+    if (hasCameraCenter.current) cameraZoom.current = event.zoom
     onCameraMove?.({
       center: { latitude, longitude },
       zoom: event.zoom,
@@ -109,82 +157,159 @@ export function NativeMap({
     handleMapClick(event)
   }
 
-  function handleMarkerClick(event: { id?: string }) {
+  function handleMarkerClick(event: GoogleMapsMarker | AppleMapsMarker) {
+    if (
+      Platform.OS === "android" &&
+      event.id &&
+      programmaticGoogleMarkers.current.delete(event.id)
+    ) {
+      return
+    }
+
+    const coordinates =
+      markers.find((marker) => marker.id === event.id)?.coordinates ??
+      event.coordinates
+    const { latitude, longitude } = coordinates ?? {}
+
+    if (typeof latitude === "number" && typeof longitude === "number") {
+      if (
+        Platform.OS === "android" &&
+        event.id &&
+        animateGoogleMarker(event.id)
+      ) {
+        onMarkerClick?.(event.id)
+        return
+      }
+      moveCameraTo({ latitude, longitude })
+    }
+
     if (event.id) onMarkerClick?.(event.id)
+  }
+
+  function animateGoogleMarker(markerId: string) {
+    if (!googleMapRef.current) return false
+
+    programmaticGoogleMarkers.current.add(markerId)
+    const animation = googleMapRef.current.selectMarker(markerId, {
+      moveCamera: true,
+      zoom: cameraZoom.current,
+    })
+    void animation
+      .catch(() => undefined)
+      .finally(() => {
+        void googleMapRef.current
+          ?.selectMarker(undefined, { moveCamera: false })
+          .catch(() => undefined)
+        setTimeout(() => {
+          programmaticGoogleMarkers.current.delete(markerId)
+        }, 500)
+      })
+    return true
+  }
+
+  function handleGoogleMapLoaded() {
+    setMapLoaded(true)
   }
 
   if (Platform.OS === "android") {
     return (
-      <GoogleMaps.View
-        key={mapKey}
+      <>
+        <GoogleMaps.View
+          ref={googleMapRef}
+          style={{ flex: 1 }}
+          cameraPosition={cameraPosition}
+          contentPadding={{ top: insets.top }}
+          markers={[
+            ...markers.map((marker) => ({
+              ...marker,
+              showCallout: false,
+            })),
+            ...(selectedMarker
+              ? [
+                  {
+                    id: "draft-location",
+                    coordinates: selectedMarker,
+                    icon: newPlaceMarkerIcon ?? undefined,
+                    zIndex: 100,
+                  },
+                ]
+              : []),
+          ]}
+          properties={{
+            mapStyleOptions: googleMapStyle,
+            isMyLocationEnabled: true,
+          }}
+          uiSettings={{
+            zoomControlsEnabled: false,
+            myLocationButtonEnabled: true,
+            mapToolbarEnabled: false,
+          }}
+          onMapClick={handleMapClick}
+          onPOIClick={handlePOIClick}
+          onMarkerClick={handleMarkerClick}
+          onCameraMove={handleCameraMove}
+          onMapLoaded={handleGoogleMapLoaded}
+          colorScheme={GoogleMaps.MapColorScheme.DARK}
+        />
+        {(!mapLoaded || !cameraTarget) && <MapLoadingOverlay />}
+      </>
+    )
+  }
+
+  return (
+    <>
+      <AppleMaps.View
+        ref={appleMapRef}
         style={{ flex: 1 }}
         cameraPosition={cameraPosition}
-        contentPadding={{ top: insets.top }}
         markers={[
           ...markers.map((marker) => ({
-            ...marker,
-            showCallout: false,
+            id: marker.id,
+            coordinates: marker.coordinates,
+            title: marker.title,
+            systemImage: "mappin",
           })),
           ...(selectedMarker
             ? [
                 {
                   id: "draft-location",
                   coordinates: selectedMarker,
-                  icon: newPlaceMarkerIcon ?? undefined,
-                  zIndex: 100,
+                  systemImage: "plus",
+                  tintColor: "#2E7D32",
                 },
               ]
             : []),
         ]}
         properties={{
-          mapStyleOptions: googleMapStyle,
+          pointsOfInterest: { including: [] },
           isMyLocationEnabled: true,
-        }}
-        uiSettings={{
-          zoomControlsEnabled: false,
-          myLocationButtonEnabled: true,
-          mapToolbarEnabled: false,
+          selectionEnabled: false,
         }}
         onMapClick={handleMapClick}
-        onPOIClick={handlePOIClick}
         onMarkerClick={handleMarkerClick}
         onCameraMove={handleCameraMove}
-        colorScheme={GoogleMaps.MapColorScheme.DARK}
       />
-    )
-  }
-
-  return (
-    <AppleMaps.View
-      key={mapKey}
-      style={{ flex: 1 }}
-      cameraPosition={cameraPosition}
-      markers={[
-        ...markers.map((marker) => ({
-          id: marker.id,
-          coordinates: marker.coordinates,
-          title: marker.title,
-          systemImage: "mappin",
-        })),
-        ...(selectedMarker
-          ? [
-              {
-                id: "draft-location",
-                coordinates: selectedMarker,
-                systemImage: "plus",
-                tintColor: "#2E7D32",
-              },
-            ]
-          : []),
-      ]}
-      properties={{
-        pointsOfInterest: { including: [] },
-        isMyLocationEnabled: true,
-        selectionEnabled: false,
-      }}
-      onMapClick={handleMapClick}
-      onMarkerClick={handleMarkerClick}
-      onCameraMove={handleCameraMove}
-    />
+      {(!mapLoaded || !cameraTarget) && <MapLoadingOverlay />}
+    </>
   )
 }
+
+function MapLoadingOverlay() {
+  return (
+    <View pointerEvents="none" style={styles.loadingOverlay}>
+      <ActivityIndicator size="large" color={colors.cyan} />
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  loadingOverlay: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+})
