@@ -1,5 +1,6 @@
 import "./lib/init"
 
+export { autoCheckoutExpiredCheckIns } from "./auto-checkout-expired-check-ins"
 export { checkout } from "./checkout"
 export { createCheckIn } from "./create-check-in"
 export { createProfile } from "./create-profile"
