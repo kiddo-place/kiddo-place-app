@@ -26,6 +26,9 @@ importers:
       '@react-native-firebase/app':
         specifier: ^26.1.0
         version: 26.1.0(expo@57.0.9)(react-native@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
+      '@react-native-firebase/app-check':
+        specifier: ^26.1.0
+        version: 26.1.0(@react-native-firebase/app@26.1.0(expo@57.0.9)(react-native@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(expo@57.0.9)
       '@react-native-firebase/auth':
         specifier: ^26.1.0
         version: 26.1.0(@react-native-firebase/app@26.1.0(expo@57.0.9)(react-native@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(expo@57.0.9)
@@ -1921,6 +1924,15 @@ packages:
 
   '@react-native-firebase/analytics@26.1.0':
     resolution: {integrity: sha512-VoIblZ90iR/dhd/j5t7yAWaI98zrF1ZgFnCCyPNZ0hgWAWFO4iTdF9onDE6VOWGkgox5pEGD/OkoiGqlTrgfsw==}
+    peerDependencies:
+      '@react-native-firebase/app': 26.1.0
+      expo: '>=47.0.0'
+    peerDependenciesMeta:
+      expo:
+        optional: true
+
+  '@react-native-firebase/app-check@26.1.0':
+    resolution: {integrity: sha512-qfv56D4Y7jWva7qOy2HH6pmbd8Uw+rZfcTpf1rKl7RYXjV0xnt1l9HLDlEmlpu1DRQgTUOsccxGO0AmVVtdvPg==}
     peerDependencies:
       '@react-native-firebase/app': 26.1.0
       expo: '>=47.0.0'
@@ -8727,6 +8739,12 @@ snapshots:
     dependencies:
       '@react-native-firebase/app': 26.1.0(expo@57.0.9)(react-native@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
       superstruct: 2.0.2
+    optionalDependencies:
+      expo: 57.0.9(296500fa78a88c19ed3876b502948f5b)
+
+  '@react-native-firebase/app-check@26.1.0(@react-native-firebase/app@26.1.0(expo@57.0.9)(react-native@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(expo@57.0.9)':
+    dependencies:
+      '@react-native-firebase/app': 26.1.0(expo@57.0.9)(react-native@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
     optionalDependencies:
       expo: 57.0.9(296500fa78a88c19ed3876b502948f5b)
 

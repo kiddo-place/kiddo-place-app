@@ -31,17 +31,19 @@ export async function searchGooglePlaces(opts: {
           regionCode: "de",
           maxResultCount: 10,
           rankPreference: "DISTANCE",
-          locationRestriction: rectangleAround({
-            latitude: opts.latitude,
-            longitude: opts.longitude,
-            radiusMeters: 1000,
-          }),
+          locationRestriction: {
+            rectangle: rectangleAround({
+              latitude: opts.latitude,
+              longitude: opts.longitude,
+              radiusMeters: 1000,
+            }),
+          },
         },
       },
     )
     .json()
 
-  return json.places
+  return json.places ?? []
 }
 
 export async function nearyGooglePlaces(opts: {
@@ -75,7 +77,7 @@ export async function nearyGooglePlaces(opts: {
     )
     .json()
 
-  return json.places
+  return json.places ?? []
 }
 
 function rectangleAround({

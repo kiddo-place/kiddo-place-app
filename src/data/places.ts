@@ -12,6 +12,8 @@ const placesQueryOptions = (searchQuery?: string, coordinates?: Coordinates) =>
     queryKey: ["places", searchQuery, coordinates],
     queryFn: async () => {
       if (!coordinates) return Promise.resolve<Place[]>([])
+      if (searchQuery && searchQuery.length < 2)
+        return Promise.resolve<Place[]>([])
 
       return searchQuery
         ? searchPlaces(searchQuery, coordinates.latitude, coordinates.longitude)
@@ -31,12 +33,19 @@ export function usePlaces(
   opts: UsePlacesOptions = {},
 ) {
   const isFocused = useIsFocused()
-  const debouncedSearchQuery = useDebouncedValue(args.searchQuery?.trim(), 250)
+  const searchQuery = args.searchQuery?.trim() ?? ""
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 250)
+  const searchReady =
+    searchQuery.length === 0 || debouncedSearchQuery.length >= 2
 
   const query = useQuery({
     ...placesQueryOptions(debouncedSearchQuery, args.coordinates),
     ...opts,
-    enabled: isFocused && args.coordinates !== null && opts.enabled !== false,
+    enabled:
+      isFocused &&
+      args.coordinates !== null &&
+      searchReady &&
+      opts.enabled !== false,
   })
 
   return query

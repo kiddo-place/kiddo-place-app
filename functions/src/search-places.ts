@@ -9,18 +9,47 @@ import {
   nearyGooglePlaces,
   searchGooglePlaces,
 } from "./lib/google-places"
+import { consumePlacesRequest } from "./lib/rate-limit"
 
 const bodySchema = v.object({
-  query: v.pipe(v.string(), v.trim()),
-  latitude: v.pipe(v.number(), v.toMinValue(-90), v.toMaxValue(90)),
-  longitude: v.pipe(v.number(), v.toMinValue(-180), v.toMaxValue(180)),
+  query: v.pipe(
+    v.string(),
+    v.trim(),
+    v.maxLength(80),
+    v.check(
+      (query: string) => query.length === 0 || query.length >= 2,
+      "Search query must be empty or at least 2 characters.",
+    ),
+  ),
+  latitude: v.pipe(
+    v.number(),
+    v.check(
+      (latitude: number) => Number.isFinite(latitude),
+      "Latitude must be finite.",
+    ),
+    v.toMinValue(-90),
+    v.toMaxValue(90),
+  ),
+  longitude: v.pipe(
+    v.number(),
+    v.check(
+      (longitude: number) => Number.isFinite(longitude),
+      "Longitude must be finite.",
+    ),
+    v.toMinValue(-180),
+    v.toMaxValue(180),
+  ),
 })
 
 export const searchPlaces = onCall(
-  { secrets: [GOOGLE_PLACES_API_KEY] },
+  {
+    secrets: [GOOGLE_PLACES_API_KEY],
+    enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== "true",
+  },
   async (request) => {
     requireAuth(request)
     const body = validateBody(request, bodySchema)
+    await consumePlacesRequest(request.auth.uid)
 
     const places = body.query
       ? await searchGooglePlaces({
@@ -61,6 +90,8 @@ function normalizeGooglePlace(
     name: place.displayName.text,
     address: place.formattedAddress,
     shortAddress: place.shortFormattedAddress,
+    latitude: place.location.latitude,
+    longitude: place.location.longitude,
     distanceMeters: distanceInMeters(origin, place.location),
   }
 }

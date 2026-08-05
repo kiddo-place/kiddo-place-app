@@ -28,6 +28,7 @@
     },
     "plugins": [
       "@react-native-firebase/app",
+      "@react-native-firebase/app-check",
       "@react-native-firebase/auth",
       "@react-native-firebase/messaging",
       [
@@ -92,7 +93,8 @@
               "RNFBAuth",
               "RNFBFirestore",
               "RNFBMessaging",
-              "RNFBFunctions"
+              "RNFBFunctions",
+              "RNFBAppCheck"
             ]
           }
         }

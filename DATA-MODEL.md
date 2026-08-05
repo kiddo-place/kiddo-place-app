@@ -43,6 +43,17 @@ Incoming request snapshot, readable only by its recipient. The sender has a
 matching `users/{uid}/sentRequests/{recipientUid}` document so duplicate
 requests can be rejected without another collection scan.
 
+### `users/{uid}/rateLimits/places`
+
+Server-managed two-hour Places request window. The callable allows up to 200
+requests per window for each user.
+
+```text
+count: number
+windowStartedAt: timestamp
+updatedAt: timestamp
+```
+
 ### `checkIns/{checkInId}`
 
 The canonical check-in owned by the parent. It stores a location snapshot and

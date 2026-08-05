@@ -125,7 +125,7 @@ export default function SignIn() {
           </View>
 
           <AppButton
-            title="Continue with phone"
+            title="Continue with SMS"
             variant="outline"
             icon={icons.phone}
             disabled={providerBusy}
