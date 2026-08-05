@@ -8,7 +8,6 @@ import { db } from "./lib/db"
 import {
   childrenSchema,
   displayNameSchema,
-  friendSnapshot,
   profileFromSnapshot,
   type Profile,
 } from "./lib/profile"
@@ -82,13 +81,21 @@ export const createProfile = onCall(async (request) => {
     if (inviterSnapshot?.exists) {
       const inviterProfile = profileFromSnapshot(inviterSnapshot)
       transaction.set(
-        userRef.collection("friends").doc(inviterId),
-        friendSnapshot(inviterId, inviterProfile),
+        inviterRef.collection("friendRequests").doc(request.auth.uid),
+        {
+          requesterId: request.auth.uid,
+          requesterDisplayName: newProfile.displayName,
+          requesterChildren: newProfile.children,
+          recipientId: inviterId,
+          recipientDisplayName: inviterProfile.displayName,
+          createdAt: FieldValue.serverTimestamp(),
+        },
       )
-      transaction.set(
-        inviterRef.collection("friends").doc(request.auth.uid),
-        friendSnapshot(request.auth.uid, newProfile),
-      )
+      transaction.set(userRef.collection("sentRequests").doc(inviterId), {
+        recipientId: inviterId,
+        recipientDisplayName: inviterProfile.displayName,
+        createdAt: FieldValue.serverTimestamp(),
+      })
     }
   })
 

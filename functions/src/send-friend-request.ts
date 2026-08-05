@@ -13,81 +13,75 @@ const sendFriendRequestSchema = v.object({
 
 export const sendFriendRequest = onCall(async (request) => {
   requireAuth(request)
-  const body = validateBody(request, sendFriendRequestSchema)
-  const code = body.code
+  const { code } = validateBody(request, sendFriendRequestSchema)
+  const senderRef = db.collection("users").doc(request.auth.uid)
+  const codeRef = db.collection("friendCodes").doc(code)
 
-  const codeSnapshot = await db.collection("friendCodes").doc(code).get()
-  if (!codeSnapshot.exists) {
-    throw new HttpsError("not-found", "That friend code was not found.")
-  }
+  let recipientId = ""
+  await db.runTransaction(async (transaction) => {
+    const codeSnapshot = await transaction.get(codeRef)
+    if (!codeSnapshot.exists) {
+      throw new HttpsError("not-found", "That friend code was not found.")
+    }
 
-  const targetId = String(codeSnapshot.get("ownerId") ?? "")
-  if (!targetId || targetId === request.auth.uid) {
-    throw new HttpsError("invalid-argument", "You cannot add yourself.")
-  }
+    recipientId = String(codeSnapshot.get("ownerId") ?? "")
+    if (!recipientId || recipientId === request.auth.uid) {
+      throw new HttpsError("invalid-argument", "You cannot add yourself.")
+    }
 
-  const [senderSnapshot, targetSnapshot, friendSnapshot, requestSnapshot] =
-    await Promise.all([
-      db.collection("users").doc(request.auth.uid).get(),
-      db.collection("users").doc(targetId).get(),
-      db
-        .collection("users")
-        .doc(request.auth.uid)
-        .collection("friends")
-        .doc(targetId)
-        .get(),
-      db
-        .collection("users")
-        .doc(targetId)
-        .collection("friendRequests")
-        .doc(request.auth.uid)
-        .get(),
-    ])
+    const recipientRef = db.collection("users").doc(recipientId)
+    const [senderSnapshot, recipientSnapshot, ...relationshipSnapshots] =
+      await Promise.all([
+        transaction.get(senderRef),
+        transaction.get(recipientRef),
+        transaction.get(senderRef.collection("friends").doc(recipientId)),
+        transaction.get(
+          recipientRef.collection("friends").doc(request.auth.uid),
+        ),
+        transaction.get(
+          recipientRef.collection("friendRequests").doc(request.auth.uid),
+        ),
+        transaction.get(
+          senderRef.collection("friendRequests").doc(recipientId),
+        ),
+        transaction.get(senderRef.collection("sentRequests").doc(recipientId)),
+        transaction.get(
+          recipientRef.collection("sentRequests").doc(request.auth.uid),
+        ),
+      ])
 
-  if (!senderSnapshot.exists || !targetSnapshot.exists) {
-    throw new HttpsError(
-      "failed-precondition",
-      "Both profiles must be onboarded first.",
+    if (!senderSnapshot.exists || !recipientSnapshot.exists) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Both profiles must be onboarded first.",
+      )
+    }
+    if (relationshipSnapshots.some((snapshot) => snapshot.exists)) {
+      throw new HttpsError(
+        "already-exists",
+        "You are already friends or have a pending request.",
+      )
+    }
+
+    const sender = profileFromSnapshot(senderSnapshot)
+    const recipient = profileFromSnapshot(recipientSnapshot)
+    transaction.set(
+      recipientRef.collection("friendRequests").doc(request.auth.uid),
+      {
+        requesterId: request.auth.uid,
+        requesterDisplayName: sender.displayName,
+        requesterChildren: sender.children,
+        recipientId,
+        recipientDisplayName: recipient.displayName,
+        createdAt: FieldValue.serverTimestamp(),
+      },
     )
-  }
-  if (friendSnapshot.exists || requestSnapshot.exists) {
-    throw new HttpsError(
-      "already-exists",
-      "You are already friends or have a pending request.",
-    )
-  }
-
-  const sender = profileFromSnapshot(senderSnapshot)
-  const target = profileFromSnapshot(targetSnapshot)
-  const batch = db.batch()
-  batch.set(
-    db
-      .collection("users")
-      .doc(targetId)
-      .collection("friendRequests")
-      .doc(request.auth.uid),
-    {
-      requesterId: request.auth.uid,
-      requesterDisplayName: sender.displayName,
-      requesterChildren: sender.children,
-      recipientId: targetId,
-      recipientDisplayName: target.displayName,
+    transaction.set(senderRef.collection("sentRequests").doc(recipientId), {
+      recipientId,
+      recipientDisplayName: recipient.displayName,
       createdAt: FieldValue.serverTimestamp(),
-    },
-  )
-  batch.set(
-    db
-      .collection("users")
-      .doc(request.auth.uid)
-      .collection("sentRequests")
-      .doc(targetId),
-    {
-      recipientId: targetId,
-      recipientDisplayName: target.displayName,
-      createdAt: FieldValue.serverTimestamp(),
-    },
-  )
-  await batch.commit()
+    })
+  })
 
-  return { recipientId: targetId }
+  return { recipientId }
 })

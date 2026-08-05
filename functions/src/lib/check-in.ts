@@ -61,20 +61,6 @@ export function selectedChildren(value: string[], profile: Profile) {
   return selected
 }
 
-export function recipientIdsFromCheckIn(
-  checkIn: FirebaseFirestore.DocumentData,
-  fallback: string[],
-) {
-  const recipientIds = checkIn.recipientIds
-  if (!Array.isArray(recipientIds)) return fallback
-
-  const validRecipientIds = recipientIds.filter(
-    (recipientId): recipientId is string =>
-      typeof recipientId === "string" && recipientId.length > 0,
-  )
-  return validRecipientIds.length ? validRecipientIds : fallback
-}
-
 export function feedItemFromCheckIn(
   checkInId: string,
   checkIn: FirebaseFirestore.DocumentData,

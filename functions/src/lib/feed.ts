@@ -1,26 +1,16 @@
-import { feedItemFromCheckIn } from "./check-in"
 import { db } from "./db"
 
-export async function writeCheckInFeedCopies(
-  checkInRef: FirebaseFirestore.DocumentReference,
-  recipientIds: string[],
+export async function updateExistingFeedCopies(
+  checkInId: string,
+  fields: FirebaseFirestore.UpdateData<FirebaseFirestore.DocumentData>,
 ) {
-  await Promise.all(
-    [...new Set(recipientIds)].map(async (recipientId) => {
-      await db.runTransaction(async (transaction) => {
-        const checkInSnapshot = await transaction.get(checkInRef)
-        const checkIn = checkInSnapshot.data()
-        if (!checkInSnapshot.exists || !checkIn) return
+  await db.runTransaction(async (transaction) => {
+    const feedItems = await transaction.get(
+      db.collectionGroup("feedItems").where("checkInId", "==", checkInId),
+    )
 
-        transaction.set(
-          db
-            .collection("users")
-            .doc(recipientId)
-            .collection("feedItems")
-            .doc(checkInRef.id),
-          feedItemFromCheckIn(checkInRef.id, checkIn),
-        )
-      })
-    }),
-  )
+    feedItems.docs.forEach((feedItem) => {
+      transaction.update(feedItem.ref, fields)
+    })
+  })
 }

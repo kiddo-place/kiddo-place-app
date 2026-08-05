@@ -66,8 +66,8 @@ createdAt: timestamp
 
 The canonical check-in owned by the parent. It stores a location snapshot and
 child-name snapshots so historical feed entries do not change when a profile
-is edited. It also stores the `recipientIds` snapshot used to replay incomplete
-feed fan-outs.
+is edited. Feed copies are created with the check-in and updated only when they
+already exist.
 
 ### `users/{uid}/feedItems/{checkInId}`
 

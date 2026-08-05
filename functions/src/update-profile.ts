@@ -4,9 +4,8 @@ import * as v from "valibot"
 
 import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
-import { recipientIdsFromCheckIn } from "./lib/check-in"
 import { db } from "./lib/db"
-import { writeCheckInFeedCopies } from "./lib/feed"
+import { updateExistingFeedCopies } from "./lib/feed"
 import {
   childrenSchema,
   displayNameSchema,
@@ -22,103 +21,149 @@ export const updateProfile = onCall(async (request) => {
   requireAuth(request)
   const body = validateBody(request, updateProfileSchema)
   const userRef = db.collection("users").doc(request.auth.uid)
-  const userSnapshot = await userRef.get()
-  const currentProfile = profileFromSnapshot(userSnapshot)
-
-  const [friendSnapshot, incomingRequests, outgoingRequests] =
-    await Promise.all([
-      userRef.collection("friends").get(),
-      userRef.collection("friendRequests").get(),
-      userRef.collection("sentRequests").get(),
-    ])
-  const recipientIds = [
-    request.auth.uid,
-    ...friendSnapshot.docs.map((friend) => friend.id),
-  ]
   const updatedFields = {
     displayName: body.displayName,
     children: body.children,
   }
 
-  const writer = db.bulkWriter()
-  writer.update(userRef, {
-    ...updatedFields,
-    updatedAt: FieldValue.serverTimestamp(),
-  })
+  const activeCheckInIds = await db.runTransaction(async (transaction) => {
+    const [
+      userSnapshot,
+      friends,
+      incomingRequests,
+      outgoingRequests,
+      activeCheckIns,
+    ] = await Promise.all([
+      transaction.get(userRef),
+      transaction.get(userRef.collection("friends")),
+      transaction.get(userRef.collection("friendRequests")),
+      transaction.get(userRef.collection("sentRequests")),
+      transaction.get(
+        db
+          .collection("checkIns")
+          .where("ownerId", "==", request.auth.uid)
+          .where("status", "==", "active"),
+      ),
+    ])
+    const currentProfile = profileFromSnapshot(userSnapshot)
 
-  if (currentProfile.friendCode) {
-    writer.set(
-      db.collection("friendCodes").doc(currentProfile.friendCode),
-      { ownerDisplayName: body.displayName },
-      { merge: true },
-    )
-  }
-
-  friendSnapshot.docs.forEach((friend) => {
-    writer.set(
+    const reciprocalFriendRefs = friends.docs.map((friend) =>
       db
         .collection("users")
         .doc(friend.id)
         .collection("friends")
         .doc(request.auth.uid),
-      { uid: request.auth.uid, ...updatedFields },
-      { merge: true },
     )
-  })
-
-  incomingRequests.docs.forEach((friendRequest) => {
-    writer.set(
-      friendRequest.ref,
-      { recipientDisplayName: body.displayName },
-      { merge: true },
-    )
-    writer.set(
+    const sentRequestRefs = incomingRequests.docs.map((friendRequest) =>
       db
         .collection("users")
         .doc(friendRequest.id)
         .collection("sentRequests")
         .doc(request.auth.uid),
-      { recipientDisplayName: body.displayName },
-      { merge: true },
     )
-  })
-
-  outgoingRequests.docs.forEach((sentRequest) => {
-    writer.set(
+    const incomingRequestRefs = outgoingRequests.docs.map((sentRequest) =>
       db
         .collection("users")
         .doc(sentRequest.id)
         .collection("friendRequests")
         .doc(request.auth.uid),
-      {
-        requesterDisplayName: body.displayName,
-        requesterChildren: body.children,
-      },
-      { merge: true },
     )
-  })
+    const friendCodeRef = currentProfile.friendCode
+      ? db.collection("friendCodes").doc(currentProfile.friendCode)
+      : null
+    const friendProfileRefs = friends.docs.map((friend) =>
+      db.collection("users").doc(friend.id),
+    )
 
-  await writer.close()
+    const [
+      friendProfiles,
+      reciprocalFriends,
+      sentRequests,
+      incomingRequestCopies,
+      friendCode,
+    ] = await Promise.all([
+      Promise.all(
+        friendProfileRefs.map((friendProfileRef) =>
+          transaction.get(friendProfileRef),
+        ),
+      ),
+      Promise.all(
+        reciprocalFriendRefs.map((friendRef) => transaction.get(friendRef)),
+      ),
+      Promise.all(
+        sentRequestRefs.map((sentRequestRef) =>
+          transaction.get(sentRequestRef),
+        ),
+      ),
+      Promise.all(
+        incomingRequestRefs.map((requestRef) => transaction.get(requestRef)),
+      ),
+      friendCodeRef ? transaction.get(friendCodeRef) : Promise.resolve(null),
+    ])
 
-  const activeCheckIns = await db
-    .collection("checkIns")
-    .where("ownerId", "==", request.auth.uid)
-    .where("status", "==", "active")
-    .get()
-  const checkInWriter = db.bulkWriter()
-  activeCheckIns.docs.forEach((checkIn) => {
-    checkInWriter.update(checkIn.ref, {
-      ownerDisplayName: body.displayName,
+    transaction.update(userRef, {
+      ...updatedFields,
+      updatedAt: FieldValue.serverTimestamp(),
     })
+
+    if (friendCode?.exists && friendCodeRef) {
+      transaction.update(friendCodeRef, { ownerDisplayName: body.displayName })
+    }
+
+    friends.docs.forEach((friend, index) => {
+      if (friendProfiles[index].exists) {
+        const friendProfile = profileFromSnapshot(friendProfiles[index])
+        transaction.update(friend.ref, {
+          uid: friend.id,
+          displayName: friendProfile.displayName,
+          children: friendProfile.children,
+        })
+      }
+      if (reciprocalFriends[index].exists) {
+        transaction.update(reciprocalFriendRefs[index], updatedFields)
+      } else {
+        transaction.set(
+          reciprocalFriendRefs[index],
+          { uid: request.auth.uid, ...updatedFields },
+          { merge: true },
+        )
+      }
+    })
+
+    incomingRequests.docs.forEach((friendRequest, index) => {
+      transaction.update(friendRequest.ref, {
+        recipientDisplayName: body.displayName,
+      })
+      if (sentRequests[index].exists) {
+        transaction.update(sentRequestRefs[index], {
+          recipientDisplayName: body.displayName,
+        })
+      }
+    })
+
+    outgoingRequests.docs.forEach((_sentRequest, index) => {
+      if (incomingRequestCopies[index].exists) {
+        transaction.update(incomingRequestRefs[index], {
+          requesterDisplayName: body.displayName,
+          requesterChildren: body.children,
+        })
+      }
+    })
+
+    activeCheckIns.docs.forEach((checkIn) => {
+      transaction.update(checkIn.ref, {
+        ownerDisplayName: body.displayName,
+      })
+    })
+
+    return activeCheckIns.docs.map((checkIn) => checkIn.id)
   })
-  await checkInWriter.close()
 
   await Promise.all(
-    activeCheckIns.docs.map((checkIn) =>
-      writeCheckInFeedCopies(
-        checkIn.ref,
-        recipientIdsFromCheckIn(checkIn.data() ?? {}, recipientIds),
-      ),
+    activeCheckInIds.map((checkInId) =>
+      updateExistingFeedCopies(checkInId, {
+        ownerDisplayName: body.displayName,
+      }),
     ),
   )
 

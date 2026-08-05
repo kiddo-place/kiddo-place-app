@@ -17,6 +17,28 @@ export const removeFriend = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "Invalid friend.")
   }
 
+  const userRef = db.collection("users").doc(request.auth.uid)
+  const friendRef = db.collection("users").doc(friendId)
+  await db.runTransaction(async (transaction) => {
+    const friendship = await transaction.get(
+      userRef.collection("friends").doc(friendId),
+    )
+    if (!friendship.exists) {
+      throw new HttpsError("not-found", "That friendship no longer exists.")
+    }
+
+    transaction.delete(userRef.collection("friends").doc(friendId))
+    transaction.delete(friendRef.collection("friends").doc(request.auth.uid))
+    transaction.delete(userRef.collection("friendRequests").doc(friendId))
+    transaction.delete(userRef.collection("sentRequests").doc(friendId))
+    transaction.delete(
+      friendRef.collection("friendRequests").doc(request.auth.uid),
+    )
+    transaction.delete(
+      friendRef.collection("sentRequests").doc(request.auth.uid),
+    )
+  })
+
   const [oldFeed, friendFeed] = await Promise.all([
     db
       .collection("users")
@@ -33,20 +55,6 @@ export const removeFriend = onCall(async (request) => {
   ])
   const writer = db.bulkWriter()
 
-  writer.delete(
-    db
-      .collection("users")
-      .doc(request.auth.uid)
-      .collection("friends")
-      .doc(friendId),
-  )
-  writer.delete(
-    db
-      .collection("users")
-      .doc(friendId)
-      .collection("friends")
-      .doc(request.auth.uid),
-  )
   oldFeed.docs.forEach((snapshot) => writer.delete(snapshot.ref))
   friendFeed.docs.forEach((snapshot) => writer.delete(snapshot.ref))
 

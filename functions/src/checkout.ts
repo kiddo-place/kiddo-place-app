@@ -4,9 +4,8 @@ import * as v from "valibot"
 
 import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
-import { recipientIdsFromCheckIn } from "./lib/check-in"
 import { db } from "./lib/db"
-import { writeCheckInFeedCopies } from "./lib/feed"
+import { updateExistingFeedCopies } from "./lib/feed"
 
 const checkoutSchema = v.object({
   checkInId: v.pipe(v.string(), v.minLength(1)),
@@ -32,7 +31,6 @@ export const checkout = onCall(async (request) => {
       )
     }
 
-    const checkIn = checkInSnapshot.data() ?? {}
     const existingCheckedOutAt = checkInSnapshot.get("checkedOutAt")
     const checkedOutAt = existingCheckedOutAt ?? FieldValue.serverTimestamp()
     if (checkInSnapshot.get("status") !== "active") {
@@ -44,7 +42,7 @@ export const checkout = onCall(async (request) => {
       if (existingCheckedOutAt == null) {
         transaction.update(checkInRef, { checkedOutAt })
       }
-      return { checkIn }
+      return { checkedOutAt }
     }
 
     transaction.update(checkInRef, { status: "checkedOut", checkedOutAt })
@@ -54,22 +52,12 @@ export const checkout = onCall(async (request) => {
       })
     }
 
-    return { checkIn }
+    return { checkedOutAt }
   })
 
-  const friendDocs = await db
-    .collection("users")
-    .doc(request.auth.uid)
-    .collection("friends")
-    .get()
-  const fallbackRecipientIds = [
-    request.auth.uid,
-    ...friendDocs.docs.map((friend) => friend.id),
-  ]
-  const recipientIds = recipientIdsFromCheckIn(
-    checkoutResult.checkIn,
-    fallbackRecipientIds,
-  )
-  await writeCheckInFeedCopies(checkInRef, recipientIds)
+  await updateExistingFeedCopies(checkInId, {
+    status: "checkedOut",
+    checkedOutAt: checkoutResult.checkedOutAt,
+  })
   return { checkedOut: true }
 })
