@@ -1,9 +1,8 @@
-import { BlurView } from "expo-blur"
 import { Stack } from "expo-router"
-import { Text, View, StyleSheet } from "react-native"
+import { Text } from "react-native"
 
 import { AppText } from "@/ui/app-text"
-import { colors } from "@/ui/theme"
+import { HeaderBackground } from "@/ui/header-background"
 
 export default function FeedLayout() {
   return (
@@ -11,26 +10,7 @@ export default function FeedLayout() {
       screenOptions={{
         headerTitle: () => <HeaderTitle />,
         headerTransparent: true,
-        headerBackground: () => (
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              { borderBottomWidth: 1, borderColor: "#FFFFFF11" },
-            ]}
-          >
-            <BlurView
-              tint="dark"
-              intensity={50}
-              style={StyleSheet.absoluteFill}
-            />
-            <View
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: colors.background, opacity: 0.3 },
-              ]}
-            />
-          </View>
-        ),
+        headerBackground: () => <HeaderBackground />,
       }}
     />
   )
