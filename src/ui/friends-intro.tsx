@@ -23,8 +23,12 @@ export function FriendsIntro({ friendCode }: { friendCode?: string }) {
             YOUR FRIEND CODE
           </AppText>
         </View>
-        <AppText weight="bold" style={styles.code} selectable>
-          {friendCode || "------"}
+        <AppText style={styles.code} selectable>
+          {(friendCode || "------").split("").map((char, i) => (
+            <AppText key={i} weight="bold">
+              {char}
+            </AppText>
+          ))}
         </AppText>
         <AppText style={styles.codeHint}>
           Share this code with someone to invite them to your circle.
