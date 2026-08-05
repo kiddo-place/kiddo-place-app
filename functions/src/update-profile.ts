@@ -4,6 +4,7 @@ import * as v from "valibot"
 
 import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
+import { feedItemFromCheckIn, recipientIdsFromCheckIn } from "./lib/check-in"
 import { db } from "./lib/db"
 import {
   childrenSchema,
@@ -54,20 +55,23 @@ export const updateProfile = onCall(async (request) => {
       children: body.children,
     })
 
-    recipientIds.forEach((recipientId) => {
-      writer.set(
-        db
-          .collection("users")
-          .doc(recipientId)
-          .collection("feedItems")
-          .doc(checkIn.id),
-        {
-          ownerDisplayName: body.displayName,
-          children: body.children,
-        },
-        { merge: true },
-      )
+    const feedItem = feedItemFromCheckIn(checkIn.id, {
+      ...checkIn.data(),
+      ownerDisplayName: body.displayName,
+      children: body.children,
     })
+    recipientIdsFromCheckIn(checkIn.data() ?? {}, recipientIds).forEach(
+      (recipientId) => {
+        writer.set(
+          db
+            .collection("users")
+            .doc(recipientId)
+            .collection("feedItems")
+            .doc(checkIn.id),
+          feedItem,
+        )
+      },
+    )
   })
 
   await writer.close()

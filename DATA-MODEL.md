@@ -47,14 +47,16 @@ requests can be rejected without another collection scan.
 
 The canonical check-in owned by the parent. It stores a location snapshot and
 child-name snapshots so historical feed entries do not change when a profile
-is edited.
+is edited. It also stores the `recipientIds` snapshot used to replay incomplete
+feed fan-outs.
 
 ### `users/{uid}/feedItems/{checkInId}`
 
 A fan-out copy of a check-in for the owner and each friend at check-in time.
 Feed documents are ordered by `checkedInAt`, so the app performs one bounded
 query for current and historical items. Checkout updates the canonical record
-and the current recipients' copies.
+and the original recipients' copies. The canonical recipient snapshot prevents
+retries from creating feed items for friends added after the check-in.
 
 ## Write strategy
 
