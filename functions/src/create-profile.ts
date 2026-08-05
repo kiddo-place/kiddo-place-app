@@ -1,0 +1,98 @@
+import { FieldValue } from "firebase-admin/firestore"
+import { HttpsError, onCall } from "firebase-functions/v2/https"
+import * as v from "valibot"
+
+import { requireAuth } from "./lib/auth"
+import { validateBody } from "./lib/body"
+import { db } from "./lib/db"
+import {
+  childrenSchema,
+  displayNameSchema,
+  friendSnapshot,
+  profileFromSnapshot,
+  type Profile,
+} from "./lib/profile"
+
+const createProfileSchema = v.object({
+  inviteCode: v.pipe(v.string(), v.trim(), v.toUpperCase(), v.minLength(1)),
+  displayName: displayNameSchema,
+  children: childrenSchema,
+})
+
+export const createProfile = onCall(async (request) => {
+  requireAuth(request)
+  const body = validateBody(request, createProfileSchema)
+
+  const userRef = db.collection("users").doc(request.auth.uid)
+  const inviteRef = db.collection("friendCodes").doc(body.inviteCode)
+  const friendCode = randomFriendCode()
+  const friendCodeRef = db.collection("friendCodes").doc(friendCode)
+
+  await db.runTransaction(async (transaction) => {
+    const [userSnapshot, inviteSnapshot, newCodeSnapshot] = await Promise.all([
+      transaction.get(userRef),
+      transaction.get(inviteRef),
+      transaction.get(friendCodeRef),
+    ])
+
+    if (userSnapshot.exists) {
+      throw new HttpsError("already-exists", "Your profile already exists.")
+    }
+    if (!inviteSnapshot.exists) {
+      throw new HttpsError("not-found", "That friend code was not found.")
+    }
+    if (newCodeSnapshot.exists) {
+      throw new HttpsError("aborted", "Please try again.")
+    }
+
+    const inviterId = String(inviteSnapshot.get("ownerId") ?? "")
+    if (!inviterId || inviterId === request.auth.uid) {
+      throw new HttpsError(
+        "failed-precondition",
+        "That friend code is invalid.",
+      )
+    }
+
+    const inviterRef = db.collection("users").doc(inviterId)
+    const inviterSnapshot = await transaction.get(inviterRef)
+    if (!inviterSnapshot.exists) {
+      throw new HttpsError("failed-precondition", "That friend is unavailable.")
+    }
+
+    const newProfile: Profile = {
+      displayName: body.displayName,
+      children: body.children,
+      friendCode,
+    }
+    const inviterProfile = profileFromSnapshot(inviterSnapshot)
+
+    transaction.set(userRef, {
+      ...newProfile,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    })
+    transaction.set(friendCodeRef, {
+      ownerId: request.auth.uid,
+      ownerDisplayName: newProfile.displayName,
+      createdAt: FieldValue.serverTimestamp(),
+    })
+    transaction.set(
+      userRef.collection("friends").doc(inviterId),
+      friendSnapshot(inviterId, inviterProfile),
+    )
+    transaction.set(
+      inviterRef.collection("friends").doc(request.auth.uid),
+      friendSnapshot(request.auth.uid, newProfile),
+    )
+  })
+
+  return { friendCode }
+})
+
+function randomFriendCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+  return Array.from(
+    { length: 6 },
+    () => alphabet[Math.floor(Math.random() * alphabet.length)],
+  ).join("")
+}

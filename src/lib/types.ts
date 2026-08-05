@@ -4,7 +4,6 @@ export type UserProfile = {
   displayName: string
   children: string[]
   friendCode: string
-  friendCodeNormalized: string
   createdAt?: Timestamp
   updatedAt?: Timestamp
 }
