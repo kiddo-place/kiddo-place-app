@@ -41,6 +41,7 @@ type NativeMapProps = {
   markers?: NativeMapMarker[]
   selectedMarker?: NativeMapCoordinates
   initialZoom: number
+  isMyLocationEnabled?: boolean
   onMapClick?: (coordinates: NativeMapCoordinates) => void
   onMarkerClick?: (markerId: string) => void
   onCameraMove?: (viewport: NativeMapCameraViewport) => void
@@ -51,6 +52,7 @@ export function NativeMap({
   markers = [],
   selectedMarker,
   initialZoom,
+  isMyLocationEnabled = false,
   onMapClick,
   onMarkerClick,
   onCameraMove,
@@ -112,9 +114,7 @@ export function NativeMap({
     const { latitude, longitude } = event.coordinates
     if (typeof latitude !== "number" || typeof longitude !== "number") return
 
-    if (Platform.OS === "ios") {
-      setMapLoaded(true)
-    }
+    setMapLoaded(true)
     if (hasCameraCenter.current) cameraZoom.current = event.zoom
     onCameraMove?.({
       center: { latitude, longitude },
@@ -237,11 +237,11 @@ export function NativeMap({
           ]}
           properties={{
             mapStyleOptions: googleMapStyle,
-            isMyLocationEnabled: true,
+            ...(isMyLocationEnabled ? { isMyLocationEnabled: true } : {}),
           }}
           uiSettings={{
             zoomControlsEnabled: false,
-            myLocationButtonEnabled: true,
+            myLocationButtonEnabled: isMyLocationEnabled,
             mapToolbarEnabled: false,
           }}
           onMapClick={handleMapClick}
@@ -251,7 +251,7 @@ export function NativeMap({
           onMapLoaded={handleGoogleMapLoaded}
           colorScheme={GoogleMaps.MapColorScheme.DARK}
         />
-        {(!mapLoaded || !cameraTarget) && <MapLoadingOverlay />}
+        {!mapLoaded && <MapLoadingOverlay />}
       </>
     )
   }
@@ -282,14 +282,14 @@ export function NativeMap({
         ]}
         properties={{
           pointsOfInterest: { including: [] },
-          isMyLocationEnabled: true,
+          ...(isMyLocationEnabled ? { isMyLocationEnabled: true } : {}),
           selectionEnabled: false,
         }}
         onMapClick={handleMapClick}
         onMarkerClick={handleMarkerClick}
         onCameraMove={handleCameraMove}
       />
-      {(!mapLoaded || !cameraTarget) && <MapLoadingOverlay />}
+      {!mapLoaded && <MapLoadingOverlay />}
     </>
   )
 }
@@ -311,5 +311,6 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: colors.mapLoading,
   },
 })

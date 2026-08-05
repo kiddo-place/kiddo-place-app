@@ -127,6 +127,7 @@ export default function CheckIn() {
   }
 
   function handleMapCameraMove(nextViewport: NativeMapCameraViewport) {
+    if (!cameraCenter && !locationQuery.data) return
     setViewport(nextViewport)
   }
 
@@ -187,28 +188,32 @@ export default function CheckIn() {
           height: "80%",
         }}
       >
-        <NativeMap
-          center={cameraCenter ?? undefined}
-          markers={placesQuery.data?.map((place) => ({
-            id: place.id,
-            coordinates: {
-              latitude: place.latitude,
-              longitude: place.longitude,
-            },
-            title: place.name,
-            snippet: place.address,
-          }))}
-          selectedMarker={newPlaceDraft?.coordinates}
-          initialZoom={17}
-          onMapClick={handleMapClick}
-          onMarkerClick={handleMarkerClick}
-          onCameraMove={handleMapCameraMove}
-        />
+        {locationQuery.permissionGranted === true && (
+          <NativeMap
+            center={cameraCenter ?? undefined}
+            markers={placesQuery.data?.map((place) => ({
+              id: place.id,
+              coordinates: {
+                latitude: place.latitude,
+                longitude: place.longitude,
+              },
+              title: place.name,
+              snippet: place.address,
+            }))}
+            selectedMarker={newPlaceDraft?.coordinates}
+            initialZoom={17}
+            isMyLocationEnabled
+            onMapClick={handleMapClick}
+            onMarkerClick={handleMarkerClick}
+            onCameraMove={handleMapCameraMove}
+          />
+        )}
       </View>
 
       <BottomSheet
         ref={sheetRef}
         index={1}
+        style={styles.sheetContainer}
         snapPoints={["30%", "50%", "85%"]}
         enableDynamicSizing={false}
         enablePanDownToClose={false}
@@ -355,6 +360,10 @@ function formatAddress(address?: Location.LocationGeocodedAddress) {
 }
 
 const styles = StyleSheet.create({
+  sheetContainer: {
+    zIndex: 1,
+    elevation: 1,
+  },
   sheet: {
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,

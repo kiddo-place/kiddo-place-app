@@ -1,6 +1,7 @@
 export const colors = {
   white: "#EAF1FB",
   background: "#0d1526",
+  mapLoading: "#09101D",
   cyan: "#3DDCFF",
   cyanLight: "#8DEBFF",
   lime: "#6FDC3D",

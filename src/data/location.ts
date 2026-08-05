@@ -1,20 +1,15 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 import * as Location from "expo-location"
 import { useIsFocused } from "expo-router"
+import { useEffect, useState } from "react"
 
 const locationQueryOptions = () =>
   queryOptions({
     queryKey: ["location", "current"],
-    queryFn: async () => {
-      const permission = await Location.requestForegroundPermissionsAsync()
-      if (permission.status !== "granted") return
-
-      const position = await Location.getCurrentPositionAsync({
+    queryFn: () =>
+      Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.Balanced,
-      })
-
-      return position
-    },
+      }),
   })
 
 type useLocationOptions = Omit<
@@ -24,12 +19,37 @@ type useLocationOptions = Omit<
 
 export function useLocation(opts: useLocationOptions = {}) {
   const isFocused = useIsFocused()
+  const shouldLoadLocation = Boolean(opts.enabled || isFocused)
+  const [permissionGranted, setPermissionGranted] = useState<boolean | null>(
+    null,
+  )
+
+  useEffect(() => {
+    if (!shouldLoadLocation) return
+
+    let cancelled = false
+    void requestLocationPermission().then((granted) => {
+      if (!cancelled) setPermissionGranted(granted)
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [shouldLoadLocation])
 
   const query = useQuery({
     ...locationQueryOptions(),
     ...opts,
-    enabled: opts.enabled || isFocused,
+    enabled: shouldLoadLocation && permissionGranted === true,
   })
 
-  return query
+  return { ...query, permissionGranted }
+}
+
+async function requestLocationPermission() {
+  const existingPermission = await Location.getForegroundPermissionsAsync()
+  if (existingPermission.status === "granted") return true
+
+  const permission = await Location.requestForegroundPermissionsAsync()
+  return permission.status === "granted"
 }
