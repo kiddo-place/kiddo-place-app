@@ -14,7 +14,7 @@ import type {
   FeedItem,
   Friend,
   FriendRequest,
-  Place,
+  CheckInLocation,
   UserProfile,
 } from "./types"
 
@@ -193,7 +193,7 @@ export function removeFriend(friendId: string) {
 }
 
 export function createCheckIn(input: {
-  location: Place
+  location: CheckInLocation
   children: string[]
   note: string
 }) {

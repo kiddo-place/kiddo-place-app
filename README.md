@@ -41,14 +41,10 @@ Google sign-in uses `react-native-nitro-google-signin` and needs
 sign-in is provided by `expo-apple-authentication` and is available on iOS.
 Phone sign-in uses the native RNFirebase SMS flow.
 
-Nearby place discovery uses the authenticated `searchPlaces` callable Function,
-which calls Google Places API (New) from the server. The function needs a
-`GOOGLE_PLACES_API_KEY` secret restricted to Places API (New). For local
-Functions emulation, put `GOOGLE_PLACES_API_KEY=...` in
-`functions/.secret.local`. Do not commit that file. If Functions are deployed
-later, configure the same value with `firebase functions:secrets:set`. The app's
-`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` is only used by `expo-maps` for the Android map
-renderer and should remain restricted to the native app identifiers.
+Nearby Kiddo Places are read directly from Firestore for the current map
+viewport. The app's `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` is only used by
+`expo-maps` for the Android map renderer and should remain restricted to the
+native app identifiers.
 
 ## Data model
 

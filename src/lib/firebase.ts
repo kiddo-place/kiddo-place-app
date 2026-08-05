@@ -1,8 +1,4 @@
 import { getApp } from "@react-native-firebase/app"
-import {
-  initializeAppCheck,
-  ReactNativeFirebaseAppCheckProvider,
-} from "@react-native-firebase/app-check"
 import { connectAuthEmulator, getAuth } from "@react-native-firebase/auth"
 import {
   connectFirestoreEmulator,
@@ -22,24 +18,6 @@ const useEmulators =
   __DEV__ && process.env.EXPO_PUBLIC_USE_FIREBASE_EMULATORS !== "false"
 
 export const firebaseApp = getApp()
-
-if (Platform.OS !== "web") {
-  const appCheckProvider = new ReactNativeFirebaseAppCheckProvider()
-  appCheckProvider.configure({
-    android: {
-      provider: __DEV__ ? "debug" : "playIntegrity",
-      debugToken: process.env.EXPO_PUBLIC_FIREBASE_APP_CHECK_DEBUG_TOKEN,
-    },
-    apple: {
-      provider: __DEV__ ? "debug" : "appAttestWithDeviceCheckFallback",
-      debugToken: process.env.EXPO_PUBLIC_FIREBASE_APP_CHECK_DEBUG_TOKEN,
-    },
-  })
-  initializeAppCheck(firebaseApp, {
-    provider: appCheckProvider,
-    isTokenAutoRefreshEnabled: true,
-  })
-}
 
 export const firebaseAuth = getAuth(firebaseApp)
 export const firebaseFirestore = getFirestore(firebaseApp)

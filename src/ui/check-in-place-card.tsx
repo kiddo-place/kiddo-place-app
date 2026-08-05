@@ -10,10 +10,14 @@ import { colors } from "./theme"
 export function CheckInPlaceCard({
   place,
   selected = false,
+  showSelectionIndicator = true,
+  showDistance = true,
   onPress,
 }: {
   place: Place
   selected?: boolean
+  showSelectionIndicator?: boolean
+  showDistance?: boolean
   onPress: () => void
 }) {
   return (
@@ -42,26 +46,40 @@ export function CheckInPlaceCard({
         <AppText style={styles.address} numberOfLines={1}>
           {place.address}
         </AppText>
+        {!!place.attribution?.trim() && (
+          <AppText style={styles.attribution} numberOfLines={1}>
+            Provided by: {place.attribution}
+          </AppText>
+        )}
       </View>
-      <View style={styles.trailing}>
-        {!!place.distanceMeters && (
+      <View
+        style={[
+          styles.trailing,
+          !showSelectionIndicator && styles.trailingWithoutIndicator,
+        ]}
+      >
+        {showDistance && !!place.distanceMeters && (
           <AppText style={styles.distance}>
             {formatDistance(place.distanceMeters)}
           </AppText>
         )}
-        <View style={[styles.indicator, selected && styles.indicatorSelected]}>
-          {selected && (
-            <SymbolView
-              name={{
-                ios: "checkmark",
-                android: "check",
-                web: "check",
-              }}
-              size={15}
-              tintColor="#10210E"
-            />
-          )}
-        </View>
+        {showSelectionIndicator && (
+          <View
+            style={[styles.indicator, selected && styles.indicatorSelected]}
+          >
+            {selected && (
+              <SymbolView
+                name={{
+                  ios: "checkmark",
+                  android: "check",
+                  web: "check",
+                }}
+                size={15}
+                tintColor="#10210E"
+              />
+            )}
+          </View>
+        )}
       </View>
     </Pressable>
   )
@@ -117,9 +135,16 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 13,
   },
+  attribution: {
+    color: colors.muted,
+    fontSize: 12,
+  },
   trailing: {
     alignItems: "flex-end",
     gap: 7,
+  },
+  trailingWithoutIndicator: {
+    minWidth: 0,
   },
   distance: {
     color: colors.muted,

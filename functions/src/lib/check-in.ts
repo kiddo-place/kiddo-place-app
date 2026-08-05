@@ -5,30 +5,42 @@ import { MAX_CHILDREN, type Profile } from "./profile"
 
 const MAX_CHECK_IN_NOTE_LENGTH = 240
 
+const coordinatesSchema = v.object({
+  latitude: v.pipe(
+    v.number(),
+    v.check(
+      (latitude: number) => Number.isFinite(latitude),
+      "Latitude must be finite.",
+    ),
+    v.toMinValue(-90),
+    v.toMaxValue(90),
+  ),
+  longitude: v.pipe(
+    v.number(),
+    v.check(
+      (longitude: number) => Number.isFinite(longitude),
+      "Longitude must be finite.",
+    ),
+    v.toMinValue(-180),
+    v.toMaxValue(180),
+  ),
+})
+
+const newPlaceSchema = v.object({
+  kind: v.literal("new"),
+  name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(120)),
+  address: v.pipe(v.string(), v.trim(), v.maxLength(240)),
+  ...coordinatesSchema.entries,
+})
+
 export const checkInSchema = v.object({
-  location: v.object({
-    id: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
-    name: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
-    address: v.pipe(v.string(), v.maxLength(240)),
-    latitude: v.pipe(
-      v.number(),
-      v.check(
-        (latitude: number) => Number.isFinite(latitude),
-        "Latitude must be finite.",
-      ),
-      v.toMinValue(-90),
-      v.toMaxValue(90),
-    ),
-    longitude: v.pipe(
-      v.number(),
-      v.check(
-        (longitude: number) => Number.isFinite(longitude),
-        "Longitude must be finite.",
-      ),
-      v.toMinValue(-180),
-      v.toMaxValue(180),
-    ),
-  }),
+  location: v.union([
+    v.object({
+      kind: v.literal("existing"),
+      placeId: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(120)),
+    }),
+    newPlaceSchema,
+  ]),
   children: v.pipe(
     v.array(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(80))),
     v.maxLength(MAX_CHILDREN),

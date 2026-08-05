@@ -43,15 +43,22 @@ Incoming request snapshot, readable only by its recipient. The sender has a
 matching `users/{uid}/sentRequests/{recipientUid}` document so duplicate
 requests can be rejected without another collection scan.
 
-### `users/{uid}/rateLimits/places`
+### `places/{placeId}`
 
-Server-managed two-hour Places request window. The callable allows up to 200
-requests per window for each user.
+Published places are readable by signed-in clients. The `geohash` field allows
+the app to query the current map area directly from Firestore.
 
 ```text
-count: number
-windowStartedAt: timestamp
-updatedAt: timestamp
+name: string
+address: string
+attribution: string
+latitude: number
+longitude: number
+geohash: string
+status: "published"
+source: "nrw" | "user"
+createdBy?: string
+createdAt: timestamp
 ```
 
 ### `checkIns/{checkInId}`
@@ -75,4 +82,5 @@ Callable functions are the only writers. `createProfile`, friend request
 actions, and check-in actions use Admin SDK transactions/batches, keeping
 multi-user invariants out of client code and making the Firestore rules easy to
 audit. `activeCheckInId` is reserved with the canonical check-in in one
-transaction so a parent cannot have concurrent active check-ins.
+transaction so a parent cannot have concurrent active check-ins. A custom place
+and its first check-in are created in that same transaction.

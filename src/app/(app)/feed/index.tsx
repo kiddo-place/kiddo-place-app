@@ -47,6 +47,7 @@ export default function Feed() {
 
   const handleCheckout = useMutation({
     mutationFn: (checkInId: string) => checkout(checkInId),
+    onSuccess: () => feedQuery.refetch(),
     onError: (error) => {
       Alert.alert("Could not check out", formatAuthError(error))
     },

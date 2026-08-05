@@ -1,107 +1,147 @@
-import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet"
+import BottomSheet, {
+  BottomSheetScrollView,
+  BottomSheetTextInput,
+} from "@gorhom/bottom-sheet"
 import { useMutation } from "@tanstack/react-query"
-import { useRouter } from "expo-router"
-import { useEffect, useRef, useState } from "react"
-import { Alert, StyleSheet, View } from "react-native"
+import * as Location from "expo-location"
+import { useFocusEffect, useRouter } from "expo-router"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Alert, Platform, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useLocation } from "@/data/location"
 import { usePlaces } from "@/data/places"
 import { formatAuthError } from "@/lib/auth"
 import { createCheckIn } from "@/lib/data"
-import type { Place } from "@/lib/types"
+import type { CheckInLocation, Place } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
 import { CheckInChildCard } from "@/ui/check-in-child-card"
 import { CheckInNoteInput } from "@/ui/check-in-note-input"
-import { CheckInPlaceList } from "@/ui/check-in-place-list"
-import { CheckInSearchInput } from "@/ui/check-in-search-input"
+import { CheckInPlaceCard } from "@/ui/check-in-place-card"
 import {
   NativeMap,
   NativeMapCameraViewport,
-  NativeMapController,
   NativeMapCoordinates,
 } from "@/ui/native-map"
 import { SectionHeading } from "@/ui/section-heading"
 import { colors } from "@/ui/theme"
 
+type NewPlaceDraft = {
+  coordinates: NativeMapCoordinates
+  name: string
+  address: string
+  addressLoading: boolean
+}
+
 export default function CheckIn() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-
   const { profile } = useAuth()
-
   const sheetRef = useRef<BottomSheet>(null)
+  const cameraZoom = useRef(16)
+  const reverseGeocodeRequest = useRef(0)
 
-  const [searchQuery, setSearchQuery] = useState("")
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
+  const [newPlaceDraft, setNewPlaceDraft] = useState<NewPlaceDraft | null>(null)
   const [selectedChildren, setSelectedChildren] = useState<string[]>(
     profile?.children || [],
   )
   const [note, setNote] = useState("")
-
-  const mapRef = useRef<NativeMapController>(null)
-  const cameraZoom = useRef(17)
-  const [coordinates, setCoordinates] = useState<NativeMapCoordinates | null>(
-    null,
-  )
   const [cameraCenter, setCameraCenter] = useState<NativeMapCoordinates | null>(
     null,
   )
+  const [viewport, setViewport] = useState<NativeMapCameraViewport | null>(null)
 
   const locationQuery = useLocation()
 
-  useEffect(() => {
-    const coords = locationQuery.data?.coords
-    if (coords) {
-      setCoordinates((prev) => prev || coords)
-      setCameraCenter((prev) => prev || coords)
-    }
-  }, [locationQuery.data?.coords])
-
-  const placesQuery = usePlaces(
-    { searchQuery, coordinates: coordinates ?? undefined },
-    { enabled: !selectedPlace },
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        setSelectedChildren(profile?.children || [])
+        setNote("")
+      },
+      [profile?.children],
+    ),
   )
 
-  function handleSearchChange(value: string) {
-    setSearchQuery(value)
-    setSelectedPlace(null)
-  }
+  useEffect(() => {
+    const coords = locationQuery.data?.coords
+    if (!coords) return
+
+    setCameraCenter((prev) => prev || coords)
+    setViewport(
+      (prev) =>
+        prev || {
+          center: coords,
+          zoom: 17,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        },
+    )
+  }, [locationQuery.data?.coords])
+
+  const placesQuery = usePlaces(viewport ?? undefined)
 
   function handleMapClick(nextCoordinates: NativeMapCoordinates) {
-    setCoordinates(nextCoordinates)
-    setSearchQuery("")
+    const requestId = ++reverseGeocodeRequest.current
     setSelectedPlace(null)
+    setNewPlaceDraft({
+      coordinates: nextCoordinates,
+      name: "",
+      address: "",
+      addressLoading: true,
+    })
+    void loadAddress(nextCoordinates, requestId)
+  }
+
+  async function loadAddress(
+    coordinates: NativeMapCoordinates,
+    requestId: number,
+  ) {
+    try {
+      const [address] = await Location.reverseGeocodeAsync(coordinates)
+      if (requestId !== reverseGeocodeRequest.current) return
+
+      setNewPlaceDraft((current) => {
+        if (
+          !current ||
+          current.coordinates.latitude !== coordinates.latitude ||
+          current.coordinates.longitude !== coordinates.longitude
+        ) {
+          return current
+        }
+
+        return {
+          ...current,
+          address: formatAddress(address),
+          addressLoading: false,
+        }
+      })
+    } catch {
+      if (requestId !== reverseGeocodeRequest.current) return
+      setNewPlaceDraft((current) =>
+        current ? { ...current, addressLoading: false } : current,
+      )
+    }
   }
 
   function handleMapCameraMove(nextViewport: NativeMapCameraViewport) {
     cameraZoom.current = nextViewport.zoom
+    setViewport(nextViewport)
   }
 
-  function moveMapToCoordinates(coordinates: NativeMapCoordinates) {
-    mapRef.current?.setCameraPosition({
-      coordinates: coordinates,
-      zoom: 17,
-      duration: 350,
-    })
-  }
+  function handleMarkerClick(markerId: string) {
+    const place = placesQuery.data?.find((item) => item.id === markerId)
+    if (!place) return
 
-  function handleSelectPlace(place: Place) {
-    const nextCoordinates = {
-      latitude: place.latitude,
-      longitude: place.longitude,
-    }
-
+    reverseGeocodeRequest.current += 1
+    setNewPlaceDraft(null)
     setSelectedPlace(place)
-    setCoordinates(nextCoordinates)
-    setSearchQuery("")
-    moveMapToCoordinates(nextCoordinates)
   }
 
   function handlePressChild(child: string) {
-    // toggle selected children
     setSelectedChildren((current) =>
       current.includes(child)
         ? current.filter((selectedChild) => selectedChild !== child)
@@ -111,12 +151,10 @@ export default function CheckIn() {
 
   const handleSubmit = useMutation({
     mutationFn: (args: {
-      location: Place
+      location: CheckInLocation
       children: string[]
       note: string
-    }) => {
-      return createCheckIn(args)
-    },
+    }) => createCheckIn(args),
     onSuccess: () => {
       router.replace("/(app)/check-in/success")
     },
@@ -124,6 +162,21 @@ export default function CheckIn() {
       Alert.alert("Could not check in", formatAuthError(error))
     },
   })
+
+  const checkInLocation = selectedPlace
+    ? ({
+        kind: "existing",
+        placeId: selectedPlace.id,
+      } satisfies CheckInLocation)
+    : newPlaceDraft?.name.trim()
+      ? ({
+          kind: "new",
+          name: newPlaceDraft.name.trim(),
+          address: newPlaceDraft.address,
+          latitude: newPlaceDraft.coordinates.latitude,
+          longitude: newPlaceDraft.coordinates.longitude,
+        } satisfies CheckInLocation)
+      : null
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -133,23 +186,32 @@ export default function CheckIn() {
           top: 0,
           left: 0,
           right: 0,
-          height: "60%",
+          height: "80%",
         }}
       >
         <NativeMap
-          ref={mapRef}
-          center={cameraCenter ?? coordinates ?? undefined}
-          selectedMarker={coordinates ?? undefined}
+          center={cameraCenter ?? undefined}
+          markers={placesQuery.data?.map((place) => ({
+            id: place.id,
+            coordinates: {
+              latitude: place.latitude,
+              longitude: place.longitude,
+            },
+            title: place.name,
+            snippet: place.address,
+          }))}
+          selectedMarker={newPlaceDraft?.coordinates}
           zoom={cameraZoom.current}
           onMapClick={handleMapClick}
+          onMarkerClick={handleMarkerClick}
           onCameraMove={handleMapCameraMove}
         />
       </View>
 
       <BottomSheet
         ref={sheetRef}
-        index={0}
-        snapPoints={["50%", "85%"]}
+        index={1}
+        snapPoints={["30%", "50%", "85%"]}
         enableDynamicSizing={false}
         enablePanDownToClose={false}
         backgroundStyle={styles.sheet}
@@ -165,17 +227,53 @@ export default function CheckIn() {
         >
           <View style={styles.section}>
             <SectionHeading label="Choose a place" color="blue" />
-            <CheckInSearchInput
-              value={searchQuery}
-              isFetching={placesQuery.isFetching}
-              onChangeText={handleSearchChange}
-            />
-            <CheckInPlaceList
-              places={placesQuery.data}
-              isLoading={placesQuery.isLoading}
-              selectedPlaceId={selectedPlace?.id}
-              onSelect={handleSelectPlace}
-            />
+            {selectedPlace ? (
+              <>
+                <CheckInPlaceCard
+                  place={selectedPlace}
+                  selected
+                  showSelectionIndicator={false}
+                  showDistance={false}
+                  onPress={() => undefined}
+                />
+                <AppText style={styles.sectionHint}>
+                  To create a new kiddo place that&apos;s not on the map, tap
+                  somewhere else on the map.
+                </AppText>
+              </>
+            ) : newPlaceDraft ? (
+              <View style={styles.newPlaceCard}>
+                <BottomSheetTextInput
+                  value={newPlaceDraft.name}
+                  onChangeText={(name) =>
+                    setNewPlaceDraft((current) =>
+                      current ? { ...current, name } : current,
+                    )
+                  }
+                  placeholder="Name this new kiddo place"
+                  placeholderTextColor={colors.muted}
+                  maxLength={120}
+                  autoCorrect={false}
+                  style={styles.placeNameInput}
+                />
+                <AppText style={styles.addressText}>
+                  {newPlaceDraft.addressLoading
+                    ? "Finding the address..."
+                    : newPlaceDraft.address || "Address unavailable"}
+                </AppText>
+                <AppText style={styles.sectionHint}>
+                  We&apos;ll create this place when you check in. All users can
+                  use this new place.
+                </AppText>
+              </View>
+            ) : (
+              <View style={styles.inlineEmpty}>
+                <AppText style={styles.inlineEmptyText}>
+                  Tap a place marker or tap anywhere else on the map to create a
+                  new Kiddo Place.
+                </AppText>
+              </View>
+            )}
           </View>
 
           <View style={styles.section}>
@@ -218,14 +316,16 @@ export default function CheckIn() {
                 ? "Checking in"
                 : selectedPlace
                   ? `Check in at ${selectedPlace.name}`
-                  : "Select a place to check in"
+                  : newPlaceDraft?.name.trim()
+                    ? `Check in at ${newPlaceDraft.name.trim()}`
+                    : "Select a place to check in"
             }
             loading={handleSubmit.isPending}
-            disabled={!selectedPlace}
+            disabled={!checkInLocation}
             onPress={() => {
-              if (selectedPlace) {
+              if (checkInLocation) {
                 handleSubmit.mutate({
-                  location: selectedPlace,
+                  location: checkInLocation,
                   children: selectedChildren,
                   note,
                 })
@@ -236,6 +336,23 @@ export default function CheckIn() {
         </BottomSheetScrollView>
       </BottomSheet>
     </View>
+  )
+}
+
+function formatAddress(address?: Location.LocationGeocodedAddress) {
+  if (!address) return ""
+
+  const street = [address.streetNumber, address.street]
+    .filter((part): part is string => !!part)
+    .join(" ")
+  const locality = [address.postalCode, address.city]
+    .filter((part): part is string => !!part)
+    .join(" ")
+
+  return (
+    [street, locality].filter((part): part is string => !!part).join(", ") ||
+    address.formattedAddress ||
+    ""
   )
 }
 
@@ -269,6 +386,32 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 14,
     lineHeight: 20,
+  },
+  newPlaceCard: {
+    gap: 10,
+    padding: 13,
+    borderWidth: 1,
+    borderColor: "#3DDCFF55",
+    borderRadius: 19,
+    backgroundColor: "#3DDCFF0D",
+  },
+  placeNameInput: {
+    minHeight: 50,
+    padding: 13,
+    borderWidth: 1,
+    borderColor: "#FFFFFF22",
+    borderRadius: 14,
+    color: colors.white,
+    fontSize: 16,
+    fontFamily: Platform.select({
+      android: "Fredoka_400Regular",
+      ios: "Fredoka-Regular",
+    }),
+    backgroundColor: "#FFFFFF08",
+  },
+  addressText: {
+    color: colors.white,
+    fontSize: 14,
   },
   inlineEmpty: {
     padding: 15,

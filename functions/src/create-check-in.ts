@@ -1,5 +1,6 @@
 import { FieldValue } from "firebase-admin/firestore"
 import { HttpsError, onCall } from "firebase-functions/v2/https"
+import { geohashForLocation } from "geofire-common"
 
 import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
@@ -24,8 +25,13 @@ export const createCheckIn = onCall(async (request) => {
     ...friendDocs.docs.map((friend) => friend.id),
   ]
   const checkInRef = db.collection("checkIns").doc()
+  const newPlaceRef = db.collection("places").doc()
 
   const reservation = await db.runTransaction(async (transaction) => {
+    const existingPlaceRef =
+      body.location.kind === "existing"
+        ? db.collection("places").doc(body.location.placeId)
+        : null
     const [currentUserSnapshot, activeCheckIn] = await Promise.all([
       transaction.get(userRef),
       transaction.get(
@@ -36,6 +42,9 @@ export const createCheckIn = onCall(async (request) => {
           .limit(1),
       ),
     ])
+    const existingPlaceSnapshot = existingPlaceRef
+      ? await transaction.get(existingPlaceRef)
+      : null
 
     const existingCheckInId = currentUserSnapshot.get("activeCheckInId")
     if (typeof existingCheckInId === "string" && existingCheckInId) {
@@ -47,8 +56,10 @@ export const createCheckIn = onCall(async (request) => {
         existingCheckInSnapshot.exists &&
         existingCheckIn?.status === "active"
       ) {
-        // Replaying a failed request repairs any feed copies that were missed.
-        return { checkInId: existingCheckInId }
+        throw new HttpsError(
+          "already-exists",
+          "Check out of your current check-in first.",
+        )
       }
     }
 
@@ -60,11 +71,43 @@ export const createCheckIn = onCall(async (request) => {
     }
 
     const profile = profileFromSnapshot(currentUserSnapshot)
+    const location =
+      body.location.kind === "existing"
+        ? locationFromPlaceSnapshot(
+            existingPlaceSnapshot,
+            body.location.placeId,
+          )
+        : {
+            id: newPlaceRef.id,
+            name: body.location.name,
+            address: body.location.address,
+            latitude: body.location.latitude,
+            longitude: body.location.longitude,
+          }
+
+    if (body.location.kind === "new") {
+      transaction.create(newPlaceRef, {
+        name: body.location.name,
+        address: body.location.address,
+        attribution: "",
+        latitude: body.location.latitude,
+        longitude: body.location.longitude,
+        geohash: geohashForLocation([
+          body.location.latitude,
+          body.location.longitude,
+        ]),
+        status: "published",
+        source: "user",
+        createdBy: request.auth.uid,
+        createdAt: FieldValue.serverTimestamp(),
+      })
+    }
+
     const checkIn = {
       ownerId: request.auth.uid,
       ownerDisplayName: profile.displayName,
       children: selectedChildren(body.children, profile),
-      location: body.location,
+      location,
       note,
       status: "active",
       checkedInAt: FieldValue.serverTimestamp(),
@@ -90,3 +133,34 @@ export const createCheckIn = onCall(async (request) => {
   await writeCheckInFeedCopies(canonicalCheckInRef, feedRecipientIds)
   return { checkInId: reservation.checkInId }
 })
+
+function locationFromPlaceSnapshot(
+  snapshot: FirebaseFirestore.DocumentSnapshot | null,
+  placeId: string,
+) {
+  const data = snapshot?.data()
+  if (!snapshot?.exists || !data || data.status !== "published") {
+    throw new HttpsError("not-found", "Place is no longer available.")
+  }
+
+  if (
+    typeof data.name !== "string" ||
+    typeof data.address !== "string" ||
+    typeof data.latitude !== "number" ||
+    typeof data.longitude !== "number"
+  ) {
+    throw new HttpsError("failed-precondition", "Place data is malformed.")
+  }
+
+  const attribution =
+    typeof data.attribution === "string" ? data.attribution.trim() : ""
+
+  return {
+    id: placeId,
+    name: data.name,
+    address: data.address,
+    ...(attribution ? { attribution } : {}),
+    latitude: data.latitude,
+    longitude: data.longitude,
+  }
+}

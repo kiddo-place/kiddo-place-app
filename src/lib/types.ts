@@ -26,10 +26,24 @@ export type Place = {
   id: string
   name: string
   address: string
+  attribution?: string
   latitude: number
   longitude: number
   distanceMeters?: number
 }
+
+export type CheckInLocation =
+  | {
+      kind: "existing"
+      placeId: string
+    }
+  | {
+      kind: "new"
+      name: string
+      address: string
+      latitude: number
+      longitude: number
+    }
 
 export type FeedItem = {
   checkInId: string
