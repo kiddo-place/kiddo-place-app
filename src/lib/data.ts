@@ -114,7 +114,7 @@ export async function getFriendRequests(uid: string) {
 
     return {
       ...data,
-      requesterChildren: normalizeChildren(data.children),
+      requesterChildren: normalizeChildren(data.requesterChildren),
     } as FriendRequest
   })
 }
