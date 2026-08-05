@@ -40,14 +40,12 @@ export function CheckInPlaceCard({
         />
       </View>
       <View style={styles.copy}>
-        <AppText weight="semibold" style={styles.name} numberOfLines={1}>
+        <AppText weight="semibold" style={styles.name}>
           {place.name}
         </AppText>
-        <AppText style={styles.address} numberOfLines={1}>
-          {place.address}
-        </AppText>
+        <AppText style={styles.address}>{place.address}</AppText>
         {!!place.attribution?.trim() && (
-          <AppText style={styles.attribution} numberOfLines={1}>
+          <AppText style={styles.attribution}>
             Provided by: {place.attribution}
           </AppText>
         )}

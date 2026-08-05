@@ -46,6 +46,27 @@ viewport. The app's `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` is only used by
 `expo-maps` for the Android map renderer and should remain restricted to the
 native app identifiers.
 
+To import the Cologne playground dataset into the running Firestore emulator:
+
+```sh
+pnpm import:places -- --target=emulator --dry-run
+pnpm import:places -- --target=emulator
+```
+
+The same importer can write to a real Firebase project, but requires explicit
+confirmation and Firebase Admin credentials, for example through
+`GOOGLE_APPLICATION_CREDENTIALS`:
+
+```sh
+GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json \
+  pnpm import:places -- \
+  --target=production \
+  --project=kiddoplace-53c0c \
+  --confirm-production
+```
+
+The importer upserts stable `places/nrw-koeln-{objectid}` documents in batches.
+
 ## Data model
 
 See [DATA-MODEL.md](./DATA-MODEL.md) for the denormalized feed model and the

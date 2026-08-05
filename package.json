@@ -9,6 +9,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "emulators": "pnpm functions:build && firebase --project kiddoplace-53c0c emulators:start --import=./emulator-data --export-on-exit=./emulator-data",
+    "import:places": "node functions/scripts/import-places.mjs",
     "seed:emulators": "node scripts/seed-emulator.mjs",
     "functions:build": "pnpm --filter kiddo-place-functions build",
     "lint": "oxlint",

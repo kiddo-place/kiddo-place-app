@@ -57,6 +57,7 @@ longitude: number
 geohash: string
 status: "published"
 source: "nrw" | "user"
+sourceId?: string
 createdBy?: string
 createdAt: timestamp
 ```
