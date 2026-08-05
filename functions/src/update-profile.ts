@@ -23,7 +23,7 @@ export const updateProfile = onCall(async (request) => {
   const body = validateBody(request, updateProfileSchema)
   const userRef = db.collection("users").doc(request.auth.uid)
   const userSnapshot = await userRef.get()
-  profileFromSnapshot(userSnapshot)
+  const currentProfile = profileFromSnapshot(userSnapshot)
 
   const [friendSnapshot, incomingRequests, outgoingRequests] =
     await Promise.all([
@@ -46,11 +46,32 @@ export const updateProfile = onCall(async (request) => {
     updatedAt: FieldValue.serverTimestamp(),
   })
 
+  if (currentProfile.friendCode) {
+    writer.set(
+      db.collection("friendCodes").doc(currentProfile.friendCode),
+      { ownerDisplayName: body.displayName },
+      { merge: true },
+    )
+  }
+
   friendSnapshot.docs.forEach((friend) => {
-    writer.update(friend.ref, updatedFields)
+    writer.set(
+      db
+        .collection("users")
+        .doc(friend.id)
+        .collection("friends")
+        .doc(request.auth.uid),
+      { uid: request.auth.uid, ...updatedFields },
+      { merge: true },
+    )
   })
 
   incomingRequests.docs.forEach((friendRequest) => {
+    writer.set(
+      friendRequest.ref,
+      { recipientDisplayName: body.displayName },
+      { merge: true },
+    )
     writer.set(
       db
         .collection("users")
