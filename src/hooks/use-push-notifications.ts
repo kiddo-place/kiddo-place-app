@@ -10,8 +10,22 @@ import { useEffect } from "react"
 import { Platform } from "react-native"
 
 import { registerDeviceToken } from "@/lib/data"
+import { notificationChannels } from "@/lib/notification-channels"
 
-const notificationChannelId = "default"
+const channelConfigs = [
+  {
+    ...notificationChannels.friendRequests,
+    importance: Notifications.AndroidImportance.HIGH,
+  },
+  {
+    ...notificationChannels.friendCheckIns,
+    importance: Notifications.AndroidImportance.HIGH,
+  },
+  {
+    ...notificationChannels.checkInReminders,
+    importance: Notifications.AndroidImportance.DEFAULT,
+  },
+]
 
 if (Platform.OS !== "web") {
   Notifications.setNotificationHandler({
@@ -36,12 +50,15 @@ export function usePushNotifications(uid?: string) {
     async function setup() {
       const firebaseMessaging = getMessaging()
       if (Platform.OS === "android") {
-        await Notifications.setNotificationChannelAsync(notificationChannelId, {
-          name: "Notifications",
-          importance: Notifications.AndroidImportance.HIGH,
-          vibrationPattern: [0, 250, 250, 250],
-          sound: "default",
-        })
+        await Promise.all(
+          channelConfigs.map((channel) =>
+            Notifications.setNotificationChannelAsync(channel.id, {
+              name: channel.name,
+              importance: channel.importance,
+              sound: "default",
+            }),
+          ),
+        )
       }
 
       const permission = await Notifications.requestPermissionsAsync({
@@ -89,13 +106,19 @@ export function usePushNotifications(uid?: string) {
             : undefined)
         if (!title && !body) return
 
+        const channelId =
+          typeof message.data?.channelId === "string"
+            ? message.data.channelId
+            : undefined
+
         await Notifications.scheduleNotificationAsync({
           content: {
             title: title ?? "kiddo.place",
             body: body ?? "",
             data: message.data,
           },
-          trigger: null,
+          trigger:
+            Platform.OS === "android" && channelId ? { channelId } : null,
         })
       })
     }

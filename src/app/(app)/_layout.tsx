@@ -3,6 +3,7 @@ import { Platform } from "react-native"
 
 import { useFeed } from "@/data/feed"
 import { useFriends } from "@/data/friends"
+import { useCheckInReminder } from "@/hooks/use-check-in-reminder"
 import { colors } from "@/ui/theme"
 
 export default function AppLayout() {
@@ -13,6 +14,8 @@ export default function AppLayout() {
     (feedQuery.data?.currentUserCheckin ? 1 : 0) +
     (feedQuery.data?.activeFriendCheckins.length ?? 0)
   const friendRequestCount = friendsQuery.data?.friendRequests.length ?? 0
+
+  useCheckInReminder(feedQuery.data?.currentUserCheckin, feedQuery.isSuccess)
 
   return (
     <NativeTabs

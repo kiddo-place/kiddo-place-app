@@ -5,9 +5,16 @@ import { logger } from "firebase-functions"
 
 import { db } from "./db"
 
+export const notificationChannelIds = {
+  friendRequests: "friend-requests",
+  friendCheckIns: "friend-check-ins",
+  checkInReminders: "check-in-reminders",
+} as const
+
 export type PushNotification = {
   title: string
   body: string
+  channelId: string
   data?: Record<string, string>
 }
 
@@ -47,11 +54,14 @@ export async function sendNotificationToUser(
         title: notification.title,
         body: notification.body,
       },
-      data: notification.data,
+      data: {
+        ...notification.data,
+        channelId: notification.channelId,
+      },
       android: {
         priority: "high",
         notification: {
-          channelId: "default",
+          channelId: notification.channelId,
           sound: "default",
         },
       },

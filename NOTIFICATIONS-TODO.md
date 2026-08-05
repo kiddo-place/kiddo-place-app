@@ -48,9 +48,12 @@ notification presentation.
       `place.kiddo.app`.
 - [ ] Confirm the Android build uses the same Firebase project as the Cloud
       Functions.
-- [ ] Create an Android notification channel named `default` by launching the
-      app once. The app creates this channel automatically and the Functions
-      send notifications to it.
+- [ ] Launch the app once so it creates these Android channels automatically:
+      `friend-requests` (Friend Requests), `friend-check-ins` (Friend
+      Check-ins), and `check-in-reminders` (Your check-in reminders).
+- [ ] Verify each Android channel can be enabled or disabled independently in
+      the system notification settings. iOS provides app-level notification
+      settings, but does not provide Android-style per-channel toggles.
 - [ ] On Android 13 or later, grant the notification permission when prompted.
 - [ ] Use a physical Android device or an emulator with Google Play services
       for delivery testing.

@@ -10,7 +10,11 @@ import {
   selectedChildren,
 } from "./lib/check-in"
 import { db } from "./lib/db"
-import { formatChildren, sendNotificationToUser } from "./lib/notifications"
+import {
+  formatChildren,
+  notificationChannelIds,
+  sendNotificationToUser,
+} from "./lib/notifications"
 import { profileFromSnapshot } from "./lib/profile"
 
 export const createCheckIn = onCall(async (request) => {
@@ -128,6 +132,7 @@ export const createCheckIn = onCall(async (request) => {
       sendNotificationToUser(recipientId, {
         title: "Friend checked in",
         body: `${checkInNotification.ownerDisplayName} just checked in at ${checkInNotification.placeName} with ${formatChildren(checkInNotification.children)}.`,
+        channelId: notificationChannelIds.friendCheckIns,
         data: {
           type: "friend-check-in",
           checkInId: checkInRef.id,

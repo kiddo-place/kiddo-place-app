@@ -5,7 +5,10 @@ import * as v from "valibot"
 import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
 import { db } from "./lib/db"
-import { sendNotificationToUser } from "./lib/notifications"
+import {
+  notificationChannelIds,
+  sendNotificationToUser,
+} from "./lib/notifications"
 import { profileFromSnapshot } from "./lib/profile"
 
 const sendFriendRequestSchema = v.object({
@@ -91,6 +94,7 @@ export const sendFriendRequest = onCall(async (request) => {
   await sendNotificationToUser(requestDetails.recipientId, {
     title: "New friend request",
     body: `${requestDetails.requesterDisplayName} wants to be your friend.`,
+    channelId: notificationChannelIds.friendRequests,
     data: {
       type: "friend-request",
       requesterId: request.auth.uid,
