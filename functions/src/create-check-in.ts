@@ -5,11 +5,11 @@ import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
 import {
   checkInSchema,
-  feedItemFromCheckIn,
   recipientIdsFromCheckIn,
   selectedChildren,
 } from "./lib/check-in"
 import { db } from "./lib/db"
+import { writeCheckInFeedCopies } from "./lib/feed"
 import { profileFromSnapshot } from "./lib/profile"
 
 export const createCheckIn = onCall(async (request) => {
@@ -48,10 +48,7 @@ export const createCheckIn = onCall(async (request) => {
         existingCheckIn?.status === "active"
       ) {
         // Replaying a failed request repairs any feed copies that were missed.
-        return {
-          checkInId: existingCheckInId,
-          checkIn: existingCheckIn,
-        }
+        return { checkInId: existingCheckInId }
       }
     }
 
@@ -77,25 +74,19 @@ export const createCheckIn = onCall(async (request) => {
     transaction.update(userRef, { activeCheckInId: checkInRef.id })
     transaction.create(checkInRef, checkIn)
 
-    return { checkInId: checkInRef.id, checkIn }
+    return { checkInId: checkInRef.id }
   })
 
-  const feedRecipientIds = recipientIdsFromCheckIn(
-    reservation.checkIn,
-    recipientIds,
-  )
-  const writer = db.bulkWriter()
-  feedRecipientIds.forEach((recipientId) => {
-    writer.set(
-      db
-        .collection("users")
-        .doc(recipientId)
-        .collection("feedItems")
-        .doc(reservation.checkInId),
-      feedItemFromCheckIn(reservation.checkInId, reservation.checkIn),
-    )
-  })
+  const canonicalCheckInRef = db
+    .collection("checkIns")
+    .doc(reservation.checkInId)
+  const checkInSnapshot = await canonicalCheckInRef.get()
+  const checkIn = checkInSnapshot.data()
+  if (!checkInSnapshot.exists || !checkIn) {
+    throw new HttpsError("internal", "Check-in could not be loaded.")
+  }
 
-  await writer.close()
+  const feedRecipientIds = recipientIdsFromCheckIn(checkIn, recipientIds)
+  await writeCheckInFeedCopies(canonicalCheckInRef, feedRecipientIds)
   return { checkInId: reservation.checkInId }
 })

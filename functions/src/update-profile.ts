@@ -4,8 +4,9 @@ import * as v from "valibot"
 
 import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
-import { feedItemFromCheckIn, recipientIdsFromCheckIn } from "./lib/check-in"
+import { recipientIdsFromCheckIn } from "./lib/check-in"
 import { db } from "./lib/db"
+import { writeCheckInFeedCopies } from "./lib/feed"
 import {
   childrenSchema,
   displayNameSchema,
@@ -24,14 +25,9 @@ export const updateProfile = onCall(async (request) => {
   const userSnapshot = await userRef.get()
   profileFromSnapshot(userSnapshot)
 
-  const [friendSnapshot, activeCheckIns, incomingRequests, outgoingRequests] =
+  const [friendSnapshot, incomingRequests, outgoingRequests] =
     await Promise.all([
       userRef.collection("friends").get(),
-      db
-        .collection("checkIns")
-        .where("ownerId", "==", request.auth.uid)
-        .where("status", "==", "active")
-        .get(),
       userRef.collection("friendRequests").get(),
       userRef.collection("sentRequests").get(),
     ])
@@ -81,32 +77,29 @@ export const updateProfile = onCall(async (request) => {
     )
   })
 
-  activeCheckIns.docs.forEach((checkIn) => {
-    writer.update(checkIn.ref, {
-      ownerDisplayName: body.displayName,
-      children: body.children,
-    })
-
-    const feedItem = feedItemFromCheckIn(checkIn.id, {
-      ...checkIn.data(),
-      ownerDisplayName: body.displayName,
-      children: body.children,
-    })
-    recipientIdsFromCheckIn(checkIn.data() ?? {}, recipientIds).forEach(
-      (recipientId) => {
-        writer.set(
-          db
-            .collection("users")
-            .doc(recipientId)
-            .collection("feedItems")
-            .doc(checkIn.id),
-          feedItem,
-        )
-      },
-    )
-  })
-
   await writer.close()
+
+  const activeCheckIns = await db
+    .collection("checkIns")
+    .where("ownerId", "==", request.auth.uid)
+    .where("status", "==", "active")
+    .get()
+  const checkInWriter = db.bulkWriter()
+  activeCheckIns.docs.forEach((checkIn) => {
+    checkInWriter.update(checkIn.ref, {
+      ownerDisplayName: body.displayName,
+    })
+  })
+  await checkInWriter.close()
+
+  await Promise.all(
+    activeCheckIns.docs.map((checkIn) =>
+      writeCheckInFeedCopies(
+        checkIn.ref,
+        recipientIdsFromCheckIn(checkIn.data() ?? {}, recipientIds),
+      ),
+    ),
+  )
 
   return { updated: true }
 })

@@ -4,8 +4,9 @@ import * as v from "valibot"
 
 import { requireAuth } from "./lib/auth"
 import { validateBody } from "./lib/body"
-import { feedItemFromCheckIn, recipientIdsFromCheckIn } from "./lib/check-in"
+import { recipientIdsFromCheckIn } from "./lib/check-in"
 import { db } from "./lib/db"
+import { writeCheckInFeedCopies } from "./lib/feed"
 
 const checkoutSchema = v.object({
   checkInId: v.pipe(v.string(), v.minLength(1)),
@@ -43,7 +44,7 @@ export const checkout = onCall(async (request) => {
       if (existingCheckedOutAt == null) {
         transaction.update(checkInRef, { checkedOutAt })
       }
-      return { checkIn, checkedOutAt }
+      return { checkIn }
     }
 
     transaction.update(checkInRef, { status: "checkedOut", checkedOutAt })
@@ -53,7 +54,7 @@ export const checkout = onCall(async (request) => {
       })
     }
 
-    return { checkIn, checkedOutAt }
+    return { checkIn }
   })
 
   const friendDocs = await db
@@ -69,24 +70,6 @@ export const checkout = onCall(async (request) => {
     checkoutResult.checkIn,
     fallbackRecipientIds,
   )
-  const feedItem = feedItemFromCheckIn(checkInId, {
-    ...checkoutResult.checkIn,
-    status: "checkedOut",
-    checkedOutAt: checkoutResult.checkedOutAt,
-  })
-  const writer = db.bulkWriter()
-
-  recipientIds.forEach((recipientId) => {
-    writer.set(
-      db
-        .collection("users")
-        .doc(recipientId)
-        .collection("feedItems")
-        .doc(checkInId),
-      feedItem,
-    )
-  })
-
-  await writer.close()
+  await writeCheckInFeedCopies(checkInRef, recipientIds)
   return { checkedOut: true }
 })
