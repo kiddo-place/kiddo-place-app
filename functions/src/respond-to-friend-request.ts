@@ -47,6 +47,13 @@ export const respondToFriendRequest = onCall(async (request) => {
     )
 
     if (action === "accept") {
+      transaction.delete(
+        requesterRef.collection("friendRequests").doc(request.auth.uid),
+      )
+      transaction.delete(
+        recipientRef.collection("sentRequests").doc(requesterId),
+      )
+
       const requester = profileFromSnapshot(requesterSnapshot)
       const recipient = profileFromSnapshot(recipientSnapshot)
       transaction.set(

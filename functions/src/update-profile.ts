@@ -24,12 +24,17 @@ export const updateProfile = onCall(async (request) => {
   const userSnapshot = await userRef.get()
   profileFromSnapshot(userSnapshot)
 
-  const friendSnapshot = await userRef.collection("friends").get()
-  const activeCheckIns = await db
-    .collection("checkIns")
-    .where("ownerId", "==", request.auth.uid)
-    .where("status", "==", "active")
-    .get()
+  const [friendSnapshot, activeCheckIns, incomingRequests, outgoingRequests] =
+    await Promise.all([
+      userRef.collection("friends").get(),
+      db
+        .collection("checkIns")
+        .where("ownerId", "==", request.auth.uid)
+        .where("status", "==", "active")
+        .get(),
+      userRef.collection("friendRequests").get(),
+      userRef.collection("sentRequests").get(),
+    ])
   const recipientIds = [
     request.auth.uid,
     ...friendSnapshot.docs.map((friend) => friend.id),
@@ -47,6 +52,33 @@ export const updateProfile = onCall(async (request) => {
 
   friendSnapshot.docs.forEach((friend) => {
     writer.update(friend.ref, updatedFields)
+  })
+
+  incomingRequests.docs.forEach((friendRequest) => {
+    writer.set(
+      db
+        .collection("users")
+        .doc(friendRequest.id)
+        .collection("sentRequests")
+        .doc(request.auth.uid),
+      { recipientDisplayName: body.displayName },
+      { merge: true },
+    )
+  })
+
+  outgoingRequests.docs.forEach((sentRequest) => {
+    writer.set(
+      db
+        .collection("users")
+        .doc(sentRequest.id)
+        .collection("friendRequests")
+        .doc(request.auth.uid),
+      {
+        requesterDisplayName: body.displayName,
+        requesterChildren: body.children,
+      },
+      { merge: true },
+    )
   })
 
   activeCheckIns.docs.forEach((checkIn) => {
