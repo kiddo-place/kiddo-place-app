@@ -23,10 +23,16 @@ export function ListHeader({
       {intro}
 
       {error && (
-        <StatusMessage title={errorTitle} detail={error} tone="error" />
+        <View style={{ padding: 16 }}>
+          <StatusMessage title={errorTitle} detail={error} tone="error" />
+        </View>
       )}
 
-      {pending && <StatusMessage title={pendingTitle} detail={pendingDetail} />}
+      {pending && (
+        <View style={{ padding: 16 }}>
+          <StatusMessage title={pendingTitle} detail={pendingDetail} />
+        </View>
+      )}
     </View>
   )
 }
