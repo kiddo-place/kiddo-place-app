@@ -30,7 +30,14 @@
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
       "@react-native-firebase/messaging",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-notification-icon.png",
+          "color": "#6FDC3D",
+          "enableBackgroundRemoteNotifications": true
+        }
+      ],
       [
         "@react-native-firebase/analytics",
         {
