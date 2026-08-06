@@ -76,7 +76,7 @@ export default function Settings() {
       title: "About",
       data: [
         {
-          label: "Contact or report a bug",
+          label: "Contact, Feedback, Report a bug",
           icon: {
             ios: "envelope",
             android: "mail",
