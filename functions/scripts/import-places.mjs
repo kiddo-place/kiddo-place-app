@@ -59,7 +59,10 @@ const projectId =
   options.project || process.env.GCLOUD_PROJECT || DEFAULT_PROJECT_ID
 if (!getApps().length) initializeApp({ projectId })
 
-const db = getFirestore()
+const firestoreDatabaseId = process.env.FIRESTORE_DATABASE_ID
+const db = firestoreDatabaseId
+  ? getFirestore(firestoreDatabaseId)
+  : getFirestore()
 for (let offset = 0; offset < selectedRecords.length; offset += BATCH_SIZE) {
   const batch = db.batch()
   const batchRecords = selectedRecords.slice(offset, offset + BATCH_SIZE)

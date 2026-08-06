@@ -33,6 +33,10 @@ module.exports = {
   expo: {
     ...baseConfig.expo,
     plugins,
+    extra: {
+      ...baseConfig.expo.extra,
+      firestoreDatabaseId: process.env.FIRESTORE_DATABASE_ID,
+    },
     ios: {
       ...baseConfig.expo.ios,
       googleServicesFile: iosGoogleServicesFile,
