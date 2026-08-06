@@ -266,12 +266,15 @@ const de = {
     languageDescription: "Wähle die Sprache für die gesamte App.",
     languageEnglish: "Englisch",
     languageGerman: "Deutsch",
+    madeWithLove: "Mit viel Jeföhl <3 aus Köln",
     profile: "Profil",
     settings: "Einstellungen",
     signOut: "Abmelden",
     signOutMessage:
       "Du kannst dich später mit deiner bisherigen Login-Methode wieder anmelden.",
     signOutTitle: "Abmelden?",
+    unknownVersion: "unbekannt",
+    version: "Version {{version}} (Build {{build}})",
   },
   errors: {
     couldNotAddFriend: "Freund konnte nicht hinzugefügt werden",

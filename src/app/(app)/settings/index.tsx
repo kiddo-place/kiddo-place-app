@@ -1,8 +1,10 @@
+import * as Application from "expo-application"
 import { useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { SymbolView, type SymbolViewProps } from "expo-symbols"
 import { useTranslation } from "react-i18next"
 import { Alert, Linking, Pressable, SectionList, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { firebaseAuth } from "@/lib/auth"
 import { unregisterCurrentDeviceToken } from "@/lib/push-notifications"
@@ -33,6 +35,11 @@ export default function Settings() {
   const { t } = useTranslation()
   const router = useRouter()
   const headerHeight = useHeaderHeight()
+  const insets = useSafeAreaInsets()
+  const appVersion =
+    Application.nativeApplicationVersion ?? t("settings.unknownVersion")
+  const buildVersion =
+    Application.nativeBuildVersion ?? t("settings.unknownVersion")
   const sections: { title: string; data: SettingItem[] }[] = [
     {
       title: t("settings.account"),
@@ -123,7 +130,8 @@ export default function Settings() {
         contentContainerStyle={{
           paddingTop: headerHeight + 16,
           paddingHorizontal: 16,
-          paddingBottom: 32,
+          // Native tabs can overlay content on iOS devices with no bottom inset.
+          paddingBottom: insets.bottom + 96,
         }}
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) => (
@@ -134,6 +142,25 @@ export default function Settings() {
         renderItem={({ item }) => <SettingsRow item={item} />}
         SectionSeparatorComponent={() => <View style={{ height: 16 }} />}
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+        ListFooterComponent={
+          <View
+            style={{
+              alignItems: "center",
+              gap: 4,
+              marginTop: 24,
+            }}
+          >
+            <AppText style={{ color: colors.muted, fontSize: 13 }}>
+              {t("settings.madeWithLove")}
+            </AppText>
+            <AppText style={{ color: colors.muted, fontSize: 12 }}>
+              {t("settings.version", {
+                version: appVersion,
+                build: buildVersion,
+              })}
+            </AppText>
+          </View>
+        }
       />
     </View>
   )
