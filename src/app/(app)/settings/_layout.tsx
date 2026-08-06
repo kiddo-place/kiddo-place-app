@@ -12,6 +12,7 @@ export default function SettingsLayout() {
     <Stack
       screenOptions={{
         headerTitle: () => <HeaderTitle title={t("settings.settings")} />,
+        headerTitleAlign: "center",
         headerTransparent: true,
         headerBackButtonDisplayMode: "minimal",
         headerBackground: () => <HeaderBackground />,

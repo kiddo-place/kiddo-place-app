@@ -10,6 +10,7 @@ export default function FriendsLayout() {
     <Stack
       screenOptions={{
         headerTitle: () => <HeaderTitle />,
+        headerTitleAlign: "center",
         headerTransparent: true,
         headerBackground: () => <HeaderBackground />,
       }}
