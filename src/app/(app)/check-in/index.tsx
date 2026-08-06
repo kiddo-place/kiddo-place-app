@@ -299,7 +299,8 @@ export default function CheckIn() {
             ) : (
               <View style={styles.inlineEmpty}>
                 <AppText style={styles.inlineEmptyText}>
-                  No children added yet. You can still check in.
+                  No children added yet to your profile. You can still check in
+                  without children.
                 </AppText>
               </View>
             )}
