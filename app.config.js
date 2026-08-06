@@ -18,6 +18,16 @@ function serviceFile(actualFile, exampleFile) {
   return fs.existsSync(actualFile) ? actualFile : exampleFile
 }
 
+const iosGoogleServicesFile =
+  process.env.GOOGLE_SERVICE_INFO_PLIST ??
+  serviceFile(
+    "./GoogleService-Info.plist",
+    "./GoogleService-Info.plist.example",
+  )
+const androidGoogleServicesFile =
+  process.env.GOOGLE_SERVICES_JSON ??
+  serviceFile("./google-services.json", "./google-services.json.example")
+
 module.exports = {
   ...baseConfig,
   expo: {
@@ -25,17 +35,11 @@ module.exports = {
     plugins,
     ios: {
       ...baseConfig.expo.ios,
-      googleServicesFile: serviceFile(
-        "./GoogleService-Info.plist",
-        "./GoogleService-Info.plist.example",
-      ),
+      googleServicesFile: iosGoogleServicesFile,
     },
     android: {
       ...baseConfig.expo.android,
-      googleServicesFile: serviceFile(
-        "./google-services.json",
-        "./google-services.json.example",
-      ),
+      googleServicesFile: androidGoogleServicesFile,
       config: {
         ...baseConfig.expo.android.config,
         googleMaps: {
