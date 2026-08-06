@@ -77,7 +77,10 @@ export function AppButton({
       {!iconOnly && (
         <AppText
           weight="semibold"
-          style={[styles.text, { color: resolvedTextColor }]}
+          style={[
+            styles.text,
+            { color: resolvedTextColor, textAlign: "center" },
+          ]}
         >
           {loading ? `${title}...` : title}
         </AppText>
