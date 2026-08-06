@@ -262,7 +262,7 @@ const en = {
     languageDescription: "Choose the language used throughout the app.",
     languageEnglish: "English",
     languageGerman: "German",
-    madeWithLove: "Made with <3 in Cologne",
+    madeWithLove: "Made with ❤️ in Cologne",
     profile: "Profile",
     settings: "Settings",
     signOut: "Sign out",

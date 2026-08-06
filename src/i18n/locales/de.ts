@@ -266,7 +266,7 @@ const de = {
     languageDescription: "Wähle die Sprache für die gesamte App.",
     languageEnglish: "Englisch",
     languageGerman: "Deutsch",
-    madeWithLove: "Mit viel Jeföhl <3 aus Köln",
+    madeWithLove: "Mit viel Jeföhl aus Köln ❤️",
     profile: "Profil",
     settings: "Einstellungen",
     signOut: "Abmelden",
