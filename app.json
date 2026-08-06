@@ -39,14 +39,6 @@
           "enableBackgroundRemoteNotifications": true
         }
       ],
-      [
-        "@react-native-firebase/analytics",
-        {
-          "ios": {
-            "withoutAdIdSupport": true
-          }
-        }
-      ],
       "expo-apple-authentication",
       [
         "expo-location",
@@ -96,7 +88,6 @@
           "ios": {
             "useFrameworks": "static",
             "forceStaticLinking": [
-              "RNFBAnalytics",
               "RNFBApp",
               "RNFBAuth",
               "RNFBFirestore",
