@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { SymbolView, type SymbolViewProps } from "expo-symbols"
+import { useTranslation } from "react-i18next"
 import { Alert, Linking, Pressable, SectionList, View } from "react-native"
 
 import { firebaseAuth } from "@/lib/auth"
@@ -29,14 +30,15 @@ const debugIcon = {
 } satisfies SymbolViewProps["name"]
 
 export default function Settings() {
+  const { t } = useTranslation()
   const router = useRouter()
   const headerHeight = useHeaderHeight()
   const sections: { title: string; data: SettingItem[] }[] = [
     {
-      title: "Account",
+      title: t("settings.account"),
       data: [
         {
-          label: "Profile",
+          label: t("settings.profile"),
           icon: {
             ios: "person.crop.circle",
             android: "person",
@@ -46,7 +48,17 @@ export default function Settings() {
           chevron: true,
         },
         {
-          label: "Sign out",
+          label: t("settings.language"),
+          icon: {
+            ios: "globe",
+            android: "language",
+            web: "language",
+          },
+          onPress: () => router.push("/(app)/settings/language" as never),
+          chevron: true,
+        },
+        {
+          label: t("settings.signOut"),
           icon: {
             ios: "rectangle.portrait.and.arrow.right",
             android: "logout",
@@ -54,15 +66,15 @@ export default function Settings() {
           },
           onPress: () =>
             Alert.alert(
-              "Sign out?",
-              "You can log in again with your previous sign in method.",
+              t("settings.signOutTitle"),
+              t("settings.signOutMessage"),
               [
                 {
-                  text: "Cancel",
+                  text: t("common.cancel"),
                   style: "cancel",
                 },
                 {
-                  text: "Sign out",
+                  text: t("settings.signOut"),
                   style: "destructive",
                   onPress: () => void signOut(),
                 },
@@ -73,10 +85,10 @@ export default function Settings() {
       ],
     },
     {
-      title: "About",
+      title: t("settings.about"),
       data: [
         {
-          label: "Contact, Feedback, Report a bug",
+          label: t("settings.contact"),
           icon: {
             ios: "envelope",
             android: "mail",
@@ -89,10 +101,10 @@ export default function Settings() {
     ...(__DEV__
       ? [
           {
-            title: "Developer",
+            title: t("settings.developer"),
             data: [
               {
-                label: "Debug",
+                label: t("settings.debug"),
                 icon: debugIcon,
                 onPress: () => router.push("/(app)/settings/debug" as never),
                 chevron: true,

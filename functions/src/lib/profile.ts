@@ -17,10 +17,15 @@ export const childrenSchema = v.pipe(
   v.filterItems((child) => child !== ""),
 )
 
+export const localeSchema = v.picklist(["en", "de"])
+
+export type AppLocale = v.InferOutput<typeof localeSchema>
+
 export type Profile = {
   displayName: string
   children: string[]
   friendCode: string
+  locale: AppLocale
 }
 
 export function profileFromSnapshot(
@@ -35,6 +40,7 @@ export function profileFromSnapshot(
     displayName: String(data.displayName ?? ""),
     children: storedChildren(data.children),
     friendCode: String(data.friendCode ?? ""),
+    locale: data.locale === "de" ? "de" : "en",
   }
 }
 

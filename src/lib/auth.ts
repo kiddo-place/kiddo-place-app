@@ -1,3 +1,5 @@
+import i18n from "@/i18n"
+
 import { firebaseAuth } from "./firebase"
 
 export function formatAuthError(error: unknown) {
@@ -9,7 +11,7 @@ export function formatAuthError(error: unknown) {
   ) {
     return error.message
   }
-  return "Something went wrong. Please try again."
+  return i18n.t("errors.generic")
 }
 
 export { firebaseAuth }

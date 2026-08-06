@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   Alert,
   RefreshControl,
@@ -30,6 +31,7 @@ type FeedSection = {
 }
 
 export default function Feed() {
+  const { t } = useTranslation()
   const { firebaseUser, profile } = useAuth()
   const headerHeight = useHeaderHeight()
   const feedQuery = useFeed()
@@ -49,26 +51,22 @@ export default function Feed() {
     mutationFn: (checkInId: string) => checkout(checkInId),
     onSuccess: () => feedQuery.refetch(),
     onError: (error) => {
-      Alert.alert("Could not check out", formatAuthError(error))
+      Alert.alert(t("errors.couldNotCheckOut"), formatAuthError(error))
     },
   })
 
   function confirmCheckout(checkInId: string) {
-    Alert.alert(
-      "Check out?",
-      "This will show your friends they shouldn't bother to join anymore.",
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Check out",
-          style: "destructive",
-          onPress: () => handleCheckout.mutate(checkInId),
-        },
-      ],
-    )
+    Alert.alert(t("feed.checkOutQuestion"), t("feed.checkOutDescription"), [
+      {
+        text: t("common.cancel"),
+        style: "cancel",
+      },
+      {
+        text: t("feed.checkOut"),
+        style: "destructive",
+        onPress: () => handleCheckout.mutate(checkInId),
+      },
+    ])
   }
 
   const data = feedQuery.data
@@ -81,14 +79,14 @@ export default function Feed() {
     [
       data?.currentUserCheckin
         ? {
-            title: "Your check-in",
+            title: t("feed.currentCheckIn"),
             color: "blue",
             data: [data.currentUserCheckin],
           }
         : undefined,
       data?.activeFriendCheckins.length
         ? {
-            title: "Friends nearby",
+            title: t("feed.friendsNearby"),
             color: "green",
             count: data.activeFriendCheckins.length,
             data: data.activeFriendCheckins,
@@ -96,7 +94,7 @@ export default function Feed() {
         : undefined,
       data?.pastCheckins.length
         ? {
-            title: "Past check-ins",
+            title: t("feed.pastCheckIns"),
             data: data.pastCheckins,
           }
         : undefined,
@@ -148,10 +146,10 @@ export default function Feed() {
             error={
               feedQuery.error ? formatAuthError(feedQuery.error) : undefined
             }
-            errorTitle="The feed is taking a break"
+            errorTitle={t("feed.errorTitle")}
             pending={feedQuery.isPending}
-            pendingTitle="Finding your circle"
-            pendingDetail="Loading the latest check-ins..."
+            pendingTitle={t("feed.pendingTitle")}
+            pendingDetail={t("feed.pendingDetail")}
           />
         }
         ListEmptyComponent={

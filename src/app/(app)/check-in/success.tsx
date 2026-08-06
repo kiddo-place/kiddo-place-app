@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router"
 import { SymbolView } from "expo-symbols"
+import { useTranslation } from "react-i18next"
 import { Platform, Pressable, StyleSheet, View } from "react-native"
 import { Confetti } from "react-native-fast-confetti"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -8,6 +9,7 @@ import { AppText } from "@/ui/app-text"
 import { colors } from "@/ui/theme"
 
 export default function CheckInSuccess() {
+  const { t } = useTranslation()
   const router = useRouter()
 
   return (
@@ -36,7 +38,7 @@ export default function CheckInSuccess() {
           <View style={styles.eyebrow}>
             <View style={styles.eyebrowDot} />
             <AppText weight="semibold" style={styles.eyebrowText}>
-              CHECK-IN COMPLETE
+              {t("checkIn.successEyebrow")}
             </AppText>
           </View>
 
@@ -49,21 +51,21 @@ export default function CheckInSuccess() {
           </View>
 
           <AppText weight="bold" style={styles.title}>
-            You&apos;re in!
+            {t("checkIn.successTitle")}
           </AppText>
           <AppText style={styles.subtitle}>
-            Your friends can see where to find you. Have fun out there.
+            {t("checkIn.successSubtitle")}
           </AppText>
 
           <View style={styles.liveCard}>
             <View style={styles.liveHeader}>
               <View style={styles.liveDot} />
               <AppText weight="semibold" style={styles.liveLabel}>
-                LIVE WITH FRIENDS
+                {t("feed.liveWithFriends")}
               </AppText>
             </View>
             <AppText style={styles.liveCopy}>
-              Your check-in is now part of the shared feed.
+              {t("checkIn.successLive")}
             </AppText>
           </View>
 
@@ -75,7 +77,7 @@ export default function CheckInSuccess() {
             ]}
           >
             <AppText weight="semibold" style={styles.buttonText}>
-              Back to feed
+              {t("feed.backToFeed")}
             </AppText>
             <AppText weight="bold" style={styles.buttonArrow}>
               →

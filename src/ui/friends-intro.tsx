@@ -1,4 +1,5 @@
 import { SymbolView } from "expo-symbols"
+import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
 import { AppText } from "./app-text"
@@ -6,21 +7,23 @@ import { icons } from "./icons"
 import { colors } from "./theme"
 
 export function FriendsIntro({ friendCode }: { friendCode?: string }) {
+  const { t } = useTranslation()
+
   return (
     <View style={styles.intro}>
       <View pointerEvents="none" style={styles.introOrb} />
       <AppText weight="bold" style={styles.title}>
-        Your circle
+        {t("friends.yourCircle")}
       </AppText>
       <AppText style={styles.subtitle}>
-        Keep up with the people who make kiddo.place feel like home.
+        {t("friends.yourCircleDescription")}
       </AppText>
 
       <View style={styles.codePanel}>
         <View style={styles.codeLabelRow}>
           <SymbolView name={icons.code} size={15} tintColor={colors.yellow} />
           <AppText weight="semibold" style={styles.codeLabel}>
-            YOUR FRIEND CODE
+            {t("friends.friendCode")}
           </AppText>
         </View>
         <AppText style={styles.code} selectable>
@@ -31,7 +34,7 @@ export function FriendsIntro({ friendCode }: { friendCode?: string }) {
           ))}
         </AppText>
         <AppText style={styles.codeHint}>
-          Share this code with someone to invite them to your circle.
+          {t("friends.friendCodeDescription")}
         </AppText>
       </View>
     </View>

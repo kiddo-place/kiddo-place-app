@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Image } from "react-native"
 
 import { AppButton } from "./app-button"
@@ -13,15 +14,17 @@ export function GoogleSignInButton({
   loading?: boolean
   disabled?: boolean
 }) {
+  const { t } = useTranslation()
+
   return (
     <AppButton
-      title="Continue with Google"
+      title={t("auth.google")}
       variant="secondary"
       icon={<Image source={googleSignInIcon} style={styles.image} />}
       textColor="#FFFFFF"
       loading={loading}
       disabled={disabled}
-      accessibilityLabel="Continue with Google"
+      accessibilityLabel={t("auth.google")}
       onPress={onPress}
       style={styles.button}
     />

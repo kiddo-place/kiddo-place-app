@@ -9,6 +9,8 @@ import {
   query,
 } from "@react-native-firebase/firestore"
 
+import type { AppLocale } from "@/i18n"
+
 import { callFunction, firebaseFirestore } from "./firebase"
 import type {
   FeedItem,
@@ -151,6 +153,7 @@ export function createProfile(input: {
   inviteCode: string
   displayName: string
   children: string[]
+  locale: AppLocale
 }) {
   return callFunction<typeof input, { friendCode: string }>(
     "createProfile",
@@ -178,6 +181,7 @@ export function unregisterDeviceToken(token: string) {
 export function updateProfile(input: {
   displayName: string
   children: string[]
+  locale: AppLocale
 }) {
   return callFunction<typeof input, { updated: boolean }>(
     "updateProfile",

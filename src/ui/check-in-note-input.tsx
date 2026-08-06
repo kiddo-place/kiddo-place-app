@@ -1,4 +1,5 @@
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet"
+import { useTranslation } from "react-i18next"
 import { Platform, StyleSheet } from "react-native"
 
 import { colors } from "./theme"
@@ -10,11 +11,13 @@ export function CheckInNoteInput({
   value: string
   onChangeText: (value: string) => void
 }) {
+  const { t } = useTranslation()
+
   return (
     <BottomSheetTextInput
       value={value}
       onChangeText={onChangeText}
-      placeholder="Anything your friends should know?"
+      placeholder={t("checkIn.notePlaceholder")}
       placeholderTextColor={colors.muted}
       multiline
       maxLength={240}

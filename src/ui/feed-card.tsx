@@ -1,4 +1,5 @@
 import { SymbolView } from "expo-symbols"
+import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
 import type { FeedItem } from "@/lib/types"
@@ -20,6 +21,7 @@ export function FeedCard({
   currentUserId?: string
   onCheckOut?: (checkInId: string) => void
 }) {
+  const { t, i18n } = useTranslation()
   const isCurrentUser = item.ownerId === currentUserId
   const isActive = item.status === "active"
 
@@ -44,14 +46,18 @@ export function FeedCard({
           <View style={styles.identity}>
             <View style={styles.identityLine}>
               <AppText weight="semibold" style={styles.ownerName}>
-                {isCurrentUser ? "You" : item.ownerDisplayName}
+                {isCurrentUser ? t("common.you") : item.ownerDisplayName}
               </AppText>
               <FeedStatusPill active={isActive} />
             </View>
             <AppText style={styles.timestamp}>
               {isActive
-                ? `Checked in at ${activeTimeLabel(item.checkedInAt)}`
-                : `Ended ${pastTimeLabel(item.checkedOutAt)}`}
+                ? t("feed.checkedInAt", {
+                    time: activeTimeLabel(item.checkedInAt, i18n.language),
+                  })
+                : t("feed.ended", {
+                    date: pastTimeLabel(item.checkedOutAt, i18n.language),
+                  })}
             </AppText>
           </View>
         </View>
@@ -64,7 +70,7 @@ export function FeedCard({
               tintColor={colors.cyan}
             />
             <AppText weight="semibold" style={styles.locationKicker}>
-              {isActive ? "AT" : "WAS AT"}
+              {isActive ? t("feed.at") : t("feed.wasAt")}
             </AppText>
           </View>
           <AppText weight="bold" style={styles.locationName}>
@@ -84,7 +90,7 @@ export function FeedCard({
                 tintColor={colors.yellow}
               />
               <AppText weight="semibold" style={styles.noteLabel}>
-                NOTE
+                {t("feed.note")}
               </AppText>
             </View>
             <AppText style={styles.noteText}>{item.note}</AppText>
@@ -93,10 +99,10 @@ export function FeedCard({
 
         {isCurrentUser && isActive && (
           <AppButton
-            title="Check out"
+            title={t("feed.checkOut")}
             variant="successOutline"
             icon={icons.checkOut}
-            accessibilityLabel="Check out"
+            accessibilityLabel={t("feed.checkOut")}
             onPress={() => onCheckOut?.(item.checkInId)}
             style={styles.checkOutButton}
           />
@@ -106,22 +112,20 @@ export function FeedCard({
   )
 }
 
-function activeTimeLabel(timestamp: FeedItem["checkedInAt"]) {
-  return (
-    timestamp?.toDate().toLocaleTimeString([], {
-      hour: "numeric",
-      minute: "2-digit",
-    }) ?? "Just now"
-  )
+function activeTimeLabel(timestamp: FeedItem["checkedInAt"], locale: string) {
+  if (!timestamp) return locale === "de" ? "Gerade eben" : "Just now"
+  return timestamp.toDate().toLocaleTimeString(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+  })
 }
 
-function pastTimeLabel(timestamp: FeedItem["checkedOutAt"]) {
-  return (
-    timestamp?.toDate().toLocaleDateString([], {
-      month: "short",
-      day: "numeric",
-    }) ?? "Earlier"
-  )
+function pastTimeLabel(timestamp: FeedItem["checkedOutAt"], locale: string) {
+  if (!timestamp) return locale === "de" ? "Früher" : "Earlier"
+  return timestamp.toDate().toLocaleDateString(locale, {
+    month: "short",
+    day: "numeric",
+  })
 }
 
 const styles = StyleSheet.create({

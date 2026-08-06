@@ -1,4 +1,5 @@
 import { NativeTabs } from "expo-router/unstable-native-tabs"
+import { useTranslation } from "react-i18next"
 import { Platform } from "react-native"
 
 import { useFeed } from "@/data/feed"
@@ -7,6 +8,7 @@ import { useCheckInReminder } from "@/hooks/use-check-in-reminder"
 import { colors } from "@/ui/theme"
 
 export default function AppLayout() {
+  const { t } = useTranslation()
   const android = Platform.OS === "android"
   const feedQuery = useFeed()
   const friendsQuery = useFriends()
@@ -45,7 +47,7 @@ export default function AppLayout() {
       labelVisibilityMode={android ? "labeled" : undefined}
     >
       <NativeTabs.Trigger name="feed">
-        <NativeTabs.Trigger.Label>Feed</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t("feed.header")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
         <NativeTabs.Trigger.Badge hidden={!activeCheckinCount}>
           {activeCheckinCount ? String(activeCheckinCount) : undefined}
@@ -53,18 +55,24 @@ export default function AppLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="friends">
         <NativeTabs.Trigger.Icon sf="person.3.fill" md="group" />
-        <NativeTabs.Trigger.Label>Friends</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>
+          {t("friends.header")}
+        </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Badge hidden={!friendRequestCount}>
           {friendRequestCount ? String(friendRequestCount) : undefined}
         </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Icon sf="gear" md="settings" />
-        <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>
+          {t("settings.settings")}
+        </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="check-in" role="search">
         <NativeTabs.Trigger.Icon sf="location.fill" md="location_on" />
-        <NativeTabs.Trigger.Label>Check In</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>
+          {t("checkIn.header")}
+        </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   )

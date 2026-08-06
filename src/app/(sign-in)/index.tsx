@@ -11,6 +11,7 @@ import {
 } from "expo-apple-authentication"
 import * as Crypto from "expo-crypto"
 import { useRouter } from "expo-router"
+import { useTranslation } from "react-i18next"
 import { Alert, Platform, StyleSheet, View } from "react-native"
 import {
   GoogleOneTapSignIn,
@@ -30,6 +31,7 @@ import { icons } from "@/ui/icons"
 import { colors } from "@/ui/theme"
 
 export default function SignIn() {
+  const { t } = useTranslation()
   const router = useRouter()
 
   const googleSignIn = useMutation({
@@ -51,23 +53,21 @@ export default function SignIn() {
         response = await GoogleOneTapSignIn.presentExplicitSignIn()
       }
       if (!isSuccessResponse(response) || !response.data.idToken) {
-        throw new Error("Google sign-in was cancelled.")
+        throw new Error(t("auth.googleCancelled"))
       }
 
       const credential = GoogleAuthProvider.credential(response.data.idToken)
       await signInWithCredential(firebaseAuth, credential)
     },
     onError: (error) => {
-      Alert.alert("Could not sign in", formatAuthError(error))
+      Alert.alert(t("errors.couldNotSignIn"), formatAuthError(error))
     },
   })
 
   const appleSignIn = useMutation({
     mutationFn: async () => {
       if (Platform.OS !== "ios" || !(await isAvailableAsync())) {
-        throw new Error(
-          "Apple sign-in is available on iOS devices and development builds.",
-        )
+        throw new Error(t("auth.appleUnavailable"))
       }
 
       const rawNonce = Crypto.randomUUID()
@@ -83,7 +83,7 @@ export default function SignIn() {
         nonce,
       })
       if (!credential.identityToken) {
-        throw new Error("Apple did not return an identity token.")
+        throw new Error(t("auth.appleNoToken"))
       }
 
       const appleCredential = new OAuthProvider("apple.com").credential({
@@ -94,7 +94,7 @@ export default function SignIn() {
       await signInWithCredential(firebaseAuth, appleCredential)
     },
     onError: (error) => {
-      Alert.alert("Could not sign in", formatAuthError(error))
+      Alert.alert(t("errors.couldNotSignIn"), formatAuthError(error))
     },
   })
 
@@ -122,12 +122,12 @@ export default function SignIn() {
 
           <View style={styles.divider}>
             <View style={styles.dividerLine} />
-            <AppText style={styles.dividerText}>or use your phone</AppText>
+            <AppText style={styles.dividerText}>{t("auth.orUsePhone")}</AppText>
             <View style={styles.dividerLine} />
           </View>
 
           <AppButton
-            title="Continue with SMS"
+            title={t("auth.sms")}
             variant="outline"
             icon={icons.phone}
             disabled={providerBusy}
@@ -135,10 +135,7 @@ export default function SignIn() {
           />
         </View>
 
-        <AppText style={styles.legal}>
-          By continuing, you agree to keep kiddo.place kind, helpful, and
-          respectful.
-        </AppText>
+        <AppText style={styles.legal}>{t("auth.legal")}</AppText>
       </View>
     </AuthShell>
   )

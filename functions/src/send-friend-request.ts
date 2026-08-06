@@ -92,8 +92,8 @@ export const sendFriendRequest = onCall(async (request) => {
   })
 
   await sendNotificationToUser(requestDetails.recipientId, {
-    title: "New friend request",
-    body: `${requestDetails.requesterDisplayName} wants to be your friend.`,
+    key: "friendRequest",
+    values: { requesterName: requestDetails.requesterDisplayName },
     channelId: notificationChannelIds.friendRequests,
     data: {
       type: "friend-request",

@@ -1,4 +1,5 @@
 import { SymbolView } from "expo-symbols"
+import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
 import { AppButton } from "./app-button"
@@ -11,10 +12,10 @@ export function FriendCodeForm({
   code,
   busy = false,
   horizontalInset = 16,
-  heading = "Enter their code",
-  description = "Ask your friend to share their kiddo.place code.",
+  heading,
+  description,
   placeholder = "KIDDO7",
-  submitTitle = "Send friend request",
+  submitTitle,
   onChangeCode,
   onSubmit,
 }: {
@@ -28,7 +29,11 @@ export function FriendCodeForm({
   onChangeCode: (value: string) => void
   onSubmit: (code: string) => void
 }) {
+  const { t } = useTranslation()
   const canSubmit = Boolean(code.trim())
+  const resolvedHeading = heading ?? t("friends.enterCode")
+  const resolvedDescription = description ?? t("friends.inviteDescription")
+  const resolvedSubmitTitle = submitTitle ?? t("friends.sendRequest")
 
   return (
     <View style={[styles.card, { marginHorizontal: horizontalInset }]}>
@@ -38,9 +43,9 @@ export function FriendCodeForm({
         </View>
         <View style={styles.headingCopy}>
           <AppText weight="semibold" style={styles.title}>
-            {heading}
+            {resolvedHeading}
           </AppText>
-          <AppText style={styles.description}>{description}</AppText>
+          <AppText style={styles.description}>{resolvedDescription}</AppText>
         </View>
       </View>
 
@@ -61,7 +66,7 @@ export function FriendCodeForm({
       />
 
       <AppButton
-        title={submitTitle}
+        title={resolvedSubmitTitle}
         icon={icons.send}
         loading={busy}
         disabled={!canSubmit || busy}

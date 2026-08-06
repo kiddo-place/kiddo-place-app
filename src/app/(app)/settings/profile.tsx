@@ -2,9 +2,11 @@ import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Alert, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { normalizeLocale } from "@/i18n"
 import { formatAuthError } from "@/lib/auth"
 import { updateProfile } from "@/lib/data"
 import { useAuth } from "@/providers/auth-provider"
@@ -13,6 +15,7 @@ import { ProfileForm } from "@/ui/profile-form"
 import { colors } from "@/ui/theme"
 
 export default function Profile() {
+  const { t } = useTranslation()
   const router = useRouter()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
@@ -33,6 +36,7 @@ export default function Profile() {
       return updateProfile({
         displayName: displayName.trim(),
         children: children.map((child) => child.trim()).filter(Boolean),
+        locale: normalizeLocale(profile?.locale),
       })
     },
     onSuccess: async () => {
@@ -40,7 +44,7 @@ export default function Profile() {
       router.back()
     },
     onError: (error) => {
-      Alert.alert("Could not update profile", formatAuthError(error))
+      Alert.alert(t("errors.couldNotUpdateProfile"), formatAuthError(error))
     },
   })
 
@@ -84,7 +88,7 @@ export default function Profile() {
         />
 
         <AppButton
-          title="Save profile"
+          title={t("profile.save")}
           loading={handleSubmit.isPending}
           disabled={!canSave}
           onPress={() => handleSubmit.mutate({ displayName, children })}

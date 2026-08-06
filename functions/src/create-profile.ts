@@ -12,6 +12,7 @@ import {
 import {
   childrenSchema,
   displayNameSchema,
+  localeSchema,
   profileFromSnapshot,
   type Profile,
 } from "./lib/profile"
@@ -22,6 +23,7 @@ const createProfileSchema = v.object({
   inviteCode: v.pipe(v.string(), v.trim(), v.toUpperCase(), v.minLength(1)),
   displayName: displayNameSchema,
   children: childrenSchema,
+  locale: localeSchema,
 })
 
 export const createProfile = onCall(async (request) => {
@@ -71,6 +73,7 @@ export const createProfile = onCall(async (request) => {
       displayName: body.displayName,
       children: body.children,
       friendCode,
+      locale: body.locale,
     }
     transaction.set(userRef, {
       ...newProfile,
@@ -112,8 +115,8 @@ export const createProfile = onCall(async (request) => {
 
   if (requestDetails) {
     await sendNotificationToUser(requestDetails.recipientId, {
-      title: "New friend request",
-      body: `${requestDetails.requesterDisplayName} wants to be your friend.`,
+      key: "friendRequest",
+      values: { requesterName: requestDetails.requesterDisplayName },
       channelId: notificationChannelIds.friendRequests,
       data: {
         type: "friend-request",

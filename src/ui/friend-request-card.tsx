@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
 import type { FriendRequest } from "@/lib/types"
@@ -18,6 +19,8 @@ export function FriendRequestCard({
   onAccept: () => void
   onIgnore: () => void
 }) {
+  const { t } = useTranslation()
+
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -26,7 +29,9 @@ export function FriendRequestCard({
           <AppText weight="semibold" style={styles.name}>
             {request.requesterDisplayName}
           </AppText>
-          <AppText style={styles.subtitle}>Wants to join your circle</AppText>
+          <AppText style={styles.subtitle}>
+            {t("friends.requestDescription")}
+          </AppText>
         </View>
       </View>
 
@@ -34,17 +39,17 @@ export function FriendRequestCard({
 
       <View style={styles.actions}>
         <AppButton
-          title="Accept"
+          title={t("common.accept")}
           variant="primary"
           icon={icons.accept}
-          accessibilityLabel={`Accept ${request.requesterDisplayName}`}
+          accessibilityLabel={`${t("common.accept")} ${request.requesterDisplayName}`}
           onPress={onAccept}
           style={styles.actionButton}
         />
         <AppButton
-          title="Ignore"
+          title={t("common.ignore")}
           variant="secondary"
-          accessibilityLabel={`Ignore ${request.requesterDisplayName}`}
+          accessibilityLabel={`${t("common.ignore")} ${request.requesterDisplayName}`}
           onPress={onIgnore}
           style={styles.actionButton}
         />

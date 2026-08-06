@@ -1,8 +1,10 @@
 import { useMutation } from "@tanstack/react-query"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
+import { getDeviceLocale } from "@/i18n"
 import { formatAuthError } from "@/lib/auth"
 import { createProfile } from "@/lib/data"
 import { useAuth } from "@/providers/auth-provider"
@@ -15,6 +17,7 @@ import { ProfileForm } from "@/ui/profile-form"
 import { colors } from "@/ui/theme"
 
 export default function ProfileOnboarding() {
+  const { t } = useTranslation()
   const router = useRouter()
   const { refreshProfile, firebaseUser } = useAuth()
   const { inviteCode } = useLocalSearchParams<{ inviteCode: string }>()
@@ -33,13 +36,14 @@ export default function ProfileOnboarding() {
         inviteCode: normalizedInviteCode ?? "",
         displayName: displayName.trim(),
         children: childNames.map((child) => child.trim()).filter(Boolean),
+        locale: getDeviceLocale(),
       }),
     onSuccess: async () => {
       await refreshProfile()
       router.replace("/(app)" as never)
     },
     onError: (error) => {
-      Alert.alert("Could not create profile", formatAuthError(error))
+      Alert.alert(t("errors.couldNotCreateProfile"), formatAuthError(error))
     },
   })
 
@@ -70,10 +74,10 @@ export default function ProfileOnboarding() {
 
         <View style={styles.heading}>
           <AppText weight="bold" style={styles.title}>
-            Set up your profile.
+            {t("onboarding.profileTitle")}
           </AppText>
           <AppText style={styles.description}>
-            Tell friends who you are and which kiddos you usually bring along.
+            {t("onboarding.profileDescription")}
           </AppText>
         </View>
 
@@ -89,7 +93,7 @@ export default function ProfileOnboarding() {
         />
 
         <AppButton
-          title="Finish setup"
+          title={t("onboarding.finishSetup")}
           icon={icons.accept}
           loading={finishOnboarding.isPending}
           disabled={!canFinish}

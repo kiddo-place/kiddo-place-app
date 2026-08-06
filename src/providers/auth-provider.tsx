@@ -7,7 +7,8 @@ import {
   type PropsWithChildren,
 } from "react"
 
-import { getProfile } from "@/lib/data"
+import { changeAppLocale, getDeviceLocale, normalizeLocale } from "@/i18n"
+import { getProfile, updateProfile } from "@/lib/data"
 import { firebaseAuth } from "@/lib/firebase"
 import type { UserProfile } from "@/lib/types"
 
@@ -31,19 +32,37 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return firebaseAuth.onAuthStateChanged(async (nextUser) => {
       setFirebaseUser(nextUser)
       if (!nextUser) {
+        await changeAppLocale(getDeviceLocale())
         setProfile(null)
         setLoading(false)
         return
       }
       setLoading(true)
-      setProfile(await getProfile(nextUser.uid))
+      const nextProfile = await getProfile(nextUser.uid)
+      if (nextProfile) {
+        const locale = normalizeLocale(nextProfile.locale)
+        if (nextProfile.locale !== locale) {
+          await updateProfile({
+            displayName: nextProfile.displayName,
+            children: nextProfile.children,
+            locale,
+          }).catch(() => undefined)
+        }
+        await changeAppLocale(locale)
+        setProfile({ ...nextProfile, locale })
+      } else {
+        await changeAppLocale(getDeviceLocale())
+        setProfile(null)
+      }
       setLoading(false)
     })
   }, [])
 
   async function refreshProfile() {
     if (!firebaseUser) return
-    setProfile(await getProfile(firebaseUser.uid))
+    const nextProfile = await getProfile(firebaseUser.uid)
+    setProfile(nextProfile)
+    await changeAppLocale(nextProfile?.locale ?? getDeviceLocale())
   }
 
   return (

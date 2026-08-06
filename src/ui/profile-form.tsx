@@ -1,5 +1,6 @@
 import { SymbolView } from "expo-symbols"
 import { useEffect, useRef } from "react"
+import { useTranslation } from "react-i18next"
 import { StyleSheet, TextInput, View } from "react-native"
 
 import { AppButton } from "./app-button"
@@ -29,6 +30,7 @@ export function ProfileForm({
   onAddChild: () => void
   onRemoveChild: (index: number) => void
 }) {
+  const { t } = useTranslation()
   const childInputRefs = useRef<(TextInput | null)[]>([])
   const previousChildCount = useRef(childNames.length)
 
@@ -52,17 +54,17 @@ export function ProfileForm({
           </View>
           <View style={styles.headingCopy}>
             <AppText weight="semibold" style={styles.cardTitle}>
-              Your name
+              {t("profile.nameTitle")}
             </AppText>
             <AppText style={styles.cardSubtitle}>
-              This is how your friends will see you.
+              {t("profile.nameDescription")}
             </AppText>
           </View>
         </View>
         <AppTextInput
           value={displayName}
           onChangeText={onChangeDisplayName}
-          placeholder="Your display name"
+          placeholder={t("profile.displayName")}
           placeholderTextColor="#60708D"
           autoCapitalize="words"
           autoCorrect={false}
@@ -83,17 +85,17 @@ export function ProfileForm({
           </View>
           <View style={styles.headingCopy}>
             <AppText weight="semibold" style={styles.cardTitle}>
-              Your kiddos
+              {t("profile.childrenTitle")}
             </AppText>
             <AppText style={styles.cardSubtitle}>
-              Add the children you usually bring along.
+              {t("profile.childrenDescription")}
             </AppText>
           </View>
         </View>
 
         {!childNames.length && (
           <AppText style={styles.emptyChildren}>
-            No children added. You can still check in.
+            {t("profile.emptyChildren")}
           </AppText>
         )}
 
@@ -111,18 +113,20 @@ export function ProfileForm({
                 }}
                 value={child}
                 onChangeText={(name) => onChangeChild(index, name)}
-                placeholder="Child name"
+                placeholder={t("profile.childName")}
                 placeholderTextColor="#60708D"
                 autoCapitalize="words"
                 autoCorrect={false}
                 style={styles.childInput}
               />
               <AppButton
-                title="Remove child"
+                title={t("common.remove")}
                 variant="danger"
                 icon={icons.remove}
                 iconOnly
-                accessibilityLabel={`Remove child ${index + 1}`}
+                accessibilityLabel={t("profile.removeChild", {
+                  number: index + 1,
+                })}
                 hitSlop={6}
                 onPress={() => onRemoveChild(index)}
                 style={styles.removeButton}
@@ -133,7 +137,7 @@ export function ProfileForm({
 
         {childNames.length < 12 && (
           <AppButton
-            title="Add another child"
+            title={t("profile.addAnotherChild")}
             variant="outline"
             icon={icons.plus}
             onPress={onAddChild}

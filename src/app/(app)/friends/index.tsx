@@ -3,6 +3,7 @@ import { Stack, useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { SymbolView } from "expo-symbols"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   Alert,
   Pressable,
@@ -46,6 +47,7 @@ const addFriendIcon = {
 } as const
 
 export default function Friends() {
+  const { t } = useTranslation()
   const { profile } = useAuth()
   const router = useRouter()
   const headerHeight = useHeaderHeight()
@@ -58,7 +60,7 @@ export default function Friends() {
       respondToFriendRequest(opts.requesterId, opts.action),
     onSuccess: () => friendsQuery.refetch(),
     onError: (error) => {
-      Alert.alert("Could not respond to friend request", formatAuthError(error))
+      Alert.alert(t("errors.couldNotRespond"), formatAuthError(error))
     },
   })
 
@@ -66,7 +68,7 @@ export default function Friends() {
     mutationFn: (opts: { friendId: string }) => removeFriend(opts.friendId),
     onSuccess: () => friendsQuery.refetch(),
     onError: (error) => {
-      Alert.alert("Could not remove friend", formatAuthError(error))
+      Alert.alert(t("errors.couldNotRemoveFriend"), formatAuthError(error))
     },
   })
 
@@ -80,29 +82,25 @@ export default function Friends() {
   }
 
   function confirmIgnoreRequest(requesterId: string) {
-    Alert.alert(
-      "Ignore friend request?",
-      "This friend request will be removed. The friend can send you a request again. They won't be notified that you ignored.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Ignore",
-          style: "destructive",
-          onPress: () =>
-            handleRequestRespond.mutate({ requesterId, action: "ignore" }),
-        },
-      ],
-    )
+    Alert.alert(t("friends.ignoreQuestion"), t("friends.ignoreDescription"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("common.ignore"),
+        style: "destructive",
+        onPress: () =>
+          handleRequestRespond.mutate({ requesterId, action: "ignore" }),
+      },
+    ])
   }
 
   function confirmRemoveFriend(friendId: string, displayName: string) {
     Alert.alert(
-      "Remove friend?",
-      `${displayName} will no longer be able to see your check-ins, and you won't see theirs.`,
+      t("friends.removeQuestion"),
+      t("friends.removeDescription", { name: displayName }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Remove friend",
+          text: t("friends.remove"),
           style: "destructive",
           onPress: () => handleRemoveFriend.mutate({ friendId }),
         },
@@ -115,7 +113,7 @@ export default function Friends() {
     ? [
         {
           key: "requests",
-          title: "Friend requests",
+          title: t("friends.friendRequests"),
           color: "blue",
           count: data.friendRequests.length,
           data: data.friendRequests.length
@@ -127,7 +125,7 @@ export default function Friends() {
         },
         {
           key: "friends",
-          title: "Your friends",
+          title: t("friends.yourFriends"),
           color: "green",
           count: data.friends.length,
           data: data.friends.length
@@ -147,7 +145,7 @@ export default function Friends() {
           headerRight: () => (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Add friend"
+              accessibilityLabel={t("friends.addFriend")}
               hitSlop={8}
               onPress={() => router.push("/(app)/friends/add")}
             >
@@ -223,15 +221,11 @@ export default function Friends() {
         ListHeaderComponent={
           <ListHeader
             intro={<FriendsIntro friendCode={profile?.friendCode} />}
-            error={
-              friendsQuery.error
-                ? "We couldn't load your friends right now."
-                : undefined
-            }
-            errorTitle="Your circle is taking a break"
+            error={friendsQuery.error ? t("friends.loadError") : undefined}
+            errorTitle={t("friends.errorTitle")}
             pending={friendsQuery.isPending}
-            pendingTitle="Finding your circle"
-            pendingDetail="Loading your friends and requests..."
+            pendingTitle={t("friends.pendingTitle")}
+            pendingDetail={t("friends.pendingDetail")}
           />
         }
         initialNumToRender={8}

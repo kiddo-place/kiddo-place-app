@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query"
 import * as Location from "expo-location"
 import { useFocusEffect, useRouter } from "expo-router"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Alert, Platform, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -36,6 +37,7 @@ type NewPlaceDraft = {
 }
 
 export default function CheckIn() {
+  const { t } = useTranslation()
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { profile } = useAuth()
@@ -158,7 +160,7 @@ export default function CheckIn() {
       router.replace("/(app)/check-in/success")
     },
     onError: (error) => {
-      Alert.alert("Could not check in", formatAuthError(error))
+      Alert.alert(t("errors.couldNotCheckIn"), formatAuthError(error))
     },
   })
 
@@ -229,7 +231,7 @@ export default function CheckIn() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.section}>
-            <SectionHeading label="Choose a place" color="blue" />
+            <SectionHeading label={t("checkIn.choosePlace")} color="blue" />
             {selectedPlace ? (
               <>
                 <CheckInPlaceCard
@@ -240,8 +242,7 @@ export default function CheckIn() {
                   onPress={() => undefined}
                 />
                 <AppText style={styles.sectionHint}>
-                  To create a new kiddo place that&apos;s not on the map, tap
-                  somewhere else on the map.
+                  {t("checkIn.createPlaceMapHint")}
                 </AppText>
               </>
             ) : newPlaceDraft ? (
@@ -253,7 +254,7 @@ export default function CheckIn() {
                       current ? { ...current, name } : current,
                     )
                   }
-                  placeholder="Name this new kiddo place"
+                  placeholder={t("checkIn.newPlacePlaceholder")}
                   placeholderTextColor={colors.muted}
                   maxLength={120}
                   autoCorrect={false}
@@ -261,19 +262,17 @@ export default function CheckIn() {
                 />
                 <AppText style={styles.addressText}>
                   {newPlaceDraft.addressLoading
-                    ? "Finding the address..."
-                    : newPlaceDraft.address || "Address unavailable"}
+                    ? t("checkIn.addressLoading")
+                    : newPlaceDraft.address || t("checkIn.addressUnavailable")}
                 </AppText>
                 <AppText style={styles.sectionHint}>
-                  We&apos;ll create this place when you check in. All users can
-                  use this new place.
+                  {t("checkIn.createPlaceHint")}
                 </AppText>
               </View>
             ) : (
               <View style={styles.inlineEmpty}>
                 <AppText style={styles.inlineEmptyText}>
-                  Tap a place marker or tap anywhere else on the map to create a
-                  new Kiddo Place.
+                  {t("checkIn.emptyPlace")}
                 </AppText>
               </View>
             )}
@@ -281,7 +280,7 @@ export default function CheckIn() {
 
           <View style={styles.section}>
             <SectionHeading
-              label="Who's coming?"
+              label={t("checkIn.whosComing")}
               color="green"
               count={selectedChildren.length}
             />
@@ -299,17 +298,16 @@ export default function CheckIn() {
             ) : (
               <View style={styles.inlineEmpty}>
                 <AppText style={styles.inlineEmptyText}>
-                  No children added yet to your profile. You can still check in
-                  without children.
+                  {t("checkIn.emptyChildren")}
                 </AppText>
               </View>
             )}
           </View>
 
           <View style={styles.section}>
-            <SectionHeading label="Leave a note" color="blue" />
+            <SectionHeading label={t("checkIn.leaveNote")} color="blue" />
             <AppText style={styles.sectionHint}>
-              Optional details for friends who might join you.
+              {t("checkIn.noteHint")}
             </AppText>
             <CheckInNoteInput value={note} onChangeText={setNote} />
           </View>
@@ -317,12 +315,14 @@ export default function CheckIn() {
           <AppButton
             title={
               handleSubmit.isPending
-                ? "Checking in"
+                ? t("checkIn.checkingIn")
                 : selectedPlace
-                  ? `Check in at ${selectedPlace.name}`
+                  ? t("checkIn.checkInAt", { place: selectedPlace.name })
                   : newPlaceDraft?.name.trim()
-                    ? `Check in at ${newPlaceDraft.name.trim()}`
-                    : "Select a place to check in"
+                    ? t("checkIn.checkInAt", {
+                        place: newPlaceDraft.name.trim(),
+                      })
+                    : t("checkIn.selectPlace")
             }
             loading={handleSubmit.isPending}
             disabled={!checkInLocation}

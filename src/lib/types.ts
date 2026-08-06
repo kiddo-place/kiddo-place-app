@@ -1,9 +1,12 @@
 import type { Timestamp } from "@react-native-firebase/firestore"
 
+import type { AppLocale } from "@/i18n"
+
 export type UserProfile = {
   displayName: string
   children: string[]
   friendCode: string
+  locale?: AppLocale
   createdAt?: Timestamp
   updatedAt?: Timestamp
 }

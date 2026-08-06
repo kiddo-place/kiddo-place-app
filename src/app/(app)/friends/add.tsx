@@ -3,6 +3,7 @@ import { Stack, useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { SymbolView } from "expo-symbols"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -15,6 +16,7 @@ import { icons } from "@/ui/icons"
 import { colors } from "@/ui/theme"
 
 export default function AddFriend() {
+  const { t } = useTranslation()
   const [code, setCode] = useState("")
   const router = useRouter()
   const headerHeight = useHeaderHeight()
@@ -24,11 +26,11 @@ export default function AddFriend() {
     mutationFn: (friendCode: string) => sendFriendRequest(friendCode),
     onSuccess: () => {
       Alert.alert(
-        "Friend request sent!",
-        "We sent them a notification. You will see them in your friend list once they accept your request.",
+        t("friends.friendRequestSent"),
+        t("friends.friendRequestDescription"),
         [
           {
-            text: "OK",
+            text: t("common.ok"),
             style: "default",
             onPress: () => router.push("../"),
           },
@@ -36,7 +38,7 @@ export default function AddFriend() {
       )
     },
     onError: (error) => {
-      Alert.alert("Could not add friend", formatAuthError(error))
+      Alert.alert(t("errors.couldNotAddFriend"), formatAuthError(error))
     },
   })
 
@@ -48,7 +50,7 @@ export default function AddFriend() {
           headerRight: () => (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close add friend"
+              accessibilityLabel={t("friends.closeAddFriend")}
               hitSlop={8}
               onPress={() => router.back()}
             >
@@ -88,11 +90,10 @@ export default function AddFriend() {
           <SymbolView name={icons.people} size={20} tintColor={colors.cyan} />
           <View style={styles.infoCopy}>
             <AppText weight="semibold" style={styles.infoTitle}>
-              What happens next?
+              {t("friends.whatNext")}
             </AppText>
             <AppText style={styles.infoText}>
-              They will get a request and appear in your friends list after they
-              accept it.
+              {t("friends.whatNextDescription")}
             </AppText>
           </View>
         </View>

@@ -1,17 +1,20 @@
+import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
 import { AppText } from "./app-text"
 import { colors } from "./theme"
 
 export function AddFriendIntro() {
+  const { t } = useTranslation()
+
   return (
     <View style={styles.intro}>
       <View pointerEvents="none" style={styles.orb} />
       <AppText weight="bold" style={styles.title}>
-        Bring someone along
+        {t("friends.addIntroTitle")}
       </AppText>
       <AppText style={styles.subtitle}>
-        Add a friend so you can find each other and share the little moments.
+        {t("friends.addIntroDescription")}
       </AppText>
     </View>
   )

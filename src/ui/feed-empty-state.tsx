@@ -1,14 +1,18 @@
+import { useTranslation } from "react-i18next"
+
 import { EmptyState } from "./empty-state"
 import { icons } from "./icons"
 import { colors } from "./theme"
 
 export function FeedEmptyState() {
+  const { t } = useTranslation()
+
   return (
     <EmptyState
       icon={icons.location}
       tintColor={colors.cyan}
-      title="Nothing happening yet"
-      description="Check in somewhere and your shared feed will come to life."
+      title={t("feed.emptyTitle")}
+      description={t("feed.emptyDescription")}
     />
   )
 }

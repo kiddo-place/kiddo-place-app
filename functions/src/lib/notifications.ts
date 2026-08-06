@@ -4,6 +4,11 @@ import { getMessaging } from "firebase-admin/messaging"
 import { logger } from "firebase-functions"
 
 import { db } from "./db"
+import {
+  getNotificationText,
+  type NotificationKey,
+  type NotificationValues,
+} from "./notification-texts"
 
 export const notificationChannelIds = {
   friendRequests: "friend-requests",
@@ -12,8 +17,8 @@ export const notificationChannelIds = {
 } as const
 
 export type PushNotification = {
-  title: string
-  body: string
+  key: NotificationKey
+  values: NotificationValues
   channelId: string
   data?: Record<string, string>
 }
@@ -22,25 +27,16 @@ export function notificationTokenId(token: string) {
   return createHash("sha256").update(token).digest("hex")
 }
 
-export function formatChildren(children: string[]) {
-  if (children.length === 0) return "no children"
-  if (children.length === 1) return children[0]
-  if (children.length === 2) return `${children[0]} and ${children[1]}`
-
-  const lastChild = children[children.length - 1]
-  return `${children.slice(0, -1).join(", ")}, and ${lastChild}`
-}
-
 export async function sendNotificationToUser(
   userId: string,
   notification: PushNotification,
 ) {
   try {
-    const tokenSnapshot = await db
-      .collection("users")
-      .doc(userId)
-      .collection("notificationTokens")
-      .get()
+    const userRef = db.collection("users").doc(userId)
+    const [profileSnapshot, tokenSnapshot] = await Promise.all([
+      userRef.get(),
+      userRef.collection("notificationTokens").get(),
+    ])
     const tokenDocs = tokenSnapshot.docs.filter(
       (document) => typeof document.get("token") === "string",
     )
@@ -48,11 +44,18 @@ export async function sendNotificationToUser(
 
     if (tokens.length === 0) return
 
+    const locale = profileSnapshot.get("locale") === "de" ? "de" : "en"
+    const text = getNotificationText(
+      locale,
+      notification.key,
+      notification.values,
+    )
+
     const response = await getMessaging().sendEachForMulticast({
       tokens,
       notification: {
-        title: notification.title,
-        body: notification.body,
+        title: text.title,
+        body: text.body,
       },
       data: {
         ...notification.data,

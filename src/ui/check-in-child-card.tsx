@@ -1,4 +1,5 @@
 import { SymbolView } from "expo-symbols"
+import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, View } from "react-native"
 
 import { AppText } from "./app-text"
@@ -13,11 +14,13 @@ export function CheckInChildCard({
   selected?: boolean
   onPress: () => void
 }) {
+  const { t } = useTranslation()
+
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
-      accessibilityLabel={`Include ${name}`}
+      accessibilityLabel={`${t("profile.childNotIncluded")} ${name}`}
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
@@ -35,7 +38,9 @@ export function CheckInChildCard({
           {name}
         </AppText>
         <AppText style={styles.detail}>
-          {selected ? "Included in this check-in" : "Tap to include"}
+          {selected
+            ? t("profile.childIncluded")
+            : t("profile.childNotIncluded")}
         </AppText>
       </View>
       <View style={[styles.checkbox, selected && styles.checkboxSelected]}>

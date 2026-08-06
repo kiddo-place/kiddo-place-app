@@ -1,6 +1,7 @@
 import { isAvailableAsync } from "expo-apple-authentication"
 import { SymbolView } from "expo-symbols"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Platform } from "react-native"
 
 import { AppButton } from "./app-button"
@@ -14,6 +15,7 @@ export function AppleSignInButton({
   loading?: boolean
   disabled?: boolean
 }) {
+  const { t } = useTranslation()
   const [available, setAvailable] = useState(false)
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export function AppleSignInButton({
 
   return (
     <AppButton
-      title="Continue with Apple"
+      title={t("auth.apple")}
       variant="secondary"
       icon={
         <SymbolView
@@ -50,7 +52,7 @@ export function AppleSignInButton({
       textColor="#FFFFFF"
       loading={loading}
       disabled={disabled}
-      accessibilityLabel="Continue with Apple"
+      accessibilityLabel={t("auth.apple")}
       onPress={onPress}
       style={styles.button}
     />

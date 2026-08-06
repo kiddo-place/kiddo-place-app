@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
 import { colors } from "./theme"
@@ -9,9 +10,11 @@ export function StepIndicator({
   step: number
   total: number
 }) {
+  const { t } = useTranslation()
+
   return (
     <View
-      accessibilityLabel={`Step ${step} of ${total}`}
+      accessibilityLabel={t("onboarding.step", { step, total })}
       style={styles.container}
     >
       {Array.from({ length: total }, (_, index) => (

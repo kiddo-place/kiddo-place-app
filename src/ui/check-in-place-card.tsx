@@ -1,4 +1,6 @@
 import { SymbolView } from "expo-symbols"
+import type { TFunction } from "i18next"
+import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, View } from "react-native"
 
 import type { Place } from "@/lib/types"
@@ -20,11 +22,13 @@ export function CheckInPlaceCard({
   showDistance?: boolean
   onPress: () => void
 }) {
+  const { t, i18n } = useTranslation()
+
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      accessibilityLabel={`Check in at ${place.name}`}
+      accessibilityLabel={t("checkIn.checkInAt", { place: place.name })}
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
@@ -46,7 +50,7 @@ export function CheckInPlaceCard({
         <AppText style={styles.address}>{place.address}</AppText>
         {!!place.attribution?.trim() && (
           <AppText style={styles.attribution}>
-            Provided by: {place.attribution}
+            {t("checkIn.providedBy", { attribution: place.attribution })}
           </AppText>
         )}
       </View>
@@ -58,7 +62,7 @@ export function CheckInPlaceCard({
       >
         {showDistance && !!place.distanceMeters && (
           <AppText style={styles.distance}>
-            {formatDistance(place.distanceMeters)}
+            {formatDistance(place.distanceMeters, t, i18n.language)}
           </AppText>
         )}
         {showSelectionIndicator && (
@@ -83,9 +87,16 @@ export function CheckInPlaceCard({
   )
 }
 
-function formatDistance(distanceMeters: number) {
-  if (distanceMeters < 1000) return `${Math.round(distanceMeters)} m`
-  return `${(distanceMeters / 1000).toFixed(1)} km`
+function formatDistance(distanceMeters: number, t: TFunction, locale: string) {
+  if (distanceMeters < 1000) {
+    return t("checkIn.meters", { value: Math.round(distanceMeters) })
+  }
+
+  return t("checkIn.kilometers", {
+    value: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
+      distanceMeters / 1000,
+    ),
+  })
 }
 
 const styles = StyleSheet.create({

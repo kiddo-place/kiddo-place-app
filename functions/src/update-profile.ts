@@ -9,22 +9,25 @@ import { updateExistingFeedCopies } from "./lib/feed"
 import {
   childrenSchema,
   displayNameSchema,
+  localeSchema,
   profileFromSnapshot,
 } from "./lib/profile"
 
 const updateProfileSchema = v.object({
   displayName: displayNameSchema,
   children: childrenSchema,
+  locale: localeSchema,
 })
 
 export const updateProfile = onCall(async (request) => {
   requireAuth(request)
   const body = validateBody(request, updateProfileSchema)
   const userRef = db.collection("users").doc(request.auth.uid)
-  const updatedFields = {
+  const profileFields = {
     displayName: body.displayName,
     children: body.children,
   }
+  const updatedFields = { ...profileFields, locale: body.locale }
 
   const activeCheckInIds = await db.runTransaction(async (transaction) => {
     const [
@@ -120,11 +123,11 @@ export const updateProfile = onCall(async (request) => {
         })
       }
       if (reciprocalFriends[index].exists) {
-        transaction.update(reciprocalFriendRefs[index], updatedFields)
+        transaction.update(reciprocalFriendRefs[index], profileFields)
       } else {
         transaction.set(
           reciprocalFriendRefs[index],
-          { uid: request.auth.uid, ...updatedFields },
+          { uid: request.auth.uid, ...profileFields },
           { merge: true },
         )
       }

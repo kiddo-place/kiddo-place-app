@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next"
+import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
 import type { FeedItem } from "@/lib/types"
@@ -18,6 +20,7 @@ export function FeedIntro({
   activeFriendCheckins = [],
   pastCheckins = [],
 }: FeedIntroProps) {
+  const { t } = useTranslation()
   const name = displayName?.trim()
   const now = new Date()
   const timeOfDay = getTimeOfDay(now.getHours())
@@ -39,6 +42,7 @@ export function FeedIntro({
     recentCheckins,
     timeOfDay,
     seed: `${name ?? "guest"}|${activity}|${now.toDateString()}`,
+    t,
   })
 
   return (
@@ -55,8 +59,6 @@ export function FeedIntro({
 type IntroActivity = "checked-in" | "friends-active" | "recent" | "quiet"
 type TimeOfDay = "morning" | "afternoon" | "evening" | "night"
 
-// sloppy slop sloptime
-
 function getIntroCopy({
   activity,
   activeFriendCheckins,
@@ -65,6 +67,7 @@ function getIntroCopy({
   recentCheckins,
   timeOfDay,
   seed,
+  t,
 }: {
   activity: IntroActivity
   activeFriendCheckins: FeedItem[]
@@ -73,29 +76,44 @@ function getIntroCopy({
   recentCheckins: FeedItem[]
   timeOfDay: TimeOfDay
   seed: string
+  t: TFunction
 }) {
   const greetingName = name ? `, ${name}` : ""
-  const friendSummary = summarizeFriends(activeFriendCheckins)
+  const friendSummary = summarizeFriends(activeFriendCheckins, t)
 
   if (activity === "checked-in" && currentUserCheckin) {
     const friendNote = activeFriendCheckins.length
-      ? `${friendSummary}. Your circle is out too.`
-      : "Your friends can see where you are."
+      ? t("feed.intro.yourCircleOut", { summary: friendSummary })
+      : t("feed.intro.friendsCanSee")
 
     return {
       title: choose(
         [
-          `${name ?? "You"}, you're out and about`,
-          `${name ?? "You"}, your adventure is on`,
-          `${name ?? "You"}, you're checked in`,
+          t("feed.intro.checkedInTitle", {
+            name: name ?? t("common.you"),
+          }),
+          t("feed.intro.checkedInTitleAlt", {
+            name: name ?? t("common.you"),
+          }),
+          t("feed.intro.checkedInTitleAlt2", {
+            name: name ?? t("common.you"),
+          }),
         ],
         seed,
       ),
       subtitle: choose(
         [
-          `Checked in at ${currentUserCheckin.location.name}. ${friendNote}`,
-          `Enjoy ${currentUserCheckin.location.name}. Don't forget to check out when you're done.`,
-          `${currentUserCheckin.location.name} is on today's map. ${friendNote}`,
+          t("feed.intro.checkedInAt", {
+            place: currentUserCheckin.location.name,
+            friendNote,
+          }),
+          t("feed.intro.checkedInEnjoy", {
+            place: currentUserCheckin.location.name,
+          }),
+          t("feed.intro.checkedInMap", {
+            place: currentUserCheckin.location.name,
+            friendNote,
+          }),
         ],
         `${seed}|checked-in`,
       ),
@@ -106,19 +124,21 @@ function getIntroCopy({
     return {
       title: choose(
         [
-          "Friends are out and about",
+          t("feed.intro.friendsActiveTitle"),
           name
-            ? `${name}, your circle is on the move`
-            : "Your circle is on the move",
-          "There's activity nearby",
+            ? t("feed.intro.friendsActiveTitleNamed", { name })
+            : t("feed.intro.friendsActiveTitleNamed", {
+                name: t("common.you"),
+              }),
+          t("feed.intro.friendsActiveTitleAlt"),
         ],
         seed,
       ),
       subtitle: choose(
         [
-          `${friendSummary}. See where everyone is spending time.`,
-          `${greetingName ? `${name}, ` : ""}${friendSummary.toLowerCase()}. Maybe join them?`,
-          `${friendSummary}. Your next outing could be close by.`,
+          t("feed.intro.friendsActiveSee", { summary: friendSummary }),
+          t("feed.intro.friendsActiveJoin", { summary: friendSummary }),
+          t("feed.intro.friendsActiveClose", { summary: friendSummary }),
         ],
         `${seed}|friends-active`,
       ),
@@ -132,17 +152,28 @@ function getIntroCopy({
     return {
       title: choose(
         [
-          "Good times are still fresh",
-          `${name ?? "Your circle"} has been busy`,
-          "Recently out and about",
+          t("feed.intro.recentTitle"),
+          t("feed.intro.recentTitleNamed", {
+            name: name ?? t("friends.yourCircle"),
+          }),
+          t("feed.intro.recentTitleAlt"),
         ],
         seed,
       ),
       subtitle: choose(
         [
-          `${name ? `${name}, ` : ""}${recentCount} recent check-in${recentCount === 1 ? "" : "s"} to catch up on.`,
-          `See where your friends have been spending time ${recentTimeframe}.`,
-          "Your friends have been out recently. Catch up on their latest adventures.",
+          recentCount === 1
+            ? t("feed.intro.recentCountOne", {
+                namePrefix: name ? `${name}, ` : "",
+              })
+            : t("feed.intro.recentCountMany", {
+                count: recentCount,
+                namePrefix: name ? `${name}, ` : "",
+              }),
+          t("feed.intro.recentSee", {
+            timeframe: t(`feed.intro.${recentTimeframe}`),
+          }),
+          t("feed.intro.recentCatchUp"),
         ],
         `${seed}|recent`,
       ),
@@ -152,18 +183,32 @@ function getIntroCopy({
   return {
     title: choose(
       {
-        morning: [`Good morning${greetingName}`, "Start the day outside"],
-        afternoon: ["A little adventure?", `Good afternoon${greetingName}`],
-        evening: ["Where did the day take you?", `Good evening${greetingName}`],
-        night: ["A quiet one tonight?", `Good night${greetingName}`],
+        morning: [
+          t("feed.intro.morning", { name: greetingName }),
+          t("feed.intro.startDay"),
+        ],
+        afternoon: [
+          t("feed.intro.adventure"),
+          t("feed.intro.afternoon", { name: greetingName }),
+        ],
+        evening: [
+          t("feed.intro.dayTake"),
+          t("feed.intro.evening", { name: greetingName }),
+        ],
+        night: [
+          t("feed.intro.quietTonight"),
+          t("feed.intro.night", { name: greetingName }),
+        ],
       }[timeOfDay],
       seed,
     ),
     subtitle: choose(
       [
-        `${name ? `${name}, ` : ""}no recent check-ins yet. Maybe start one?`,
-        "Your circle is quiet for now. There's always room for a new outing.",
-        "Find a kiddo place and make the next memory.",
+        t("feed.intro.quietNoRecent", {
+          namePrefix: name ? `${name}, ` : "",
+        }),
+        t("feed.intro.quietCircle"),
+        t("feed.intro.quietPlace"),
       ],
       `${seed}|quiet`,
     ),
@@ -186,19 +231,31 @@ function isRecentCheckin(item: FeedItem, now: Date) {
   return age >= 0 && age <= 48 * 60 * 60 * 1000
 }
 
-function summarizeFriends(friends: FeedItem[]) {
+function summarizeFriends(friends: FeedItem[], t: TFunction) {
   const names = friends
     .map((friend) => friend.ownerDisplayName.trim())
     .filter(Boolean)
 
   if (friends.length === 1)
-    return `${names[0] ?? "A friend"} is checked in nearby`
+    return t("feed.intro.friendOne", { name: names[0] ?? t("common.aFriend") })
   if (friends.length === 2) {
-    return `${names[0] ?? "A friend"} and ${names[1] ?? "another friend"} are checked in nearby`
+    return t("feed.intro.friendTwo", {
+      first: names[0] ?? t("common.aFriend"),
+      second: names[1] ?? t("common.anotherFriend"),
+    })
   }
 
   const additionalCount = friends.length - 2
-  return `${names[0] ?? "Friends"}, ${names[1] ?? "others"} and ${additionalCount} more friend${additionalCount === 1 ? "" : "s"} are checked in nearby`
+  return additionalCount === 1
+    ? t("feed.intro.friendManyOne", {
+        first: names[0] ?? t("common.friends"),
+        second: names[1] ?? t("common.others"),
+      })
+    : t("feed.intro.friendManyMany", {
+        first: names[0] ?? t("common.friends"),
+        second: names[1] ?? t("common.others"),
+        count: additionalCount,
+      })
 }
 
 function choose(options: string[], seed: string) {

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
 import { firebaseAuth } from "@/lib/firebase"
@@ -8,22 +9,20 @@ import { AuthBrand } from "./auth-brand"
 import { StepIndicator } from "./step-indicator"
 
 export function OnboardingHeader({ step }: { step: number }) {
+  const { t } = useTranslation()
+
   function handleAbort() {
-    Alert.alert(
-      "Abort sign up?",
-      "Your account will not be created. You can sign up again if you want.",
-      [
-        {
-          text: "No, continue",
-          style: "cancel",
-        },
-        {
-          text: "Yes, abort",
-          style: "destructive",
-          onPress: () => void abortSignUp(),
-        },
-      ],
-    )
+    Alert.alert(t("onboarding.abortTitle"), t("onboarding.abortMessage"), [
+      {
+        text: t("onboarding.noContinue"),
+        style: "cancel",
+      },
+      {
+        text: t("onboarding.yesAbort"),
+        style: "destructive",
+        onPress: () => void abortSignUp(),
+      },
+    ])
   }
 
   async function abortSignUp() {
@@ -41,7 +40,7 @@ export function OnboardingHeader({ step }: { step: number }) {
       <View style={styles.topRow}>
         <AuthBrand />
         <AppButton
-          title="Abort"
+          title={t("onboarding.abort")}
           variant="secondary"
           onPress={handleAbort}
           style={styles.backButton}

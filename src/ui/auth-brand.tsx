@@ -1,4 +1,5 @@
 import { SymbolView } from "expo-symbols"
+import { useTranslation } from "react-i18next"
 import { StyleSheet, Text, View } from "react-native"
 
 import { AppText } from "./app-text"
@@ -6,6 +7,8 @@ import { icons } from "./icons"
 import { colors } from "./theme"
 
 export function AuthBrand() {
+  const { t } = useTranslation()
+
   return (
     <View style={styles.brand}>
       <View style={styles.mark}>
@@ -17,7 +20,7 @@ export function AuthBrand() {
           <Text style={{ color: colors.yellow }}>.</Text>
           <Text style={{ color: colors.lime }}>place</Text>
         </AppText>
-        <AppText style={styles.tagline}>kids play, parents connect</AppText>
+        <AppText style={styles.tagline}>{t("auth.tagline")}</AppText>
       </View>
     </View>
   )

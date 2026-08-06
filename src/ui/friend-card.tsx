@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
 import type { Friend } from "@/lib/types"
@@ -16,6 +17,8 @@ export function FriendCard({
   friend: Friend
   onRemove: () => void
 }) {
+  const { t } = useTranslation()
+
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -24,17 +27,21 @@ export function FriendCard({
           <AppText weight="semibold" style={styles.name}>
             {friend.displayName}
           </AppText>
-          <AppText style={styles.subtitle}>kiddo.place friend</AppText>
+          <AppText style={styles.subtitle}>
+            {t("friends.alreadyFriend")}
+          </AppText>
         </View>
       </View>
 
       <ChildrenSummary names={friend.children} color="blue" />
 
       <AppButton
-        title="Remove friend"
+        title={t("friends.remove")}
         variant="danger"
         icon={icons.remove}
-        accessibilityLabel={`Remove ${friend.displayName}`}
+        accessibilityLabel={t("friends.removeAccessibility", {
+          name: friend.displayName,
+        })}
         onPress={onRemove}
         style={styles.removeButton}
       />

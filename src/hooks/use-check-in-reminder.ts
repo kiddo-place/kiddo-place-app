@@ -1,5 +1,7 @@
 import * as Notifications from "expo-notifications"
+import type { TFunction } from "i18next"
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { Platform } from "react-native"
 
 import { notificationChannels } from "@/lib/notification-channels"
@@ -14,23 +16,28 @@ export function useCheckInReminder(
   checkIn: FeedItem | undefined,
   ready: boolean,
 ) {
+  const { t, i18n } = useTranslation()
   const checkInId = ready ? checkIn?.checkInId : undefined
   const placeName = ready ? checkIn?.location.name : undefined
 
   useEffect(() => {
     if (Platform.OS === "web" || !ready) return
 
-    void syncCheckInReminder(checkInId, placeName).catch((error) => {
+    void syncCheckInReminder(checkInId, placeName, t).catch((error) => {
       if (__DEV__) console.warn("Check-in reminder setup failed", error)
     })
 
     return () => {
       void syncCheckInReminder().catch(() => undefined)
     }
-  }, [checkInId, placeName, ready])
+  }, [checkInId, i18n.language, placeName, ready, t])
 }
 
-function syncCheckInReminder(checkInId?: string, placeName?: string) {
+function syncCheckInReminder(
+  checkInId?: string,
+  placeName?: string,
+  t?: TFunction,
+) {
   reminderSync = reminderSync
     .catch(() => undefined)
     .then(async () => {
@@ -52,8 +59,10 @@ function syncCheckInReminder(checkInId?: string, placeName?: string) {
 
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: "Still checked in?",
-          body: `You're still checked in at ${placeName}. Check out when you're gone.`,
+          title: t?.("notifications.reminderTitle") ?? "Still checked in?",
+          body:
+            t?.("notifications.reminderBody", { place: placeName }) ??
+            `You're still checked in at ${placeName}. Check out when you're gone.`,
           sound: true,
           data: {
             type: reminderType,

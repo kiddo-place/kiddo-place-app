@@ -1,19 +1,26 @@
+import { useTranslation } from "react-i18next"
+
 import { EmptyState } from "./empty-state"
 import { icons } from "./icons"
 import { colors } from "./theme"
 
 export function FriendsEmptyState({ kind }: { kind: "requests" | "friends" }) {
+  const { t } = useTranslation()
   const isRequests = kind === "requests"
 
   return (
     <EmptyState
       icon={isRequests ? icons.people : icons.children}
       tintColor={isRequests ? colors.cyan : colors.lime}
-      title={isRequests ? "No pending requests" : "Your circle is waiting"}
+      title={
+        isRequests
+          ? t("friends.noPendingRequests")
+          : t("friends.yourCircleWaiting")
+      }
       description={
         isRequests
-          ? "New friend requests will show up here."
-          : "Share your friend code to start building your circle."
+          ? t("friends.noPendingRequestsDescription")
+          : t("friends.yourCircleWaitingDescription")
       }
     />
   )

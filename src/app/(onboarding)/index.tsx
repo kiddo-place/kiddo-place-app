@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
 import { SymbolView } from "expo-symbols"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
 import { formatAuthError } from "@/lib/auth"
@@ -14,6 +15,7 @@ import { OnboardingHeader } from "@/ui/onboarding-header"
 import { colors } from "@/ui/theme"
 
 export default function InviteCode() {
+  const { t } = useTranslation()
   const router = useRouter()
   const [code, setCode] = useState("")
 
@@ -26,7 +28,7 @@ export default function InviteCode() {
       } as never)
     },
     onError: (error) => {
-      Alert.alert("Could not validate code", formatAuthError(error))
+      Alert.alert(t("errors.couldNotValidateCode"), formatAuthError(error))
     },
   })
 
@@ -37,20 +39,19 @@ export default function InviteCode() {
 
         <View style={styles.heading}>
           <AppText weight="bold" style={styles.title}>
-            Join kiddo.place.
+            {t("onboarding.joinTitle")}
           </AppText>
           <AppText style={styles.description}>
-            Enter the invite code from a parent friend to start making plans
-            together.
+            {t("onboarding.joinDescription")}
           </AppText>
         </View>
 
         <FriendCodeForm
           code={code}
           horizontalInset={0}
-          heading="Enter your invite code"
-          description="A friend can share their kiddo.place code with you."
-          submitTitle="Continue"
+          heading={t("onboarding.enterInviteCode")}
+          description={t("onboarding.friendCodeDescription")}
+          submitTitle={t("onboarding.continue")}
           busy={validateCode.isPending}
           onChangeCode={setCode}
           onSubmit={(value) => validateCode.mutate(value.toUpperCase())}
@@ -62,11 +63,10 @@ export default function InviteCode() {
           </View>
           <View style={styles.infoCopy}>
             <AppText weight="semibold" style={styles.infoTitle}>
-              No invite yet?
+              {t("onboarding.noInvite")}
             </AppText>
             <AppText style={styles.infoText}>
-              Ask a parent friend for their kiddo.place code. You can add more
-              friends after setup.
+              {t("onboarding.infoDescription")}
             </AppText>
           </View>
         </View>

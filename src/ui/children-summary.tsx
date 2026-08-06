@@ -1,4 +1,5 @@
 import { SymbolView } from "expo-symbols"
+import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
 import { AppText } from "./app-text"
@@ -12,6 +13,7 @@ export function ChildrenSummary({
   names: string[]
   color?: "green" | "blue"
 }) {
+  const { t } = useTranslation()
   if (!names.length) return null
 
   const accent = color === "blue" ? colors.cyan : colors.lime
@@ -27,7 +29,7 @@ export function ChildrenSummary({
             weight="semibold"
             style={[styles.label, { color: labelColor }]}
           >
-            WITH
+            {t("profile.with")}
           </AppText>
         </View>
         <AppText weight="medium" style={styles.names}>

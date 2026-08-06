@@ -11,7 +11,6 @@ import {
 } from "./lib/check-in"
 import { db } from "./lib/db"
 import {
-  formatChildren,
   notificationChannelIds,
   sendNotificationToUser,
 } from "./lib/notifications"
@@ -130,8 +129,12 @@ export const createCheckIn = onCall(async (request) => {
   await Promise.all(
     checkInNotification.recipientIds.map((recipientId) =>
       sendNotificationToUser(recipientId, {
-        title: "Friend checked in",
-        body: `${checkInNotification.ownerDisplayName} just checked in at ${checkInNotification.placeName} with ${formatChildren(checkInNotification.children)}.`,
+        key: "friendCheckIn",
+        values: {
+          ownerName: checkInNotification.ownerDisplayName,
+          placeName: checkInNotification.placeName,
+          children: checkInNotification.children,
+        },
         channelId: notificationChannelIds.friendCheckIns,
         data: {
           type: "friend-check-in",

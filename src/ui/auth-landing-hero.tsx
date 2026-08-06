@@ -1,25 +1,26 @@
+import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
 import { AppText } from "./app-text"
 import { colors } from "./theme"
 
 export function AuthLandingHero() {
+  const { t } = useTranslation()
+
   return (
     <View style={styles.hero}>
       <View pointerEvents="none" style={styles.orb} />
       <View style={styles.eyebrow}>
         <View style={styles.dot} />
         <AppText weight="semibold" style={styles.eyebrowText}>
-          Less planning, more play
+          {t("auth.lessPlanning")}
         </AppText>
       </View>
       <AppText weight="bold" style={styles.title}>
-        Bring kids together. Make time for yourself.
+        {t("auth.landingTitle")}
       </AppText>
       <AppText style={styles.description}>
-        Check in at playgrounds, cafes, and other kid-friendly places to let
-        friends know where you are. They can join with their kiddos, so kids
-        play together while parents meet, chat, and relax.
+        {t("auth.landingDescription")}
       </AppText>
     </View>
   )
