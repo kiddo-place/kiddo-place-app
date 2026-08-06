@@ -2,10 +2,11 @@ import type { ConfirmationResult } from "@react-native-firebase/auth"
 import { signInWithPhoneNumber } from "@react-native-firebase/auth"
 import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Alert, StyleSheet, View } from "react-native"
 
 import { formatAuthError, firebaseAuth } from "@/lib/auth"
+import { getStorageItem, setStorageItem } from "@/lib/storage"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
 import { AppTextInput } from "@/ui/app-text-input"
@@ -17,19 +18,108 @@ import { colors } from "@/ui/theme"
 
 type PhoneStep = "phone" | "code"
 
+const SMS_COOLDOWN_MS = 60_000
+const SMS_COOLDOWN_STORAGE_KEY = "auth.smsCooldownStartedAt"
+
 export default function PhoneSignIn() {
   const router = useRouter()
   const [step, setStep] = useState<PhoneStep>("phone")
   const [phone, setPhone] = useState("")
   const [code, setCode] = useState("")
+  const [cooldownReady, setCooldownReady] = useState(false)
+  const [cooldownUntil, setCooldownUntil] = useState(0)
+  const [now, setNow] = useState(() => Date.now())
+  const cooldownUntilRef = useRef<number | null>(null)
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(
     null,
   )
 
+  useEffect(() => {
+    let isMounted = true
+
+    getStorageItem(SMS_COOLDOWN_STORAGE_KEY)
+      .then((value) => {
+        if (!isMounted) return
+
+        const startedAt = Number(value)
+        const storedCooldownUntil = Number.isFinite(startedAt)
+          ? startedAt + SMS_COOLDOWN_MS
+          : 0
+        const nextCooldownUntil =
+          storedCooldownUntil > Date.now() ? storedCooldownUntil : 0
+
+        cooldownUntilRef.current = nextCooldownUntil
+        setCooldownUntil(nextCooldownUntil)
+        setCooldownReady(true)
+      })
+      .catch(() => {
+        if (!isMounted) return
+
+        cooldownUntilRef.current = 0
+        setCooldownUntil(0)
+        setCooldownReady(true)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!cooldownUntil) return
+
+    const interval = setInterval(() => {
+      const currentTime = Date.now()
+      setNow(currentTime)
+
+      if (currentTime >= cooldownUntil) {
+        cooldownUntilRef.current = 0
+        setCooldownUntil(0)
+      }
+    }, 1_000)
+
+    return () => clearInterval(interval)
+  }, [cooldownUntil])
+
+  const cooldownSeconds = Math.max(0, Math.ceil((cooldownUntil - now) / 1_000))
+
   const requestCode = useMutation({
     mutationFn: async () => {
-      const normalizedPhone = phone.trim()
+      let normalizedPhone = phone.replace(/\s/g, "")
       if (!normalizedPhone) throw new Error("Enter a phone number to continue.")
+
+      if (normalizedPhone.startsWith("+4901")) {
+        normalizedPhone = normalizedPhone.replace(/^\+4901/, "+491")
+      }
+
+      if (!normalizedPhone.startsWith("+49")) {
+        throw new Error(
+          "Only German phone numbers starting with +49 are currently supported.",
+        )
+      }
+      if (normalizedPhone.length < 13 || normalizedPhone.length > 14) {
+        throw new Error("Enter a valid German mobile phone number.")
+      }
+
+      if (!cooldownReady) {
+        throw new Error("Checking when you can request another code.")
+      }
+
+      const currentTime = Date.now()
+      const currentCooldownUntil = cooldownUntilRef.current ?? 0
+      if (currentTime < currentCooldownUntil) {
+        const seconds = Math.ceil((currentCooldownUntil - currentTime) / 1_000)
+        throw new Error(
+          `Please wait ${seconds} seconds before requesting a new code.`,
+        )
+      }
+
+      const nextCooldownUntil = currentTime + SMS_COOLDOWN_MS
+      cooldownUntilRef.current = nextCooldownUntil
+      setCooldownUntil(nextCooldownUntil)
+      setNow(currentTime)
+      await setStorageItem(SMS_COOLDOWN_STORAGE_KEY, String(currentTime))
+
       return signInWithPhoneNumber(firebaseAuth, normalizedPhone)
     },
     onSuccess: (nextConfirmation) => {
@@ -84,6 +174,8 @@ export default function PhoneSignIn() {
           <PhoneNumberStep
             phone={phone}
             busy={busy}
+            cooldownReady={cooldownReady}
+            cooldownSeconds={cooldownSeconds}
             onChangePhone={setPhone}
             onSubmit={() => requestCode.mutate()}
           />
@@ -92,6 +184,7 @@ export default function PhoneSignIn() {
             phone={phone}
             code={code}
             busy={busy}
+            cooldownSeconds={cooldownSeconds}
             onChangeCode={setCode}
             onVerify={() => verifyCode.mutate()}
             onResend={() => requestCode.mutate()}
@@ -106,11 +199,15 @@ export default function PhoneSignIn() {
 function PhoneNumberStep({
   phone,
   busy,
+  cooldownReady,
+  cooldownSeconds,
   onChangePhone,
   onSubmit,
 }: {
   phone: string
   busy: boolean
+  cooldownReady: boolean
+  cooldownSeconds: number
   onChangePhone: (value: string) => void
   onSubmit: () => void
 }) {
@@ -133,7 +230,7 @@ function PhoneNumberStep({
         <AppTextInput
           value={phone}
           onChangeText={onChangePhone}
-          placeholder="+1 555 123 4567"
+          placeholder="+49 155 123 4567"
           placeholderTextColor={colors.muted}
           keyboardType="phone-pad"
           autoComplete="tel"
@@ -143,13 +240,18 @@ function PhoneNumberStep({
         <AppText style={styles.hint}>
           Include your country code so we can find you anywhere.
         </AppText>
+        {cooldownSeconds > 0 && (
+          <AppText style={styles.cooldownHint}>
+            You can request a new code in {cooldownSeconds}s.
+          </AppText>
+        )}
       </View>
 
       <AppButton
         title="Send me a code"
         icon={icons.send}
         loading={busy}
-        disabled={!phone.trim()}
+        disabled={!phone.trim() || !cooldownReady || cooldownSeconds > 0}
         onPress={onSubmit}
       />
     </View>
@@ -160,6 +262,7 @@ function VerificationCodeStep({
   phone,
   code,
   busy,
+  cooldownSeconds,
   onChangeCode,
   onVerify,
   onResend,
@@ -168,6 +271,7 @@ function VerificationCodeStep({
   phone: string
   code: string
   busy: boolean
+  cooldownSeconds: number
   onChangeCode: (value: string) => void
   onVerify: () => void
   onResend: () => void
@@ -234,12 +338,14 @@ function VerificationCodeStep({
           title="Resend code"
           variant="outline"
           loading={busy}
-          disabled={busy}
+          disabled={busy || cooldownSeconds > 0}
           onPress={onResend}
           style={styles.actionButton}
         />
         <AppText style={styles.actionHint}>
-          Didn&apos;t get it? Check your spam or request a new code.
+          {cooldownSeconds > 0
+            ? `You can request a new code in ${cooldownSeconds}s.`
+            : "Didn't get it? Check your spam or request a new code."}
         </AppText>
       </View>
     </View>
@@ -295,6 +401,11 @@ const styles = StyleSheet.create({
   },
   hint: {
     color: colors.muted,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  cooldownHint: {
+    color: colors.cyanLight,
     fontSize: 13,
     lineHeight: 18,
   },
