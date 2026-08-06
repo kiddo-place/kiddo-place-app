@@ -1,8 +1,7 @@
 import {
-  AppleAuthProvider,
   GoogleAuthProvider,
+  OAuthProvider,
   signInWithCredential,
-  updateProfile,
 } from "@react-native-firebase/auth"
 import { useMutation } from "@tanstack/react-query"
 import {
@@ -10,10 +9,9 @@ import {
   isAvailableAsync,
   signInAsync,
 } from "expo-apple-authentication"
-import { randomUUID } from "expo-crypto"
+import * as Crypto from "expo-crypto"
 import { useRouter } from "expo-router"
-import { useState } from "react"
-import { Platform, StyleSheet, View } from "react-native"
+import { Alert, Platform, StyleSheet, View } from "react-native"
 import {
   GoogleOneTapSignIn,
   isNoSavedCredentialFoundResponse,
@@ -23,8 +21,8 @@ import {
 import { formatAuthError, firebaseAuth } from "@/lib/auth"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
+import { AppleSignInButton } from "@/ui/apple-sign-in-button"
 import { AuthBrand } from "@/ui/auth-brand"
-import { AuthError } from "@/ui/auth-error"
 import { AuthLandingHero } from "@/ui/auth-landing-hero"
 import { AuthShell } from "@/ui/auth-shell"
 import { GoogleSignInButton } from "@/ui/google-sign-in-button"
@@ -33,7 +31,6 @@ import { colors } from "@/ui/theme"
 
 export default function SignIn() {
   const router = useRouter()
-  const [error, setError] = useState("")
 
   const googleSignIn = useMutation({
     mutationFn: async () => {
@@ -50,6 +47,9 @@ export default function SignIn() {
       if (isNoSavedCredentialFoundResponse(response)) {
         response = await GoogleOneTapSignIn.createAccount()
       }
+      if (isNoSavedCredentialFoundResponse(response)) {
+        response = await GoogleOneTapSignIn.presentExplicitSignIn()
+      }
       if (!isSuccessResponse(response) || !response.data.idToken) {
         throw new Error("Google sign-in was cancelled.")
       }
@@ -57,8 +57,9 @@ export default function SignIn() {
       const credential = GoogleAuthProvider.credential(response.data.idToken)
       await signInWithCredential(firebaseAuth, credential)
     },
-    onMutate: () => setError(""),
-    onError: (signInError) => setError(formatAuthError(signInError)),
+    onError: (error) => {
+      Alert.alert("Could not sign in", formatAuthError(error))
+    },
   })
 
   const appleSignIn = useMutation({
@@ -69,31 +70,32 @@ export default function SignIn() {
         )
       }
 
-      const nonce = randomUUID()
+      const rawNonce = Crypto.randomUUID()
+      const nonce = await Crypto.digestStringAsync(
+        Crypto.CryptoDigestAlgorithm.SHA256,
+        rawNonce,
+      )
       const credential = await signInAsync({
-        requestedScopes: [AppleAuthenticationScope.FULL_NAME],
+        requestedScopes: [
+          AppleAuthenticationScope.FULL_NAME,
+          AppleAuthenticationScope.EMAIL,
+        ],
         nonce,
       })
       if (!credential.identityToken) {
         throw new Error("Apple did not return an identity token.")
       }
 
-      const appleCredential = AppleAuthProvider.credential(
-        credential.identityToken,
-        nonce,
-      )
+      const appleCredential = new OAuthProvider("apple.com").credential({
+        idToken: credential.identityToken,
+        rawNonce,
+        fullName: credential.fullName ?? undefined,
+      })
       await signInWithCredential(firebaseAuth, appleCredential)
-
-      const fullName = credential.fullName
-      const displayName = [fullName?.givenName, fullName?.familyName]
-        .filter(Boolean)
-        .join(" ")
-      if (displayName && firebaseAuth.currentUser) {
-        await updateProfile(firebaseAuth.currentUser, { displayName })
-      }
     },
-    onMutate: () => setError(""),
-    onError: (signInError) => setError(formatAuthError(signInError)),
+    onError: (error) => {
+      Alert.alert("Could not sign in", formatAuthError(error))
+    },
   })
 
   const providerBusy = googleSignIn.isPending || appleSignIn.isPending
@@ -105,17 +107,17 @@ export default function SignIn() {
         <AuthLandingHero />
 
         <View style={styles.actions}>
+          {Platform.OS === "ios" && (
+            <AppleSignInButton
+              loading={appleSignIn.isPending}
+              disabled={googleSignIn.isPending}
+              onPress={() => appleSignIn.mutate()}
+            />
+          )}
           <GoogleSignInButton
             loading={googleSignIn.isPending}
             disabled={appleSignIn.isPending}
             onPress={() => googleSignIn.mutate()}
-          />
-          <AppButton
-            title="Continue with Apple"
-            variant="secondary"
-            loading={appleSignIn.isPending}
-            disabled={googleSignIn.isPending}
-            onPress={() => appleSignIn.mutate()}
           />
 
           <View style={styles.divider}>
@@ -132,8 +134,6 @@ export default function SignIn() {
             onPress={() => router.push("/(sign-in)/phone" as never)}
           />
         </View>
-
-        <AuthError message={error} />
 
         <AppText style={styles.legal}>
           By continuing, you agree to keep kiddo.place kind, helpful, and

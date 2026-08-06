@@ -1,4 +1,5 @@
 import { SymbolView, type SymbolViewProps } from "expo-symbols"
+import { isValidElement, type ReactNode } from "react"
 import { ActivityIndicator, Pressable, StyleSheet } from "react-native"
 import type { PressableProps, StyleProp, ViewStyle } from "react-native"
 
@@ -15,7 +16,8 @@ type AppButtonVariant =
 type AppButtonProps = Omit<PressableProps, "children" | "style" | "onPress"> & {
   title: string
   variant?: AppButtonVariant
-  icon?: SymbolViewProps["name"]
+  icon?: SymbolViewProps["name"] | ReactNode
+  textColor?: string
   loading?: boolean
   iconOnly?: boolean
   onPress: () => void
@@ -26,6 +28,7 @@ export function AppButton({
   title,
   variant = "primary",
   icon,
+  textColor,
   loading = false,
   iconOnly = false,
   disabled = false,
@@ -33,13 +36,14 @@ export function AppButton({
   style,
   ...props
 }: AppButtonProps) {
-  const textColor = {
+  const defaultTextColor = {
     primary: "#10210E",
     secondary: colors.soft,
     outline: colors.cyanLight,
     successOutline: colors.limeLight,
     danger: "#FF9AA6",
   }[variant]
+  const resolvedTextColor = textColor ?? defaultTextColor
 
   const isDisabled = disabled || loading
 
@@ -60,12 +64,21 @@ export function AppButton({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={textColor} />
-      ) : (
-        icon && <SymbolView name={icon} size={17} tintColor={textColor} />
-      )}
+        <ActivityIndicator color={resolvedTextColor} />
+      ) : isValidElement(icon) ? (
+        icon
+      ) : icon ? (
+        <SymbolView
+          name={icon as SymbolViewProps["name"]}
+          size={17}
+          tintColor={resolvedTextColor}
+        />
+      ) : null}
       {!iconOnly && (
-        <AppText weight="semibold" style={[styles.text, { color: textColor }]}>
+        <AppText
+          weight="semibold"
+          style={[styles.text, { color: resolvedTextColor }]}
+        >
           {loading ? `${title}...` : title}
         </AppText>
       )}
