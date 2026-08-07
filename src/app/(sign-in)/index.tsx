@@ -9,6 +9,7 @@ import {
   isAvailableAsync,
   signInAsync,
 } from "expo-apple-authentication"
+import Constants from "expo-constants"
 import * as Crypto from "expo-crypto"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
@@ -36,11 +37,10 @@ export default function SignIn() {
 
   const googleSignIn = useMutation({
     mutationFn: async () => {
-      const webClientId = process.env.EXPO_PUBLIC_FIREBASE_WEB_CLIENT_ID
+      const webClientId = Constants.expoConfig?.extra
+        ?.firebaseGoogleWebClientId as string | undefined
       if (!webClientId) {
-        throw new Error(
-          "Add EXPO_PUBLIC_FIREBASE_WEB_CLIENT_ID before using Google sign-in.",
-        )
+        throw new Error("You found a bug! Google Login is misconfigured.")
       }
 
       GoogleOneTapSignIn.configure({ webClientId })

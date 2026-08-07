@@ -11,9 +11,7 @@ import {
 } from "@react-native-firebase/functions"
 import Constants from "expo-constants"
 
-const defaultEmulatorHost = "127.0.0.1"
-const emulatorHost =
-  process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST || defaultEmulatorHost
+const emulatorHost = "127.0.0.1"
 const useEmulators =
   __DEV__ && process.env.EXPO_PUBLIC_USE_FIREBASE_EMULATORS !== "false"
 const firestoreDatabaseId = Constants.expoConfig?.extra?.firestoreDatabaseId as

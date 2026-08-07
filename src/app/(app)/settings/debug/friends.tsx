@@ -3,6 +3,11 @@ import { useHeaderHeight } from "expo-router/react-navigation"
 import { Alert, SectionList, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import {
+  debugFriendCode,
+  debugFriendRequests,
+  debugFriends,
+} from "@/lib/mock-data"
 import type { Friend, FriendRequest } from "@/lib/types"
 import { FriendCard } from "@/ui/friend-card"
 import { FriendRequestCard } from "@/ui/friend-request-card"
@@ -10,8 +15,6 @@ import { FriendsIntro } from "@/ui/friends-intro"
 import { ListHeader } from "@/ui/list-header"
 import { SectionHeading } from "@/ui/section-heading"
 import { colors } from "@/ui/theme"
-
-import { debugFriendCode, debugFriendRequests, debugFriends } from "./mock-data"
 
 type FriendsPreviewItem =
   | { type: "request"; request: FriendRequest }

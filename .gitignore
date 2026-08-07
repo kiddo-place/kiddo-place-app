@@ -1,12 +1,16 @@
 # dependencies
 node_modules/
 
-google-services.json
-GoogleService-Info.plist
+config/production/*
+config/preview/*
+config/development/*
 
-firebase-debug.log
-firestore-debug.log
-*debug.log
+!.gitkeep
+
+*.log
+emulator-data/
+
+# Cloud Functions build dir
 functions/lib/
 
 # Expo
@@ -31,7 +35,6 @@ expo-env.d.ts
 npm-debug.*
 yarn-debug.*
 yarn-error.*
-emulator-data/
 
 # macOS
 .DS_Store
@@ -44,8 +47,6 @@ emulator-data/
 
 # typescript
 *.tsbuildinfo
-
-example
 
 # generated native folders
 /ios

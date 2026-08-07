@@ -3,6 +3,7 @@ import { useHeaderHeight } from "expo-router/react-navigation"
 import { Alert, SectionList, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { debugCurrentUserId, debugFeedItems } from "@/lib/mock-data"
 import type { FeedItem } from "@/lib/types"
 import { FeedCard } from "@/ui/feed-card"
 import { FeedEmptyState } from "@/ui/feed-empty-state"
@@ -10,8 +11,6 @@ import { FeedIntro } from "@/ui/feed-intro"
 import { ListHeader } from "@/ui/list-header"
 import { SectionHeading } from "@/ui/section-heading"
 import { colors } from "@/ui/theme"
-
-import { debugCurrentUserId, debugFeedItems } from "./mock-data"
 
 type PreviewSection = {
   title: string
