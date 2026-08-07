@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { StyleSheet, View } from "react-native"
 
 import { AppText } from "./app-text"
@@ -8,10 +9,12 @@ export function SectionHeading({
   label,
   color,
   count,
+  action,
 }: {
   label: string
   color?: "green" | "blue"
   count?: number
+  action?: ReactNode
 }) {
   return (
     <View style={styles.heading}>
@@ -21,21 +24,25 @@ export function SectionHeading({
           {label}
         </AppText>
       </View>
-      {count !== undefined && (
-        <View
-          style={[
-            styles.countPill,
-            color === "blue" ? styles.blueCount : styles.greenCount,
-          ]}
-        >
-          <AppText
-            weight="semibold"
-            style={[styles.countText, color === "blue" && styles.blueCountText]}
+      {action ??
+        (count !== undefined && (
+          <View
+            style={[
+              styles.countPill,
+              color === "blue" ? styles.blueCount : styles.greenCount,
+            ]}
           >
-            {count}
-          </AppText>
-        </View>
-      )}
+            <AppText
+              weight="semibold"
+              style={[
+                styles.countText,
+                color === "blue" && styles.blueCountText,
+              ]}
+            >
+              {count}
+            </AppText>
+          </View>
+        ))}
     </View>
   )
 }

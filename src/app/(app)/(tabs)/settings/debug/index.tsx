@@ -14,19 +14,19 @@ type DebugEntry = {
 const entries: DebugEntry[] = [
   {
     label: "Feed preview",
-    route: "/(app)/settings/debug/feed",
+    route: "/(app)/(tabs)/settings/debug/feed",
   },
   {
     label: "Components preview",
-    route: "/(app)/settings/debug/components",
+    route: "/(app)/(tabs)/settings/debug/components",
   },
   {
     label: "Friends preview",
-    route: "/(app)/settings/debug/friends",
+    route: "/(app)/(tabs)/settings/debug/friends",
   },
   {
     label: "Check-in preview",
-    route: "/(app)/settings/debug/check-in",
+    route: "/(app)/(tabs)/settings/debug/check-in",
   },
 ]
 

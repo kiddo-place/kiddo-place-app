@@ -11,6 +11,7 @@ const de = {
     ignore: "Ignorieren",
     ok: "OK",
     remove: "Entfernen",
+    retry: "Erneut versuchen",
     save: "Speichern",
     aFriend: "Ein Freund",
     anotherFriend: "ein weiterer Freund",
@@ -230,11 +231,15 @@ const de = {
     addressUnavailable: "Adresse nicht verfügbar",
     addressLoading: "Adresse wird gesucht...",
     choosePlace: "Ort auswählen",
+    detailsSubtitle:
+      "Füge deine Kinder und einen Hinweis für deine Freunde hinzu.",
+    detailsTitle: "Mach einen Plan",
     header: "Einchecken",
     createPlaceHint:
       "Wir erstellen diesen Ort beim Einchecken. Alle Nutzer können ihn danach auch verwenden.",
     createPlaceMapHint:
       "Um einen neuen Ort zu erstellen, der nicht auf der Karte ist, tippe an eine andere Stelle auf der Karte.",
+    currentLocation: "Auf aktuellen Standort zentrieren",
     emptyPlace:
       "Tippe auf einen Marker oder eine andere Stelle auf der Karte, um einen neuen kiddo place zu erstellen.",
     emptyChildren:
@@ -255,6 +260,7 @@ const de = {
     successSubtitle:
       "Deine Freunde können sehen, wo sie dich finden. Viel Spaß!",
     successLive: "Deine Freunde können jetzt deinen Check-in sehen.",
+    start: "Check-in starten",
   },
   settings: {
     account: "Profil",

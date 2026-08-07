@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router"
+import { Stack, useRouter } from "expo-router"
 import { SymbolView } from "expo-symbols"
 import { useTranslation } from "react-i18next"
 import { Platform, Pressable, StyleSheet, View } from "react-native"
@@ -14,6 +14,14 @@ export default function CheckInSuccess() {
 
   return (
     <View style={styles.screen}>
+      <Stack.Screen
+        options={{
+          headerShadowVisible: false,
+          headerTitle: "",
+          headerTransparent: true,
+          headerBackVisible: false,
+        }}
+      />
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Confetti
           autoplay
@@ -70,7 +78,7 @@ export default function CheckInSuccess() {
           </View>
 
           <Pressable
-            onPress={() => router.replace("/(app)" as never)}
+            onPress={() => router.replace("/(app)/(tabs)/feed" as never)}
             style={({ pressed }) => [
               styles.button,
               pressed && styles.buttonPressed,

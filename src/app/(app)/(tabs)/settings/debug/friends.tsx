@@ -3,16 +3,10 @@ import { useHeaderHeight } from "expo-router/react-navigation"
 import { Alert, SectionList, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import {
-  debugFriendCode,
-  debugFriendRequests,
-  debugFriends,
-} from "@/lib/mock-data"
+import { debugFriendRequests, debugFriends } from "@/lib/mock-data"
 import type { Friend, FriendRequest } from "@/lib/types"
 import { FriendCard } from "@/ui/friend-card"
 import { FriendRequestCard } from "@/ui/friend-request-card"
-import { FriendsIntro } from "@/ui/friends-intro"
-import { ListHeader } from "@/ui/list-header"
 import { SectionHeading } from "@/ui/section-heading"
 import { colors } from "@/ui/theme"
 
@@ -104,15 +98,6 @@ export default function DebugFriends() {
         SectionSeparatorComponent={() => (
           <View style={styles.sectionSeparator} />
         )}
-        ListHeaderComponent={
-          <ListHeader
-            intro={<FriendsIntro friendCode={debugFriendCode} />}
-            errorTitle="Your circle is taking a break"
-            pending={false}
-            pendingTitle="Finding your circle"
-            pendingDetail="Loading your friends and requests..."
-          />
-        }
         initialNumToRender={8}
       />
     </View>

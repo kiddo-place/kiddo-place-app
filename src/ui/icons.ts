@@ -1,6 +1,16 @@
 export const icons = {
+  addFriend: {
+    ios: "person.crop.circle.fill.badge.plus",
+    android: "person_add",
+    web: "person_add",
+  },
   location: {
     ios: "mappin.and.ellipse",
+    android: "location_on",
+    web: "location_on",
+  },
+  newCheckin: {
+    ios: "plus.bubble.fill",
     android: "location_on",
     web: "location_on",
   },
@@ -68,5 +78,15 @@ export const icons = {
     ios: "phone.fill",
     android: "phone",
     web: "phone",
+  },
+  back: {
+    ios: "chevron.left",
+    android: "arrow_back",
+    web: "arrow_back",
+  },
+  currentLocation: {
+    ios: "location.fill",
+    android: "my_location",
+    web: "my_location",
   },
 } as const

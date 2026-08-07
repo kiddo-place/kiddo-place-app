@@ -4,6 +4,7 @@ export const colors = {
   mapLoading: "#09101D",
   cyan: "#3DDCFF",
   cyanLight: "#8DEBFF",
+  cyanDark: "#0284c7",
   lime: "#6FDC3D",
   limeLight: "#A9F27E",
   yellow: "#FFC93D",

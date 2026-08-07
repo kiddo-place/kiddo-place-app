@@ -1,6 +1,5 @@
-import { BottomSheetTextInput } from "@gorhom/bottom-sheet"
 import { useTranslation } from "react-i18next"
-import { Platform, StyleSheet } from "react-native"
+import { Platform, StyleSheet, TextInput } from "react-native"
 
 import { colors } from "./theme"
 
@@ -14,7 +13,7 @@ export function CheckInNoteInput({
   const { t } = useTranslation()
 
   return (
-    <BottomSheetTextInput
+    <TextInput
       value={value}
       onChangeText={onChangeText}
       placeholder={t("checkIn.notePlaceholder")}

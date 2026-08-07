@@ -72,11 +72,9 @@ export default function AddFriend() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,
-          { paddingTop: headerHeight, paddingBottom: insets.bottom + 32 },
+          { paddingTop: headerHeight + 16, paddingBottom: insets.bottom + 32 },
         ]}
       >
-        <AddFriendIntro />
-
         {!handleAddFriends.isSuccess && (
           <FriendCodeForm
             code={code}

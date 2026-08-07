@@ -40,7 +40,7 @@ export default function ProfileOnboarding() {
       }),
     onSuccess: async () => {
       await refreshProfile()
-      router.replace("/(app)" as never)
+      router.replace("/(app)/(tabs)/feed" as never)
     },
     onError: (error) => {
       Alert.alert(t("errors.couldNotCreateProfile"), formatAuthError(error))

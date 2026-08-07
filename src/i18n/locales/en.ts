@@ -11,6 +11,7 @@ const en = {
     ignore: "Ignore",
     ok: "OK",
     remove: "Remove",
+    retry: "Retry",
     save: "Save",
     aFriend: "A friend",
     anotherFriend: "another friend",
@@ -226,11 +227,14 @@ const en = {
     addressUnavailable: "Address unavailable",
     addressLoading: "Finding the address...",
     choosePlace: "Choose a place",
+    detailsSubtitle: "Add the kiddos and any details your friends should know.",
+    detailsTitle: "Make it a plan",
     header: "Check In",
     createPlaceHint:
       "We'll create this place when you check in. All users can use this new place.",
     createPlaceMapHint:
       "To create a new kiddo place that's not on the map, tap somewhere else on the map.",
+    currentLocation: "Center on current location",
     emptyPlace:
       "Tap a place marker or tap anywhere else on the map to create a new Kiddo Place.",
     emptyChildren:
@@ -251,6 +255,7 @@ const en = {
     successSubtitle:
       "Your friends can see where to find you. Have fun out there.",
     successLive: "Your check-in is now part of the shared feed.",
+    start: "Start a check-in",
   },
   settings: {
     account: "Account",

@@ -19,14 +19,6 @@ const names: Record<Variant, string> = {
 }
 const name = names[variant]
 
-// these are not secrets
-const publicGoogleMapsApiKeys: Record<Variant, string> = {
-  production: "AIzaSyCSc3FPI1OCW_IPHNErt04YxePHyz8kY_8",
-  preview: "AIzaSyAdxbz-_cPYJwEem1qA_ZtGSlqN6olrSFI",
-  development: "AIzaSyCu8u27kKhSmrOWHqmHTSFYm3wjy0f20wg",
-}
-const publicGoogleMapsApiKey = publicGoogleMapsApiKeys[variant]
-
 const firestoreDatabaseIds: Record<Variant, string> = {
   production: "kiddo-place-prod",
   preview: "kiddo-place-prod",
@@ -65,11 +57,6 @@ export default (): ExpoConfig => ({
       monochromeImage: "./assets/images/android-icon-monochrome.png",
     },
     predictiveBackGestureEnabled: false,
-    config: {
-      googleMaps: {
-        apiKey: publicGoogleMapsApiKey,
-      },
-    },
   },
   plugins: [
     "@react-native-firebase/app",
@@ -88,14 +75,7 @@ export default (): ExpoConfig => ({
       "expo-location",
       {
         locationWhenInUsePermission:
-          "Allow kiddo.place to find nearby places for check-ins.",
-      },
-    ],
-    [
-      "expo-maps",
-      {
-        requestLocationPermission: true,
-        locationPermission: "Allow kiddo.place to show nearby places.",
+          "Allow kiddo.place to show your current location on a map.",
       },
     ],
     [
@@ -142,6 +122,7 @@ export default (): ExpoConfig => ({
         },
       },
     ],
+    "@rnmapbox/maps",
     "./plugins/with-rnfirebase-static",
   ],
   experiments: {

@@ -10,6 +10,7 @@ const locationQueryOptions = () =>
       Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.Balanced,
       }),
+    staleTime: Infinity,
   })
 
 type useLocationOptions = Omit<
@@ -45,6 +46,33 @@ export function useLocation(opts: useLocationOptions = {}) {
 
   return { ...query, permissionGranted }
 }
+
+type ReverseGeocodeCoordinates = Pick<
+  Location.LocationObjectCoords,
+  "latitude" | "longitude"
+>
+
+export function useReverseGeocode(
+  coordinates?: ReverseGeocodeCoordinates | null,
+) {
+  return useQuery({
+    ...reverseGeocodeQueryOptions(coordinates),
+    enabled: Boolean(coordinates),
+  })
+}
+
+const reverseGeocodeQueryOptions = (
+  coordinates?: ReverseGeocodeCoordinates | null,
+) =>
+  queryOptions({
+    queryKey: ["location", "reverse-geocode", coordinates],
+    queryFn: async () => {
+      if (!coordinates) return null
+      const [address] = await Location.reverseGeocodeAsync(coordinates)
+      return address ?? null
+    },
+    staleTime: 5 * 60_000,
+  })
 
 async function requestLocationPermission() {
   const existingPermission = await Location.getForegroundPermissionsAsync()

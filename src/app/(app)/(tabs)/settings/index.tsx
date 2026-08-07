@@ -51,7 +51,7 @@ export default function Settings() {
             android: "person",
             web: "person",
           },
-          onPress: () => router.push("/(app)/settings/profile" as never),
+          onPress: () => router.push("/(app)/(tabs)/settings/profile" as never),
           chevron: true,
         },
         {
@@ -61,7 +61,8 @@ export default function Settings() {
             android: "language",
             web: "language",
           },
-          onPress: () => router.push("/(app)/settings/language" as never),
+          onPress: () =>
+            router.push("/(app)/(tabs)/settings/language" as never),
           chevron: true,
         },
         {
@@ -113,7 +114,8 @@ export default function Settings() {
               {
                 label: t("settings.debug"),
                 icon: debugIcon,
-                onPress: () => router.push("/(app)/settings/debug" as never),
+                onPress: () =>
+                  router.push("/(app)/(tabs)/settings/debug" as never),
                 chevron: true,
               },
             ],

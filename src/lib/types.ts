@@ -1,4 +1,5 @@
 import type { Timestamp } from "@react-native-firebase/firestore"
+import type * as Location from "expo-location"
 
 import type { AppLocale } from "@/i18n"
 
@@ -47,6 +48,23 @@ export type CheckInLocation =
       latitude: number
       longitude: number
     }
+
+export type CheckInLocationDraft =
+  | {
+      kind: "existing"
+      placeId: string
+    }
+  | {
+      kind: "new"
+      name: string
+      address: Location.LocationGeocodedAddress | null
+      latitude: number
+      longitude: number
+    }
+
+export type CheckInPlaceDraft = Omit<Place, "address"> & {
+  address: string | Location.LocationGeocodedAddress | null
+}
 
 export type FeedItem = {
   checkInId: string
