@@ -1,10 +1,5 @@
 import { type ComponentType, type ReactNode } from "react"
-import {
-  SectionList,
-  StyleSheet,
-  View,
-  type SectionListProps,
-} from "react-native"
+import { SectionList, StyleSheet, type SectionListProps } from "react-native"
 import Animated, {
   createAnimatedComponent,
   type ScrollHandlerProcessed,
@@ -13,7 +8,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated"
-import { SafeAreaView } from "react-native-screens/experimental"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 const HIDE_DISTANCE = 72
 const SCROLL_THRESHOLD = 6
@@ -50,6 +45,7 @@ type ScrollAwayProps = {
 }
 
 export function ScrollAway({ children, renderContent }: ScrollAwayProps) {
+  const insets = useSafeAreaInsets()
   const visibility = useSharedValue(1)
 
   const onScroll = useAnimatedScrollHandler<ScrollContext>({
@@ -83,32 +79,18 @@ export function ScrollAway({ children, renderContent }: ScrollAwayProps) {
       {children({ onScroll, SectionList: AnimatedSectionList })}
       <Animated.View
         pointerEvents="box-none"
-        style={[StyleSheet.absoluteFill, contentStyle]}
+        style={[styles.overlay, { bottom: insets.bottom + 16 }, contentStyle]}
       >
-        <SafeAreaView
-          edges={{ bottom: true }}
-          pointerEvents="box-none"
-          style={styles.safeArea}
-        >
-          <View pointerEvents="box-none" style={styles.overlay}>
-            {renderContent()}
-          </View>
-        </SafeAreaView>
+        {renderContent()}
       </Animated.View>
     </>
   )
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    marginBottom: 6,
-  },
   overlay: {
-    flex: 1,
-    alignItems: "flex-end",
-    justifyContent: "flex-end",
-    paddingRight: 16,
-    paddingBottom: 10,
+    position: "absolute",
+    right: 16,
+    bottom: 16,
   },
 })
