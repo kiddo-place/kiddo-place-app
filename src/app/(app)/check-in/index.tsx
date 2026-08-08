@@ -97,7 +97,36 @@ export default function CheckInMap() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ headerTransparent: true, headerTitle: "" }} />
+      <Stack.Screen
+        options={{
+          headerTransparent: true,
+          headerTitle: "",
+          headerBackground: Platform.select({
+            ios: undefined,
+            android: () => (
+              <View style={{ flex: 1 }}>
+                <View
+                  style={{
+                    position: "absolute",
+                    borderRadius: "100%",
+                    bottom: 6,
+                    left: 6,
+                    width: 44,
+                    height: 44,
+                    backgroundColor: colors.background,
+                    shadowColor: "#000000",
+                    shadowOpacity: 0.3,
+                    shadowRadius: 10,
+                    shadowOffset: { width: 0, height: 5 },
+                    boxShadow: "0 6px 14px 0 #00000055",
+                    elevation: 8,
+                  }}
+                />
+              </View>
+            ),
+          }),
+        }}
+      />
       <AppMap
         defaultCenterCurrentLocation
         showCurrentLocation
