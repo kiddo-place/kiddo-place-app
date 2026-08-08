@@ -25,6 +25,11 @@ export type AppMapViewport = {
   }
 }
 
+export type AppMapCoords = {
+  latitude: number
+  longitude: number
+}
+
 type PlacePinProperties = {
   placeId: string
   name: string
@@ -47,6 +52,7 @@ export function AppMap({
   onCurrentLocationPress,
   onPlacePinPress,
   showCurrentLocation,
+  defaultCenter,
   defaultZoom = 16,
   defaultCenterCurrentLocation = false,
   placePins,
@@ -58,6 +64,7 @@ export function AppMap({
   onMapPress?: (coords: Coords) => void
   onPoiPress?: (name: string, coords: Coords) => void
   onPlacePinPress?: (placeId: string) => void
+  defaultCenter?: AppMapCoords
   defaultZoom?: number
   defaultCenterCurrentLocation?: boolean
   showCurrentLocation?: boolean
@@ -69,8 +76,12 @@ export function AppMap({
 }) {
   const { t } = useTranslation()
   const mapboxTokenQuery = useMapboxAccessToken()
+  const needsCurrentLocation = Boolean(
+    showCurrentLocation || defaultCenterCurrentLocation,
+  )
   const locationQuery = useLocation({
-    enabled: showCurrentLocation || defaultCenterCurrentLocation,
+    enabled: needsCurrentLocation,
+    loadOnFocus: needsCurrentLocation,
   })
 
   const mapRef = useRef<Mapbox.MapView>(null)
@@ -195,8 +206,9 @@ export function AppMap({
             <Mapbox.Camera
               ref={cameraRef}
               defaultSettings={{
-                centerCoordinate:
-                  defaultCenterCurrentLocation && locationQuery.data
+                centerCoordinate: defaultCenter
+                  ? [defaultCenter.longitude, defaultCenter.latitude]
+                  : defaultCenterCurrentLocation && locationQuery.data
                     ? [
                         locationQuery.data.coords.longitude,
                         locationQuery.data.coords.latitude,

@@ -129,6 +129,12 @@ export default function Feed() {
                   item={item}
                   currentUserId={firebaseUser?.uid}
                   onCheckOut={() => confirmCheckout(item.checkInId)}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/(app)/(tabs)/feed/[checkInId]",
+                      params: { checkInId: item.checkInId },
+                    })
+                  }
                 />
               </View>
             )}

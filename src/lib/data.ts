@@ -48,19 +48,30 @@ function feedQuery(uid: string) {
   return query(feed, orderBy("checkedInAt", "desc"), limit(50))
 }
 
-function feedItemFromDocument(document: {
-  data: () => Record<string, unknown>
-}) {
+function feedItemFromDocument(
+  document: { data: () => Record<string, unknown> },
+  checkInId?: string,
+) {
   const data = document.data()
   return {
     ...data,
+    ...(checkInId ? { checkInId } : {}),
     children: normalizeChildren(data.children),
   } as FeedItem
 }
 
 export async function getFeed(uid: string) {
   const snapshot = await getDocs(feedQuery(uid))
-  return snapshot.docs.map(feedItemFromDocument)
+  return snapshot.docs.map((document) => feedItemFromDocument(document))
+}
+
+export async function getCheckIn(uid: string, checkInId: string) {
+  const snapshot = await getDoc(
+    doc(firebaseFirestore, "users", uid, "feedItems", checkInId),
+  )
+  if (!snapshot.exists()) return null
+
+  return feedItemFromDocument(snapshot, checkInId)
 }
 
 export function subscribeToFeed(
@@ -68,7 +79,7 @@ export function subscribeToFeed(
   onChange: (items: FeedItem[]) => void,
 ) {
   return onSnapshot(feedQuery(uid), (snapshot) => {
-    onChange(snapshot.docs.map(feedItemFromDocument))
+    onChange(snapshot.docs.map((document) => feedItemFromDocument(document)))
   })
 }
 

@@ -13,14 +13,19 @@ const locationQueryOptions = () =>
     staleTime: Infinity,
   })
 
-type useLocationOptions = Omit<
+type UseLocationOptions = Omit<
   ReturnType<typeof locationQueryOptions>,
   "queryKey" | "queryFn"
->
+> & {
+  loadOnFocus?: boolean
+}
 
-export function useLocation(opts: useLocationOptions = {}) {
+export function useLocation(opts: UseLocationOptions = {}) {
   const isFocused = useIsFocused()
-  const shouldLoadLocation = Boolean(opts.enabled || isFocused)
+  const { loadOnFocus = true, ...queryOpts } = opts
+  const shouldLoadLocation = Boolean(
+    queryOpts.enabled || (loadOnFocus && isFocused),
+  )
   const [permissionGranted, setPermissionGranted] = useState<boolean | null>(
     null,
   )
@@ -40,7 +45,7 @@ export function useLocation(opts: useLocationOptions = {}) {
 
   const query = useQuery({
     ...locationQueryOptions(),
-    ...opts,
+    ...queryOpts,
     enabled: shouldLoadLocation && permissionGranted === true,
   })
 

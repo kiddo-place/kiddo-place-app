@@ -152,6 +152,14 @@ const de = {
     whatNextDescription:
       "Die Person erhält eine Anfrage und erscheint nach der Bestätigung in deiner Freundesliste.",
   },
+  checkInDetails: {
+    header: "Check-in",
+    openInMaps: "In Maps-App öffnen",
+    pendingDetail: "Dieser Check-in wird geladen...",
+    pendingTitle: "Check-in wird gesucht",
+    unavailableDetail: "Dieser Check-in ist nicht mehr verfügbar.",
+    unavailableTitle: "Check-in nicht verfügbar",
+  },
   feed: {
     at: "BEI",
     backToFeed: "Zurück zum Feed",

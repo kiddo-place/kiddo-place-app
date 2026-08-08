@@ -149,6 +149,14 @@ const en = {
     whatNextDescription:
       "They will get a request and appear in your friends list after they accept it.",
   },
+  checkInDetails: {
+    header: "Check-in",
+    openInMaps: "Open in Maps App",
+    pendingDetail: "Loading this check-in...",
+    pendingTitle: "Finding check-in",
+    unavailableDetail: "This check-in is no longer available.",
+    unavailableTitle: "Check-in unavailable",
+  },
   feed: {
     at: "AT",
     backToFeed: "Back to feed",

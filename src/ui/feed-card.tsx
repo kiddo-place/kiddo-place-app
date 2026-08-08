@@ -1,6 +1,11 @@
 import { SymbolView } from "expo-symbols"
 import { useTranslation } from "react-i18next"
-import { StyleSheet, View } from "react-native"
+import { Pressable, StyleSheet, View } from "react-native"
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated"
 
 import type { FeedItem } from "@/lib/types"
 
@@ -16,6 +21,58 @@ export function FeedCard({
   item,
   currentUserId,
   onCheckOut,
+  onPress,
+}: {
+  item: FeedItem
+  currentUserId?: string
+  onCheckOut?: (checkInId: string) => void
+  onPress?: () => void
+}) {
+  const scale = useSharedValue(1)
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }))
+
+  return (
+    <Animated.View
+      style={[
+        styles.card,
+        item.ownerId === currentUserId && item.status === "active"
+          ? styles.currentCard
+          : item.status === "active"
+            ? styles.activeCard
+            : styles.pastCard,
+        animatedStyle,
+      ]}
+    >
+      <Pressable
+        onPress={onPress}
+        onPressIn={
+          onPress
+            ? () => (scale.value = withTiming(0.97, { duration: 70 }))
+            : undefined
+        }
+        onPressOut={
+          onPress
+            ? () => (scale.value = withTiming(1, { duration: 100 }))
+            : undefined
+        }
+        style={styles.cardContent}
+      >
+        <FeedCardContent
+          item={item}
+          currentUserId={currentUserId}
+          onCheckOut={onCheckOut}
+        />
+      </Pressable>
+    </Animated.View>
+  )
+}
+
+export function FeedCardContent({
+  item,
+  currentUserId,
+  onCheckOut,
 }: {
   item: FeedItem
   currentUserId?: string
@@ -27,87 +84,68 @@ export function FeedCard({
 
   return (
     <View>
-      <View
-        style={[
-          styles.card,
-          isCurrentUser && isActive
-            ? styles.currentCard
-            : isActive
-              ? styles.activeCard
-              : styles.pastCard,
-        ]}
-      >
-        <View style={styles.cardHeader}>
-          <PersonAvatar
-            displayName={item.ownerDisplayName}
-            color={isCurrentUser && isActive ? "green" : "blue"}
-          />
+      <View style={styles.cardHeader}>
+        <PersonAvatar
+          displayName={item.ownerDisplayName}
+          color={isCurrentUser && isActive ? "green" : "blue"}
+        />
 
-          <View style={styles.identity}>
-            <View style={styles.identityLine}>
-              <AppText weight="semibold" style={styles.ownerName}>
-                {isCurrentUser ? t("common.you") : item.ownerDisplayName}
-              </AppText>
-              <FeedStatusPill active={isActive} />
-            </View>
-            <AppText style={styles.timestamp}>
-              {isActive
-                ? t("feed.checkedInAt", {
-                    time: activeTimeLabel(item.checkedInAt, i18n.language),
-                  })
-                : t("feed.ended", {
-                    date: pastTimeLabel(item.checkedOutAt, i18n.language),
-                  })}
+        <View style={styles.identity}>
+          <View style={styles.identityLine}>
+            <AppText weight="semibold" style={styles.ownerName}>
+              {isCurrentUser ? t("common.you") : item.ownerDisplayName}
             </AppText>
+            <FeedStatusPill active={isActive} />
           </View>
-        </View>
-
-        <View style={styles.locationBlock}>
-          <View style={styles.locationLabel}>
-            <SymbolView
-              name={icons.location}
-              size={16}
-              tintColor={colors.cyan}
-            />
-            <AppText weight="semibold" style={styles.locationKicker}>
-              {isActive ? t("feed.at") : t("feed.wasAt")}
-            </AppText>
-          </View>
-          <AppText weight="bold" style={styles.locationName}>
-            {item.location.name}
+          <AppText style={styles.timestamp}>
+            {isActive
+              ? t("feed.checkedInAt", {
+                  time: activeTimeLabel(item.checkedInAt, i18n.language),
+                })
+              : t("feed.ended", {
+                  date: pastTimeLabel(item.checkedOutAt, i18n.language),
+                })}
           </AppText>
-          <AppText style={styles.address}>{item.location.address}</AppText>
         </View>
-
-        <ChildrenSummary names={item.children} color="green" />
-
-        {!!item.note && (
-          <View style={styles.note}>
-            <View style={styles.noteHeader}>
-              <SymbolView
-                name={icons.note}
-                size={15}
-                tintColor={colors.yellow}
-              />
-              <AppText weight="semibold" style={styles.noteLabel}>
-                {t("feed.note")}
-              </AppText>
-            </View>
-            <AppText style={styles.noteText}>{item.note}</AppText>
-          </View>
-        )}
-
-        {isCurrentUser && isActive && (
-          <AppButton
-            title={t("feed.checkOut")}
-            variant="successOutline"
-            icon={icons.checkOut}
-            accessibilityLabel={t("feed.checkOut")}
-            onPress={() => onCheckOut?.(item.checkInId)}
-            style={styles.checkOutButton}
-          />
-        )}
       </View>
+
+      <View style={styles.locationBlock}>
+        <View style={styles.locationLabel}>
+          <SymbolView name={icons.location} size={16} tintColor={colors.cyan} />
+          <AppText weight="semibold" style={styles.locationKicker}>
+            {isActive ? t("feed.at") : t("feed.wasAt")}
+          </AppText>
+        </View>
+        <AppText weight="bold" style={styles.locationName}>
+          {item.location.name}
+        </AppText>
+        <AppText style={styles.address}>{item.location.address}</AppText>
+      </View>
+
+      <ChildrenSummary names={item.children} color="green" />
+
+      {!!item.note && (
+        <View style={styles.note}>
+          <View style={styles.noteHeader}>
+            <SymbolView name={icons.note} size={15} tintColor={colors.yellow} />
+            <AppText weight="semibold" style={styles.noteLabel}>
+              {t("feed.note")}
+            </AppText>
+          </View>
+          <AppText style={styles.noteText}>{item.note}</AppText>
+        </View>
+      )}
+
+      {isCurrentUser && isActive && (
+        <AppButton
+          title={t("feed.checkOut")}
+          variant="successOutline"
+          icon={icons.checkOut}
+          accessibilityLabel={t("feed.checkOut")}
+          onPress={() => onCheckOut?.(item.checkInId)}
+          style={styles.checkOutButton}
+        />
+      )}
     </View>
   )
 }
@@ -130,10 +168,13 @@ function pastTimeLabel(timestamp: FeedItem["checkedOutAt"], locale: string) {
 
 const styles = StyleSheet.create({
   card: {
-    padding: 18,
     borderWidth: 1,
     borderRadius: 24,
     backgroundColor: colors.card,
+  },
+  cardContent: {
+    padding: 18,
+    borderRadius: 24,
   },
   currentCard: {
     borderColor: "#6FDC3D5C",
