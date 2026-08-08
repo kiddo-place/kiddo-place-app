@@ -20,7 +20,6 @@ const mapboxTokenQueryOptions = () =>
 
       const token = accessToken.trim()
       await Mapbox.setAccessToken(token)
-      console.log({ token })
       return token
     },
     staleTime: 15 * 60_000,

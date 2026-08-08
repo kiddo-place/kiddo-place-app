@@ -1,22 +1,12 @@
-import Mapbox from "@rnmapbox/maps"
 import * as Location from "expo-location"
 import { Stack, useRouter } from "expo-router"
 import { SymbolView } from "expo-symbols"
-import { distanceBetween } from "geofire-common"
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import {
-  ActivityIndicator,
-  Alert,
-  Platform,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native"
+import { Platform, StyleSheet, TextInput, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { useLocation, useReverseGeocode } from "@/data/location"
-import { useMapboxAccessToken } from "@/data/mapbox"
+import { useReverseGeocode } from "@/data/location"
 import { usePlaces, type PlacesViewport } from "@/data/places"
 import type {
   CheckInLocationDraft,
@@ -24,6 +14,7 @@ import type {
   Place,
 } from "@/lib/types"
 import { AppButton } from "@/ui/app-button"
+import { AppMap } from "@/ui/app-map"
 import { AppText } from "@/ui/app-text"
 import { CheckInPlaceCard } from "@/ui/check-in-place-card"
 import { FloatingActionButton } from "@/ui/floating-action-button"
@@ -43,20 +34,10 @@ type NewPlaceDraft = {
   name: string
 }
 
-type PlaceMarkerProperties = {
-  placeId: string
-  name: string
-}
-
 export default function CheckInMap() {
   const { t } = useTranslation()
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const locationQuery = useLocation()
-  const mapboxTokenQuery = useMapboxAccessToken()
-  const mapRef = useRef<Mapbox.MapView>(null)
-  const cameraRef = useRef<Mapbox.Camera>(null)
-  const mapPressRequest = useRef(0)
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
   const [newPlaceDraft, setNewPlaceDraft] = useState<NewPlaceDraft | null>(null)
   const [viewport, setViewport] = useState<PlacesViewport>({
@@ -66,143 +47,6 @@ export default function CheckInMap() {
   })
   const placesQuery = usePlaces(viewport)
   const reverseGeocodeQuery = useReverseGeocode(newPlaceDraft?.coordinates)
-  const didInitialCenter = useRef(false)
-
-  useEffect(() => {
-    const coords = locationQuery.data?.coords
-    if (!coords) return
-    if (didInitialCenter.current) return
-
-    didInitialCenter.current = true
-
-    const nextCenter = {
-      latitude: coords.latitude,
-      longitude: coords.longitude,
-    }
-    centerMapAt({ latitude: coords.latitude, longitude: coords.longitude })
-    setViewport((current) => ({ ...current, center: nextCenter }))
-  }, [locationQuery.data?.coords])
-
-  async function handleMapPress(
-    event: GeoJSON.Feature<GeoJSON.Point, Mapbox.ScreenPointPayload>,
-  ) {
-    const requestId = ++mapPressRequest.current
-    const [longitude, latitude] = event.geometry.coordinates
-    if (typeof latitude !== "number" || typeof longitude !== "number") return
-
-    const nearbyPlace = placesQuery.data?.find(
-      (place) =>
-        distanceBetween(
-          [latitude, longitude],
-          [place.latitude, place.longitude],
-        ) *
-          1000 <=
-        30,
-    )
-    if (nearbyPlace) {
-      selectPlace(nearbyPlace)
-      return
-    }
-
-    const name = await findPointOfInterestName(event)
-    if (requestId !== mapPressRequest.current) return
-    startNewPlace({ latitude, longitude }, name)
-  }
-
-  function handleMarkerPress(event: {
-    features: GeoJSON.Feature[]
-    coordinates: { latitude: number; longitude: number }
-  }) {
-    const placeId = event.features[0]?.properties?.placeId
-    if (typeof placeId !== "string") return
-
-    const place = placesQuery.data?.find((item) => item.id === placeId)
-    if (place) selectPlace(place)
-  }
-
-  function selectPlace(place: Place) {
-    mapPressRequest.current += 1
-    centerMapAt({ latitude: place.latitude, longitude: place.longitude })
-    setNewPlaceDraft(null)
-    setSelectedPlace(place)
-  }
-
-  function startNewPlace(coordinates: Coordinates, name = "") {
-    centerMapAt(coordinates)
-    setSelectedPlace(null)
-    setNewPlaceDraft({
-      coordinates,
-      name,
-    })
-  }
-
-  function centerMapAt(coordinates: Coordinates) {
-    cameraRef.current?.flyTo([coordinates.longitude, coordinates.latitude], 650)
-  }
-
-  async function findPointOfInterestName(
-    event: GeoJSON.Feature<GeoJSON.Point, Mapbox.ScreenPointPayload>,
-  ) {
-    try {
-      const features = await mapRef.current?.queryRenderedFeaturesAtPoint(
-        [event.properties.screenPointX, event.properties.screenPointY],
-        [],
-        ["poi-label", "natural-label"],
-      )
-      const name = features?.features.find(
-        (feature) => typeof feature.properties?.name === "string",
-      )?.properties?.name
-
-      return typeof name === "string" ? name : ""
-    } catch {
-      return ""
-    }
-  }
-
-  function handleMapIdle(state: Mapbox.MapState) {
-    const [longitude, latitude] = state.properties.center
-    const [neLongitude, neLatitude] = state.properties.bounds.ne
-    const [swLongitude, swLatitude] = state.properties.bounds.sw
-    if (
-      typeof latitude !== "number" ||
-      typeof longitude !== "number" ||
-      typeof neLatitude !== "number" ||
-      typeof neLongitude !== "number" ||
-      typeof swLatitude !== "number" ||
-      typeof swLongitude !== "number"
-    ) {
-      return
-    }
-
-    setViewport({
-      center: { latitude, longitude },
-      latitudeDelta: Math.max(Math.abs(neLatitude - swLatitude), 0.001),
-      longitudeDelta: Math.max(Math.abs(neLongitude - swLongitude), 0.001),
-    })
-  }
-
-  function handleCenterLocation() {
-    if (locationQuery.data) {
-      centerMapAt({
-        latitude: locationQuery.data.coords.latitude,
-        longitude: locationQuery.data.coords.longitude,
-      })
-      setSelectedPlace(null)
-      setNewPlaceDraft(null)
-    } else {
-      Alert.alert("Location unknown", "Could not get your current location")
-    }
-  }
-
-  function handleCurrentLocationPress() {
-    const coords = locationQuery.data?.coords
-    if (!coords) return
-
-    startNewPlace({
-      latitude: coords.latitude,
-      longitude: coords.longitude,
-    })
-  }
 
   const checkInLocation = selectedPlace
     ? ({
@@ -251,137 +95,105 @@ export default function CheckInMap() {
     } as never)
   }
 
-  const markerShape: GeoJSON.FeatureCollection<
-    GeoJSON.Point,
-    PlaceMarkerProperties
-  > = {
-    type: "FeatureCollection",
-    features: (placesQuery.data ?? []).map((place) => ({
-      type: "Feature",
-      id: place.id,
-      properties: { placeId: place.id, name: place.name },
-      geometry: {
-        type: "Point",
-        coordinates: [place.longitude, place.latitude],
-      },
-    })),
-  }
-
-  const selectedMarkerShape = selectedPlace
-    ? markerFeature(selectedPlace)
-    : null
-  const draftMarkerShape = newPlaceDraft
-    ? {
-        type: "Feature" as const,
-        properties: null,
-        geometry: {
-          type: "Point" as const,
-          coordinates: [
-            newPlaceDraft.coordinates.longitude,
-            newPlaceDraft.coordinates.latitude,
-          ],
-        },
-      }
-    : null
-
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ headerTransparent: true, headerTitle: "" }} />
-      {mapboxTokenQuery.isSuccess ? (
-        <View style={{ flex: 1 }}>
-          <Mapbox.MapView
-            ref={mapRef}
-            style={styles.map}
-            styleURL={Mapbox.StyleURL.SatelliteStreet}
-            compassEnabled
-            scaleBarEnabled={false}
-            logoEnabled={false}
-            attributionEnabled={false}
-            onPress={handleMapPress}
-            onMapIdle={handleMapIdle}
-          >
-            <Mapbox.Camera
-              ref={cameraRef}
-              defaultSettings={{
-                centerCoordinate: locationQuery.data
-                  ? [
-                      locationQuery.data.coords.longitude,
-                      locationQuery.data.coords.latitude,
-                    ]
-                  : undefined,
-                zoomLevel: 16,
-              }}
-            />
-            {locationQuery.permissionGranted === true && (
-              <Mapbox.UserLocation
-                visible
-                onPress={handleCurrentLocationPress}
-              />
-            )}
-            <Mapbox.ShapeSource
-              id="places"
-              shape={markerShape}
-              hitbox={{ width: 44, height: 44 }}
-              onPress={handleMarkerPress}
-            >
-              <Mapbox.SymbolLayer
-                id="place-labels"
-                aboveLayerID="poi-label"
-                style={{
-                  textAnchor: "top",
-                  textColor: "#FFFFFF",
-                  textField: ["get", "name"],
-                  textFont: ["DIN Pro Bold", "Arial Unicode MS Bold"],
-                  textHaloColor: colors.background,
-                  textHaloWidth: 1.5,
-                  textOffset: [0, 1],
-                  textSize: 12,
-                }}
-              />
-              <Mapbox.CircleLayer
-                id="place-markers"
-                style={{
-                  circleColor: colors.cyan,
-                  circleRadius: 8,
-                  circleStrokeColor: colors.background,
-                  circleStrokeWidth: 3,
-                }}
-              />
-            </Mapbox.ShapeSource>
-            {selectedMarkerShape && (
-              <Mapbox.ShapeSource
-                id="selected-place"
-                shape={selectedMarkerShape}
-              >
-                <Mapbox.CircleLayer
-                  id="selected-place-marker"
-                  style={{
-                    circleColor: colors.lime,
-                    circleRadius: 11,
-                    circleStrokeColor: colors.background,
-                    circleStrokeWidth: 3,
-                  }}
-                />
-              </Mapbox.ShapeSource>
-            )}
-            {draftMarkerShape && (
-              <Mapbox.ShapeSource id="draft-place" shape={draftMarkerShape}>
-                <Mapbox.CircleLayer
-                  id="draft-place-marker"
-                  style={{
-                    circleColor: colors.yellow,
-                    circleRadius: 11,
-                    circleStrokeColor: colors.background,
-                    circleStrokeWidth: 3,
-                  }}
-                />
-              </Mapbox.ShapeSource>
-            )}
-          </Mapbox.MapView>
+      <AppMap
+        defaultCenterCurrentLocation
+        showCurrentLocation
+        onMapPress={(coords) => {
+          // click somewhere else on the map -> create new place
+          setSelectedPlace(null)
+          setNewPlaceDraft({
+            coordinates: coords,
+            name: "",
+          })
+        }}
+        onPoiPress={(name, coords) => {
+          // click on poi label -> prefill name in draft trext input
+          if (newPlaceDraft) {
+            setNewPlaceDraft((prev) => {
+              if (!prev) return prev
+
+              // dont prefill the new place name if coords have changed
+              if (
+                prev.coordinates.latitude !== coords.latitude ||
+                prev.coordinates.longitude !== coords.longitude
+              ) {
+                return prev
+              }
+
+              // prefill name based on poi label
+              return { ...prev, name }
+            })
+          }
+        }}
+        onCurrentLocationPress={(coords) => {
+          // click on current location dot in map -> create new place
+          // TODO: figure out, when my current location is on top of a marker,
+          // if this will create a new marker on top of an existing one?
+          setNewPlaceDraft({
+            coordinates: coords,
+            name: "",
+          })
+        }}
+        onPlacePinPress={(placeId) => {
+          // click on existing place pin -> select it
+          const place = placesQuery.data?.find((item) => item.id === placeId)
+          if (place) setSelectedPlace(place)
+        }}
+        onViewportChangeSettled={(viewport) => {
+          // update the current viewport so we can load the places
+          setViewport({
+            center: viewport.center,
+            latitudeDelta: Math.max(
+              Math.abs(viewport.bounds.neLatitude - viewport.bounds.swLatitude),
+              0.001,
+            ),
+            longitudeDelta: Math.max(
+              Math.abs(
+                viewport.bounds.neLongitude - viewport.bounds.swLongitude,
+              ),
+              0.001,
+            ),
+          })
+        }}
+        placePins={
+          placesQuery.data
+            ? placesQuery.data.map((place) => ({
+                properties: { placeId: place.id, name: place.name },
+                coords: {
+                  longitude: place.longitude,
+                  latitude: place.latitude,
+                },
+              }))
+            : undefined
+        }
+        activePin={
+          selectedPlace
+            ? {
+                properties: { name: "" },
+                coords: {
+                  longitude: selectedPlace.longitude,
+                  latitude: selectedPlace.latitude,
+                },
+              }
+            : newPlaceDraft
+              ? {
+                  properties: { name: newPlaceDraft.name },
+                  coords: newPlaceDraft.coordinates,
+                }
+              : undefined
+        }
+        renderCenterCurrentPosition={({ center }) => (
           <View style={{ position: "absolute", bottom: 38, right: 16 }}>
             <FloatingActionButton
               accessibilityLabel={t("checkIn.currentLocation")}
-              onPress={() => handleCenterLocation()}
+              onPress={() => {
+                center()
+                setSelectedPlace(null)
+                setNewPlaceDraft(null)
+              }}
               renderIcon={({ color, size }) => (
                 <SymbolView
                   name={icons.currentLocation}
@@ -391,27 +203,12 @@ export default function CheckInMap() {
               )}
             />
           </View>
-        </View>
-      ) : (
-        <View style={styles.mapLoading}>
-          {mapboxTokenQuery.isPending ? (
-            <ActivityIndicator size="large" color={colors.cyan} />
-          ) : (
-            <>
-              <AppText style={styles.mapErrorText}>
-                {t("errors.generic")}
-              </AppText>
-              <AppButton
-                title={t("common.retry")}
-                variant="outline"
-                onPress={() => void mapboxTokenQuery.refetch()}
-              />
-            </>
-          )}
-        </View>
-      )}
+        )}
+      />
 
       <View style={[styles.panel, { paddingBottom: insets.bottom ?? 16 }]}>
+        {/* Todo: Loading state while we're streaming in new places? */}
+
         <SectionHeading label={t("checkIn.choosePlace")} color="blue" />
         {selectedPlace ? (
           <>
@@ -469,21 +266,10 @@ export default function CheckInMap() {
   )
 }
 
-function markerFeature(place: Place) {
-  return {
-    type: "Feature" as const,
-    properties: null,
-    geometry: {
-      type: "Point" as const,
-      coordinates: [place.longitude, place.latitude],
-    },
-  }
-}
-
 function formatAddress(address?: Location.LocationGeocodedAddress | null) {
   if (!address) return ""
 
-  const street = [address.streetNumber, address.street]
+  const street = [address.street, address.streetNumber]
     .filter((part): part is string => !!part)
     .join(" ")
   const locality = [address.postalCode, address.city]
