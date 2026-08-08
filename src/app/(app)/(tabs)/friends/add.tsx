@@ -9,7 +9,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { formatAuthError } from "@/lib/auth"
 import { sendFriendRequest } from "@/lib/data"
-import { AddFriendIntro } from "@/ui/add-friend-intro"
 import { AppText } from "@/ui/app-text"
 import { FriendCodeForm } from "@/ui/friend-code-form"
 import { icons } from "@/ui/icons"

@@ -7,8 +7,6 @@ import { debugCurrentUserId, debugFeedItems } from "@/lib/mock-data"
 import type { FeedItem } from "@/lib/types"
 import { FeedCard } from "@/ui/feed-card"
 import { FeedEmptyState } from "@/ui/feed-empty-state"
-import { FeedIntro } from "@/ui/feed-intro"
-import { ListHeader } from "@/ui/list-header"
 import { SectionHeading } from "@/ui/section-heading"
 import { colors } from "@/ui/theme"
 
@@ -85,24 +83,6 @@ export default function DebugFeed() {
         SectionSeparatorComponent={() => (
           <View style={styles.sectionSeparator} />
         )}
-        ListHeaderComponent={
-          <ListHeader
-            intro={
-              <FeedIntro
-                displayName="Preview"
-                currentUserCheckin={current.find(
-                  (item) => item.status === "active",
-                )}
-                activeFriendCheckins={friends}
-                pastCheckins={past}
-              />
-            }
-            errorTitle="The feed is taking a break"
-            pending={false}
-            pendingTitle="Finding your circle"
-            pendingDetail="Loading the latest check-ins..."
-          />
-        }
         ListEmptyComponent={<FeedEmptyState />}
         initialNumToRender={8}
       />
