@@ -1,9 +1,9 @@
 import * as Location from "expo-location"
-import { Stack, useRouter } from "expo-router"
+import { Stack, useIsFocused, useRouter } from "expo-router"
 import { SymbolView } from "expo-symbols"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Platform, StyleSheet, TextInput, View } from "react-native"
+import { Platform, StatusBar, StyleSheet, TextInput, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useReverseGeocode } from "@/data/location"
@@ -36,6 +36,7 @@ type NewPlaceDraft = {
 
 export default function CheckInMap() {
   const { t } = useTranslation()
+  const isFocused = useIsFocused()
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
@@ -97,6 +98,7 @@ export default function CheckInMap() {
 
   return (
     <View style={styles.screen}>
+      <StatusBar hidden={isFocused} />
       <Stack.Screen
         options={{
           headerTransparent: true,
