@@ -34,6 +34,7 @@ export default (): ExpoConfig => ({
   icon: "./assets/images/icon.png",
   scheme: "kiddoplace",
   userInterfaceStyle: "dark",
+  platforms: ["ios", "android"],
   ios: {
     icon: "./assets/app.icon",
     bundleIdentifier,
