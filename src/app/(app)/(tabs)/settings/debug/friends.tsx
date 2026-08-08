@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { debugFriendRequests, debugFriends } from "@/lib/mock-data"
 import type { Friend, FriendRequest } from "@/lib/types"
-import { FriendCard } from "@/ui/friend-card"
-import { FriendRequestCard } from "@/ui/friend-request-card"
-import { SectionHeading } from "@/ui/section-heading"
+import { FriendListCard } from "@/ui/friends/friend-list-card"
+import { FriendRequestCard } from "@/ui/friends/friend-request-card"
+import { SectionHeader } from "@/ui/section-header"
 import { colors } from "@/ui/theme"
 
 type FriendsPreviewItem =
@@ -76,7 +76,7 @@ export default function DebugFriends() {
                 }
               />
             ) : (
-              <FriendCard
+              <FriendListCard
                 friend={item.friend}
                 onRemove={() =>
                   Alert.alert("Preview only", "Remove is disabled here.")
@@ -87,7 +87,7 @@ export default function DebugFriends() {
         )}
         renderSectionHeader={({ section }) => (
           <View style={styles.sectionHeader}>
-            <SectionHeading
+            <SectionHeader
               label={section.title}
               color={section.color}
               count={section.count}

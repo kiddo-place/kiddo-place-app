@@ -3,11 +3,11 @@ import { useEffect, useRef } from "react"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, TextInput, View } from "react-native"
 
-import { AppButton } from "./app-button"
-import { AppText } from "./app-text"
-import { AppTextInput } from "./app-text-input"
-import { icons } from "./icons"
-import { colors } from "./theme"
+import { AppButton } from "../app-button"
+import { AppText } from "../app-text"
+import { AppTextInput } from "../app-text-input"
+import { icons } from "../icons"
+import { colors } from "../theme"
 
 export function ProfileForm({
   displayName,
@@ -54,17 +54,17 @@ export function ProfileForm({
           </View>
           <View style={styles.headingCopy}>
             <AppText weight="semibold" style={styles.cardTitle}>
-              {t("profile.nameTitle")}
+              {t("profile.name_title")}
             </AppText>
             <AppText style={styles.cardSubtitle}>
-              {t("profile.nameDescription")}
+              {t("profile.name_description")}
             </AppText>
           </View>
         </View>
         <AppTextInput
           value={displayName}
           onChangeText={onChangeDisplayName}
-          placeholder={t("profile.displayName")}
+          placeholder={t("profile.display_name_label")}
           placeholderTextColor="#60708D"
           autoCapitalize="words"
           autoCorrect={false}
@@ -85,17 +85,17 @@ export function ProfileForm({
           </View>
           <View style={styles.headingCopy}>
             <AppText weight="semibold" style={styles.cardTitle}>
-              {t("profile.childrenTitle")}
+              {t("profile.children_title")}
             </AppText>
             <AppText style={styles.cardSubtitle}>
-              {t("profile.childrenDescription")}
+              {t("profile.children_description")}
             </AppText>
           </View>
         </View>
 
         {!childNames.length && (
           <AppText style={styles.emptyChildren}>
-            {t("profile.emptyChildren")}
+            {t("profile.empty_children")}
           </AppText>
         )}
 
@@ -113,7 +113,7 @@ export function ProfileForm({
                 }}
                 value={child}
                 onChangeText={(name) => onChangeChild(index, name)}
-                placeholder={t("profile.childName")}
+                placeholder={t("profile.child_name_label")}
                 placeholderTextColor="#60708D"
                 autoCapitalize="words"
                 autoCorrect={false}
@@ -124,7 +124,7 @@ export function ProfileForm({
                 variant="danger"
                 icon={icons.remove}
                 iconOnly
-                accessibilityLabel={t("profile.removeChild", {
+                accessibilityLabel={t("profile.remove_child_label", {
                   number: index + 1,
                 })}
                 hitSlop={6}
@@ -137,7 +137,7 @@ export function ProfileForm({
 
         {childNames.length < 12 && (
           <AppButton
-            title={t("profile.addAnotherChild")}
+            title={t("profile.add_child_action")}
             variant="outline"
             icon={icons.plus}
             onPress={onAddChild}

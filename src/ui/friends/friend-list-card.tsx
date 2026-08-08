@@ -3,14 +3,14 @@ import { StyleSheet, View } from "react-native"
 
 import type { Friend } from "@/lib/types"
 
-import { AppButton } from "./app-button"
-import { AppText } from "./app-text"
-import { ChildrenSummary } from "./children-summary"
-import { icons } from "./icons"
-import { PersonAvatar } from "./person-avatar"
-import { colors } from "./theme"
+import { AppButton } from "../app-button"
+import { AppText } from "../app-text"
+import { icons } from "../icons"
+import { PersonAvatar } from "../person-avatar"
+import { colors } from "../theme"
+import { WithChildren } from "../with-children"
 
-export function FriendCard({
+export function FriendListCard({
   friend,
   onRemove,
 }: {
@@ -28,18 +28,22 @@ export function FriendCard({
             {friend.displayName}
           </AppText>
           <AppText style={styles.subtitle}>
-            {t("friends.alreadyFriend")}
+            {t("friends.friend_status")}
           </AppText>
         </View>
       </View>
 
-      <ChildrenSummary names={friend.children} color="blue" />
+      <WithChildren
+        names={friend.children}
+        label={t("friends.children_label")}
+        color="blue"
+      />
 
       <AppButton
-        title={t("friends.remove")}
+        title={t("friends.remove_action")}
         variant="danger"
         icon={icons.remove}
-        accessibilityLabel={t("friends.removeAccessibility", {
+        accessibilityLabel={t("friends.remove_accessibility_label", {
           name: friend.displayName,
         })}
         onPress={onRemove}

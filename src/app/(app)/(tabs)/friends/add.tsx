@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { formatAuthError } from "@/lib/auth"
 import { sendFriendRequest } from "@/lib/data"
 import { AppText } from "@/ui/app-text"
-import { FriendCodeForm } from "@/ui/friend-code-form"
+import { FriendCodeForm } from "@/ui/friends/friend-code-form"
 import { icons } from "@/ui/icons"
 import { colors } from "@/ui/theme"
 
@@ -25,8 +25,8 @@ export default function AddFriend() {
     mutationFn: (friendCode: string) => sendFriendRequest(friendCode),
     onSuccess: () => {
       Alert.alert(
-        t("friends.friendRequestSent"),
-        t("friends.friendRequestDescription"),
+        t("friends.request_sent_title"),
+        t("friends.request_sent_description"),
         [
           {
             text: t("common.ok"),
@@ -37,7 +37,7 @@ export default function AddFriend() {
       )
     },
     onError: (error) => {
-      Alert.alert(t("errors.couldNotAddFriend"), formatAuthError(error))
+      Alert.alert(t("errors.friend_add_failed"), formatAuthError(error))
     },
   })
 
@@ -48,13 +48,13 @@ export default function AddFriend() {
           headerBackVisible: false,
           headerTitle: () => (
             <AppText weight="semibold" style={{ fontSize: 18 }}>
-              {t("friends.addFriend")}
+              {t("friends.add_friend_action")}
             </AppText>
           ),
           headerRight: () => (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t("friends.closeAddFriend")}
+              accessibilityLabel={t("friends.close_add_friend_label")}
               hitSlop={8}
               onPress={() => router.back()}
             >
@@ -92,10 +92,10 @@ export default function AddFriend() {
           <SymbolView name={icons.people} size={20} tintColor={colors.cyan} />
           <View style={styles.infoCopy}>
             <AppText weight="semibold" style={styles.infoTitle}>
-              {t("friends.whatNext")}
+              {t("friends.request_next_steps_title")}
             </AppText>
             <AppText style={styles.infoText}>
-              {t("friends.whatNextDescription")}
+              {t("friends.request_next_steps_description")}
             </AppText>
           </View>
         </View>

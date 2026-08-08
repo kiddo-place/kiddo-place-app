@@ -11,8 +11,8 @@ import { getStorageItem, setStorageItem } from "@/lib/storage"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
 import { AppTextInput } from "@/ui/app-text-input"
-import { AuthBrand } from "@/ui/auth-brand"
-import { AuthShell } from "@/ui/auth-shell"
+import { AuthBrand } from "@/ui/auth/auth-brand"
+import { AuthShell } from "@/ui/auth/auth-shell"
 import { icons } from "@/ui/icons"
 import { StepIndicator } from "@/ui/step-indicator"
 import { colors } from "@/ui/theme"
@@ -88,28 +88,28 @@ export default function PhoneSignIn() {
   const requestCode = useMutation({
     mutationFn: async () => {
       let normalizedPhone = phone.replace(/\s/g, "")
-      if (!normalizedPhone) throw new Error(t("auth.phone.phoneNumberRequired"))
+      if (!normalizedPhone) throw new Error(t("auth.phone_number_required"))
 
       if (normalizedPhone.startsWith("+4901")) {
         normalizedPhone = normalizedPhone.replace(/^\+4901/, "+491")
       }
 
       if (!normalizedPhone.startsWith("+49")) {
-        throw new Error(t("auth.phone.onlyGermanNumbers"))
+        throw new Error(t("auth.german_number_required"))
       }
       if (normalizedPhone.length < 13 || normalizedPhone.length > 14) {
-        throw new Error(t("auth.phone.invalidGermanNumber"))
+        throw new Error(t("auth.invalid_german_number"))
       }
 
       if (!cooldownReady) {
-        throw new Error(t("auth.phone.cooldownChecking"))
+        throw new Error(t("auth.code_cooldown_checking"))
       }
 
       const currentTime = Date.now()
       const currentCooldownUntil = cooldownUntilRef.current ?? 0
       if (currentTime < currentCooldownUntil) {
         const seconds = Math.ceil((currentCooldownUntil - currentTime) / 1_000)
-        throw new Error(t("auth.phone.waitForCode", { seconds }))
+        throw new Error(t("auth.code_wait", { seconds }))
       }
 
       const nextCooldownUntil = currentTime + SMS_COOLDOWN_MS
@@ -126,18 +126,24 @@ export default function PhoneSignIn() {
       setStep("code")
     },
     onError: (requestError) =>
-      Alert.alert(t("errors.couldNotSendCode"), formatAuthError(requestError)),
+      Alert.alert(
+        t("errors.auth_code_request_failed"),
+        formatAuthError(requestError),
+      ),
   })
 
   const verifyCode = useMutation({
     mutationFn: async () => {
       if (!confirmation) {
-        throw new Error(t("auth.phone.sessionExpired"))
+        throw new Error(t("auth.session_expired"))
       }
       return confirmation.confirm(code.trim())
     },
     onError: (verifyError) =>
-      Alert.alert(t("errors.couldNotVerifyCode"), formatAuthError(verifyError)),
+      Alert.alert(
+        t("errors.auth_code_verification_failed"),
+        formatAuthError(verifyError),
+      ),
   })
 
   const busy = requestCode.isPending || verifyCode.isPending
@@ -157,7 +163,7 @@ export default function PhoneSignIn() {
         <View style={styles.topRow}>
           <AuthBrand />
           <AppButton
-            title={t("auth.phone.back")}
+            title={t("auth.phone_back")}
             variant="secondary"
             onPress={goBack}
             style={styles.backButton}
@@ -213,16 +219,16 @@ function PhoneNumberStep({
     <View style={styles.stepContent}>
       <View style={styles.heading}>
         <AppText weight="bold" style={styles.title}>
-          {t("auth.phone.stayInTheLoop")}
+          {t("auth.phone_sign_in_title")}
         </AppText>
         <AppText style={styles.description}>
-          {t("auth.phone.phoneDescription")}
+          {t("auth.phone_sign_in_description")}
         </AppText>
       </View>
 
       <View style={styles.form}>
         <AppText weight="semibold" style={styles.label}>
-          {t("auth.phone.mobileNumber")}
+          {t("auth.phone_number_label")}
         </AppText>
         <AppTextInput
           value={phone}
@@ -234,18 +240,16 @@ function PhoneNumberStep({
           autoCorrect={false}
           style={styles.input}
         />
-        <AppText style={styles.hint}>
-          {t("auth.phone.includeCountryCode")}
-        </AppText>
+        <AppText style={styles.hint}>{t("auth.country_code_hint")}</AppText>
         {cooldownSeconds > 0 && (
           <AppText style={styles.cooldownHint}>
-            {t("auth.phone.cooldown", { seconds: cooldownSeconds })}
+            {t("auth.code_cooldown", { seconds: cooldownSeconds })}
           </AppText>
         )}
       </View>
 
       <AppButton
-        title={t("auth.phone.requestCode")}
+        title={t("auth.request_code")}
         icon={icons.send}
         loading={busy}
         disabled={!phone.trim() || !cooldownReady || cooldownSeconds > 0}
@@ -280,9 +284,11 @@ function VerificationCodeStep({
     <View style={styles.stepContent}>
       <View style={styles.heading}>
         <AppText weight="bold" style={styles.title}>
-          {t("auth.phone.checkMessages")}
+          {t("auth.code_check_messages")}
         </AppText>
-        <AppText style={styles.description}>{t("auth.phone.sixDigit")}</AppText>
+        <AppText style={styles.description}>
+          {t("auth.verification_code_hint")}
+        </AppText>
       </View>
 
       <View style={styles.sentCard}>
@@ -293,12 +299,12 @@ function VerificationCodeStep({
         </View>
         <View style={styles.sentCopy}>
           <AppText weight="semibold" style={styles.sentTitle}>
-            {t("auth.phone.codeSentTo")}
+            {t("auth.code_sent_to")}
           </AppText>
           <AppText style={styles.sentPhone}>{phone}</AppText>
         </View>
         <AppButton
-          title={t("auth.phone.change")}
+          title={t("auth.phone_change")}
           variant="outline"
           onPress={onChangeNumber}
           style={styles.changeButton}
@@ -307,7 +313,7 @@ function VerificationCodeStep({
 
       <View style={styles.form}>
         <AppText weight="semibold" style={styles.label}>
-          {t("auth.phone.verificationCode")}
+          {t("auth.verification_code_label")}
         </AppText>
         <AppTextInput
           value={code}
@@ -323,7 +329,7 @@ function VerificationCodeStep({
       </View>
 
       <AppButton
-        title={t("auth.phone.verifyAndContinue")}
+        title={t("auth.verify_code")}
         icon={icons.accept}
         loading={busy}
         disabled={code.trim().length < 6}
@@ -332,7 +338,7 @@ function VerificationCodeStep({
 
       <View style={styles.codeActions}>
         <AppButton
-          title={t("auth.phone.resendCode")}
+          title={t("auth.resend_code")}
           variant="outline"
           loading={busy}
           disabled={busy || cooldownSeconds > 0}
@@ -341,8 +347,8 @@ function VerificationCodeStep({
         />
         <AppText style={styles.actionHint}>
           {cooldownSeconds > 0
-            ? t("auth.phone.cooldown", { seconds: cooldownSeconds })
-            : t("auth.phone.didntGetIt")}
+            ? t("auth.code_cooldown", { seconds: cooldownSeconds })
+            : t("auth.code_not_received")}
         </AppText>
       </View>
     </View>

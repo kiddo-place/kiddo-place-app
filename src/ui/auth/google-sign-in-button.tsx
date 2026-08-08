@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next"
 import { Image } from "react-native"
 
-import { AppButton } from "./app-button"
+import { AppButton } from "../app-button"
 
-const googleSignInIcon = require("../../assets/images/google-sign-in-icon.png")
+const googleSignInIcon = require("../../../assets/images/google-sign-in-icon.png")
 
 export function GoogleSignInButton({
   onPress,
@@ -18,13 +18,13 @@ export function GoogleSignInButton({
 
   return (
     <AppButton
-      title={t("auth.google")}
+      title={t("auth.google_sign_in")}
       variant="secondary"
       icon={<Image source={googleSignInIcon} style={styles.image} />}
       textColor="#FFFFFF"
       loading={loading}
       disabled={disabled}
-      accessibilityLabel={t("auth.google")}
+      accessibilityLabel={t("auth.google_sign_in")}
       onPress={onPress}
       style={styles.button}
     />

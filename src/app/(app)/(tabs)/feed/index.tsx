@@ -12,12 +12,12 @@ import { formatAuthError } from "@/lib/auth"
 import { checkout } from "@/lib/data"
 import type { FeedItem } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
-import { FeedCard } from "@/ui/feed-card"
-import { FeedEmptyState } from "@/ui/feed-empty-state"
+import { FeedEmptyState } from "@/ui/feed/feed-empty-state"
+import { FeedListCard } from "@/ui/feed/feed-list-card"
 import { FloatingActionButton } from "@/ui/floating-action-button"
 import { icons } from "@/ui/icons"
 import { ScrollAway } from "@/ui/scroll-away"
-import { SectionHeading } from "@/ui/section-heading"
+import { SectionHeader } from "@/ui/section-header"
 import { StatusMessage } from "@/ui/status-message"
 import { colors } from "@/ui/theme"
 
@@ -50,22 +50,26 @@ export default function Feed() {
     mutationFn: (checkInId: string) => checkout(checkInId),
     onSuccess: () => feedQuery.refetch(),
     onError: (error) => {
-      Alert.alert(t("errors.couldNotCheckOut"), formatAuthError(error))
+      Alert.alert(t("errors.checkout_failed"), formatAuthError(error))
     },
   })
 
   function confirmCheckout(checkInId: string) {
-    Alert.alert(t("feed.checkOutQuestion"), t("feed.checkOutDescription"), [
-      {
-        text: t("common.cancel"),
-        style: "cancel",
-      },
-      {
-        text: t("feed.checkOut"),
-        style: "destructive",
-        onPress: () => handleCheckout.mutate(checkInId),
-      },
-    ])
+    Alert.alert(
+      t("feed.checkout_confirmation_title"),
+      t("feed.checkout_confirmation_description"),
+      [
+        {
+          text: t("common.cancel"),
+          style: "cancel",
+        },
+        {
+          text: t("feed.checkout_action"),
+          style: "destructive",
+          onPress: () => handleCheckout.mutate(checkInId),
+        },
+      ],
+    )
   }
 
   const data = feedQuery.data
@@ -78,14 +82,14 @@ export default function Feed() {
     [
       data?.currentUserCheckin
         ? {
-            title: t("feed.currentCheckIn"),
+            title: t("feed.current_section_title"),
             color: "blue",
             data: [data.currentUserCheckin],
           }
         : undefined,
       data?.activeFriendCheckins.length
         ? {
-            title: t("feed.friendsNearby"),
+            title: t("feed.friends_nearby_section_title"),
             color: "green",
             count: data.activeFriendCheckins.length,
             data: data.activeFriendCheckins,
@@ -93,7 +97,7 @@ export default function Feed() {
         : undefined,
       data?.pastCheckins.length
         ? {
-            title: t("feed.pastCheckIns"),
+            title: t("feed.past_section_title"),
             data: data.pastCheckins,
           }
         : undefined,
@@ -105,7 +109,7 @@ export default function Feed() {
       <ScrollAway
         renderContent={() => (
           <FloatingActionButton
-            accessibilityLabel={t("checkIn.start")}
+            accessibilityLabel={t("check_in.start_action")}
             onPress={() => router.push("/(app)/check-in" as never)}
             renderIcon={({ color, size }) => (
               <SymbolView name={icons.location} size={size} tintColor={color} />
@@ -125,7 +129,7 @@ export default function Feed() {
             keyExtractor={(item: FeedItem) => item.checkInId}
             renderItem={({ item }: { item: FeedItem }) => (
               <View style={styles.cardContainer}>
-                <FeedCard
+                <FeedListCard
                   item={item}
                   currentUserId={firebaseUser?.uid}
                   onCheckOut={() => confirmCheckout(item.checkInId)}
@@ -140,7 +144,7 @@ export default function Feed() {
             )}
             renderSectionHeader={({ section }: { section: FeedSection }) => (
               <View style={styles.sectionHeader}>
-                <SectionHeading
+                <SectionHeader
                   label={section.title}
                   color={section.color}
                   count={section.count}
@@ -156,7 +160,7 @@ export default function Feed() {
                 {feedQuery.error && (
                   <View style={{ padding: 16 }}>
                     <StatusMessage
-                      title={t("feed.errorTitle")}
+                      title={t("feed.list_error_title")}
                       detail={formatAuthError(feedQuery.error)}
                       tone="error"
                     />
@@ -166,8 +170,8 @@ export default function Feed() {
                 {feedQuery.isPending && (
                   <View style={{ padding: 16 }}>
                     <StatusMessage
-                      title={t("feed.pendingTitle")}
-                      detail={t("feed.pendingDetail")}
+                      title={t("feed.list_loading_title")}
+                      detail={t("feed.list_loading_detail")}
                     />
                   </View>
                 )}

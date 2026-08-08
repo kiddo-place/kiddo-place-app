@@ -23,11 +23,11 @@ import {
 import { formatAuthError, firebaseAuth } from "@/lib/auth"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
-import { AppleSignInButton } from "@/ui/apple-sign-in-button"
-import { AuthBrand } from "@/ui/auth-brand"
-import { AuthLandingHero } from "@/ui/auth-landing-hero"
-import { AuthShell } from "@/ui/auth-shell"
-import { GoogleSignInButton } from "@/ui/google-sign-in-button"
+import { AppleSignInButton } from "@/ui/auth/apple-sign-in-button"
+import { AuthBrand } from "@/ui/auth/auth-brand"
+import { AuthLandingHero } from "@/ui/auth/auth-landing-hero"
+import { AuthShell } from "@/ui/auth/auth-shell"
+import { GoogleSignInButton } from "@/ui/auth/google-sign-in-button"
 import { icons } from "@/ui/icons"
 import { colors } from "@/ui/theme"
 
@@ -53,21 +53,21 @@ export default function SignIn() {
         response = await GoogleOneTapSignIn.presentExplicitSignIn()
       }
       if (!isSuccessResponse(response) || !response.data.idToken) {
-        throw new Error(t("auth.googleCancelled"))
+        throw new Error(t("auth.google_sign_in_cancelled"))
       }
 
       const credential = GoogleAuthProvider.credential(response.data.idToken)
       await signInWithCredential(firebaseAuth, credential)
     },
     onError: (error) => {
-      Alert.alert(t("errors.couldNotSignIn"), formatAuthError(error))
+      Alert.alert(t("errors.sign_in_failed"), formatAuthError(error))
     },
   })
 
   const appleSignIn = useMutation({
     mutationFn: async () => {
       if (Platform.OS !== "ios" || !(await isAvailableAsync())) {
-        throw new Error(t("auth.appleUnavailable"))
+        throw new Error(t("auth.apple_sign_in_unavailable"))
       }
 
       const rawNonce = Crypto.randomUUID()
@@ -83,7 +83,7 @@ export default function SignIn() {
         nonce,
       })
       if (!credential.identityToken) {
-        throw new Error(t("auth.appleNoToken"))
+        throw new Error(t("auth.apple_token_missing"))
       }
 
       const appleCredential = new OAuthProvider("apple.com").credential({
@@ -94,7 +94,7 @@ export default function SignIn() {
       await signInWithCredential(firebaseAuth, appleCredential)
     },
     onError: (error) => {
-      Alert.alert(t("errors.couldNotSignIn"), formatAuthError(error))
+      Alert.alert(t("errors.sign_in_failed"), formatAuthError(error))
     },
   })
 
@@ -122,12 +122,14 @@ export default function SignIn() {
 
           <View style={styles.divider}>
             <View style={styles.dividerLine} />
-            <AppText style={styles.dividerText}>{t("auth.orUsePhone")}</AppText>
+            <AppText style={styles.dividerText}>
+              {t("auth.phone_sign_in_alternative")}
+            </AppText>
             <View style={styles.dividerLine} />
           </View>
 
           <AppButton
-            title={t("auth.sms")}
+            title={t("auth.phone_sign_in")}
             variant="outline"
             icon={icons.phone}
             disabled={providerBusy}
@@ -135,7 +137,7 @@ export default function SignIn() {
           />
         </View>
 
-        <AppText style={styles.legal}>{t("auth.legal")}</AppText>
+        <AppText style={styles.legal}>{t("auth.legal_notice")}</AppText>
       </View>
     </AuthShell>
   )

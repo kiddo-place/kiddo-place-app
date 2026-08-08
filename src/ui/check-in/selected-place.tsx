@@ -5,11 +5,11 @@ import { Pressable, StyleSheet, View } from "react-native"
 
 import type { Place } from "@/lib/types"
 
-import { AppText } from "./app-text"
-import { icons } from "./icons"
-import { colors } from "./theme"
+import { AppText } from "../app-text"
+import { icons } from "../icons"
+import { colors } from "../theme"
 
-export function CheckInPlaceCard({
+export function CheckInSelectedPlace({
   place,
   selected = false,
   showSelectionIndicator = true,
@@ -28,7 +28,7 @@ export function CheckInPlaceCard({
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      accessibilityLabel={t("checkIn.checkInAt", { place: place.name })}
+      accessibilityLabel={t("check_in.submit_action", { place: place.name })}
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
@@ -50,7 +50,9 @@ export function CheckInPlaceCard({
         <AppText style={styles.address}>{place.address}</AppText>
         {!!place.attribution?.trim() && (
           <AppText style={styles.attribution}>
-            {t("checkIn.providedBy", { attribution: place.attribution })}
+            {t("check_in.place_attribution", {
+              attribution: place.attribution,
+            })}
           </AppText>
         )}
       </View>
@@ -89,10 +91,10 @@ export function CheckInPlaceCard({
 
 function formatDistance(distanceMeters: number, t: TFunction, locale: string) {
   if (distanceMeters < 1000) {
-    return t("checkIn.meters", { value: Math.round(distanceMeters) })
+    return t("check_in.distance_meters", { value: Math.round(distanceMeters) })
   }
 
-  return t("checkIn.kilometers", {
+  return t("check_in.distance_kilometers", {
     value: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
       distanceMeters / 1000,
     ),

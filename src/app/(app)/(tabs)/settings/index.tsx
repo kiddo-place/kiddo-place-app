@@ -37,15 +37,15 @@ export default function Settings() {
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
   const appVersion =
-    Application.nativeApplicationVersion ?? t("settings.unknownVersion")
+    Application.nativeApplicationVersion ?? t("settings.unknown_version")
   const buildVersion =
-    Application.nativeBuildVersion ?? t("settings.unknownVersion")
+    Application.nativeBuildVersion ?? t("settings.unknown_version")
   const sections: { title: string; data: SettingItem[] }[] = [
     {
       title: t("settings.account"),
       data: [
         {
-          label: t("settings.profile"),
+          label: t("settings.profile_label"),
           icon: {
             ios: "person.crop.circle",
             android: "person",
@@ -55,7 +55,7 @@ export default function Settings() {
           chevron: true,
         },
         {
-          label: t("settings.language"),
+          label: t("settings.language_label"),
           icon: {
             ios: "globe",
             android: "language",
@@ -66,7 +66,7 @@ export default function Settings() {
           chevron: true,
         },
         {
-          label: t("settings.signOut"),
+          label: t("settings.sign_out_action"),
           icon: {
             ios: "rectangle.portrait.and.arrow.right",
             android: "logout",
@@ -74,15 +74,15 @@ export default function Settings() {
           },
           onPress: () =>
             Alert.alert(
-              t("settings.signOutTitle"),
-              t("settings.signOutMessage"),
+              t("settings.sign_out_title"),
+              t("settings.sign_out_description"),
               [
                 {
                   text: t("common.cancel"),
                   style: "cancel",
                 },
                 {
-                  text: t("settings.signOut"),
+                  text: t("settings.sign_out_action"),
                   style: "destructive",
                   onPress: () => void signOut(),
                 },
@@ -153,7 +153,7 @@ export default function Settings() {
             }}
           >
             <AppText style={{ color: colors.muted, fontSize: 13 }}>
-              {t("settings.madeWithLove")}
+              {t("settings.app_credit")}
             </AppText>
             <AppText style={{ color: colors.muted, fontSize: 12 }}>
               {t("settings.version", {

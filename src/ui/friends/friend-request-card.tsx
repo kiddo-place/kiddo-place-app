@@ -3,12 +3,12 @@ import { StyleSheet, View } from "react-native"
 
 import type { FriendRequest } from "@/lib/types"
 
-import { AppButton } from "./app-button"
-import { AppText } from "./app-text"
-import { ChildrenSummary } from "./children-summary"
-import { icons } from "./icons"
-import { PersonAvatar } from "./person-avatar"
-import { colors } from "./theme"
+import { AppButton } from "../app-button"
+import { AppText } from "../app-text"
+import { icons } from "../icons"
+import { PersonAvatar } from "../person-avatar"
+import { colors } from "../theme"
+import { WithChildren } from "../with-children"
 
 export function FriendRequestCard({
   request,
@@ -30,12 +30,16 @@ export function FriendRequestCard({
             {request.requesterDisplayName}
           </AppText>
           <AppText style={styles.subtitle}>
-            {t("friends.requestDescription")}
+            {t("friends.request_description")}
           </AppText>
         </View>
       </View>
 
-      <ChildrenSummary names={request.requesterChildren} color="green" />
+      <WithChildren
+        names={request.requesterChildren}
+        label={t("friends.children_label")}
+        color="green"
+      />
 
       <View style={styles.actions}>
         <AppButton

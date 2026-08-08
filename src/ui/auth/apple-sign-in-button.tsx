@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Platform } from "react-native"
 
-import { AppButton } from "./app-button"
+import { AppButton } from "../app-button"
 
 export function AppleSignInButton({
   onPress,
@@ -39,7 +39,7 @@ export function AppleSignInButton({
 
   return (
     <AppButton
-      title={t("auth.apple")}
+      title={t("auth.apple_sign_in")}
       variant="secondary"
       icon={
         <SymbolView
@@ -52,7 +52,7 @@ export function AppleSignInButton({
       textColor="#FFFFFF"
       loading={loading}
       disabled={disabled}
-      accessibilityLabel={t("auth.apple")}
+      accessibilityLabel={t("auth.apple_sign_in")}
       onPress={onPress}
       style={styles.button}
     />

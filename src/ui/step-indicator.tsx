@@ -14,7 +14,7 @@ export function StepIndicator({
 
   return (
     <View
-      accessibilityLabel={t("onboarding.step", { step, total })}
+      accessibilityLabel={t("onboarding.step_label", { step, total })}
       style={styles.container}
     >
       {Array.from({ length: total }, (_, index) => (

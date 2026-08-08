@@ -4,11 +4,11 @@ import { ScrollView, View } from "react-native"
 
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
-import { FeedEmptyState } from "@/ui/feed-empty-state"
-import { FeedStatusPill } from "@/ui/feed-status-pill"
-import { FriendsEmptyState } from "@/ui/friends-empty-state"
+import { FeedEmptyState } from "@/ui/feed/feed-empty-state"
+import { FeedStatusPill } from "@/ui/feed/status-pill"
+import { FriendEmptyState } from "@/ui/friends/friend-empty-state"
 import { icons } from "@/ui/icons"
-import { SectionHeading } from "@/ui/section-heading"
+import { SectionHeader } from "@/ui/section-header"
 import { StatusMessage } from "@/ui/status-message"
 import { colors } from "@/ui/theme"
 
@@ -34,7 +34,7 @@ export default function DebugComponents() {
         }}
       >
         <AppLabel>Section heading</AppLabel>
-        <SectionHeading label="Friends nearby" color="green" count={3} />
+        <SectionHeader label="Friends nearby" color="green" count={3} />
 
         <AppLabel>Status pills</AppLabel>
         <View style={{ flexDirection: "row", gap: 10 }}>
@@ -93,8 +93,8 @@ export default function DebugComponents() {
 
         <AppLabel>Friends empty states</AppLabel>
         <View style={{ gap: 10 }}>
-          <FriendsEmptyState kind="requests" />
-          <FriendsEmptyState kind="friends" />
+          <FriendEmptyState kind="requests" />
+          <FriendEmptyState kind="friends" />
         </View>
       </ScrollView>
     </View>

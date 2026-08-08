@@ -49,7 +49,7 @@ export default function Language() {
       const previousLocale = locale === "de" ? "en" : "de"
       setSelectedLocale(previousLocale)
       void changeAppLocale(previousLocale)
-      Alert.alert(t("errors.couldNotUpdateProfile"), formatAuthError(error))
+      Alert.alert(t("errors.profile_update_failed"), formatAuthError(error))
     },
   })
 
@@ -69,15 +69,15 @@ export default function Language() {
         }}
       >
         <AppText style={styles.description}>
-          {t("settings.languageDescription")}
+          {t("settings.language_description")}
         </AppText>
         <View style={styles.options}>
           {locales.map((locale) => {
             const selected = selectedLocale === locale
             const label =
               locale === "en"
-                ? t("settings.languageEnglish")
-                : t("settings.languageGerman")
+                ? t("settings.language_english")
+                : t("settings.language_german")
 
             return (
               <Pressable

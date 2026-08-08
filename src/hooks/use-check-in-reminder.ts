@@ -59,9 +59,10 @@ function syncCheckInReminder(
 
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: t?.("notifications.reminderTitle") ?? "Still checked in?",
+          title:
+            t?.("notifications.check_in_reminder_title") ?? "Still checked in?",
           body:
-            t?.("notifications.reminderBody", { place: placeName }) ??
+            t?.("notifications.check_in_reminder_body", { place: placeName }) ??
             `You're still checked in at ${placeName}. Check out when you're gone.`,
           sound: true,
           data: {

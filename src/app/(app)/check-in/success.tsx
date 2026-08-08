@@ -46,7 +46,7 @@ export default function CheckInSuccess() {
           <View style={styles.eyebrow}>
             <View style={styles.eyebrowDot} />
             <AppText weight="semibold" style={styles.eyebrowText}>
-              {t("checkIn.successEyebrow")}
+              {t("check_in.success_eyebrow")}
             </AppText>
           </View>
 
@@ -59,21 +59,21 @@ export default function CheckInSuccess() {
           </View>
 
           <AppText weight="bold" style={styles.title}>
-            {t("checkIn.successTitle")}
+            {t("check_in.success_title")}
           </AppText>
           <AppText style={styles.subtitle}>
-            {t("checkIn.successSubtitle")}
+            {t("check_in.success_description")}
           </AppText>
 
           <View style={styles.liveCard}>
             <View style={styles.liveHeader}>
               <View style={styles.liveDot} />
               <AppText weight="semibold" style={styles.liveLabel}>
-                {t("feed.liveWithFriends")}
+                {t("check_in.success_feed_label")}
               </AppText>
             </View>
             <AppText style={styles.liveCopy}>
-              {t("checkIn.successLive")}
+              {t("check_in.success_feed_description")}
             </AppText>
           </View>
 
@@ -85,7 +85,7 @@ export default function CheckInSuccess() {
             ]}
           >
             <AppText weight="semibold" style={styles.buttonText}>
-              {t("feed.backToFeed")}
+              {t("check_in.back_to_feed_action")}
             </AppText>
             <AppText weight="bold" style={styles.buttonArrow}>
               →

@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
-import { AppText } from "./app-text"
-import { colors } from "./theme"
+import { AppText } from "../app-text"
+import { colors } from "../theme"
 
 export function AuthLandingHero() {
   const { t } = useTranslation()
@@ -13,14 +13,14 @@ export function AuthLandingHero() {
       <View style={styles.eyebrow}>
         <View style={styles.dot} />
         <AppText weight="semibold" style={styles.eyebrowText}>
-          {t("auth.lessPlanning")}
+          {t("auth.landing_value_proposition")}
         </AppText>
       </View>
       <AppText weight="bold" style={styles.title}>
-        {t("auth.landingTitle")}
+        {t("auth.landing_title")}
       </AppText>
       <AppText style={styles.description}>
-        {t("auth.landingDescription")}
+        {t("auth.landing_description")}
       </AppText>
     </View>
   )

@@ -2,11 +2,11 @@ import { SymbolView } from "expo-symbols"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
-import { AppButton } from "./app-button"
-import { AppText } from "./app-text"
-import { AppTextInput } from "./app-text-input"
-import { icons } from "./icons"
-import { colors } from "./theme"
+import { AppButton } from "../app-button"
+import { AppText } from "../app-text"
+import { AppTextInput } from "../app-text-input"
+import { icons } from "../icons"
+import { colors } from "../theme"
 
 export function FriendCodeForm({
   code,
@@ -31,9 +31,10 @@ export function FriendCodeForm({
 }) {
   const { t } = useTranslation()
   const canSubmit = Boolean(code.trim())
-  const resolvedHeading = heading ?? t("friends.enterCode")
-  const resolvedDescription = description ?? t("friends.inviteDescription")
-  const resolvedSubmitTitle = submitTitle ?? t("friends.sendRequest")
+  const resolvedHeading = heading ?? t("friends.friend_code_input_label")
+  const resolvedDescription =
+    description ?? t("friends.friend_code_input_description")
+  const resolvedSubmitTitle = submitTitle ?? t("friends.send_request_action")
 
   return (
     <View style={[styles.card, { marginHorizontal: horizontalInset }]}>

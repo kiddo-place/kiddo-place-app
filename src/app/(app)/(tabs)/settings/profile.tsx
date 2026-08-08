@@ -11,7 +11,7 @@ import { formatAuthError } from "@/lib/auth"
 import { updateProfile } from "@/lib/data"
 import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
-import { ProfileForm } from "@/ui/profile-form"
+import { ProfileForm } from "@/ui/profile/profile-form"
 import { colors } from "@/ui/theme"
 
 export default function Profile() {
@@ -44,7 +44,7 @@ export default function Profile() {
       router.back()
     },
     onError: (error) => {
-      Alert.alert(t("errors.couldNotUpdateProfile"), formatAuthError(error))
+      Alert.alert(t("errors.profile_update_failed"), formatAuthError(error))
     },
   })
 
@@ -88,7 +88,7 @@ export default function Profile() {
         />
 
         <AppButton
-          title={t("profile.save")}
+          title={t("profile.save_action")}
           loading={handleSubmit.isPending}
           disabled={!canSave}
           onPress={() => handleSubmit.mutate({ displayName, children })}

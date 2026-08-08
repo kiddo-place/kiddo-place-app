@@ -10,10 +10,10 @@ import { createProfile } from "@/lib/data"
 import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
-import { AuthShell } from "@/ui/auth-shell"
+import { AuthShell } from "@/ui/auth/auth-shell"
 import { icons } from "@/ui/icons"
-import { OnboardingHeader } from "@/ui/onboarding-header"
-import { ProfileForm } from "@/ui/profile-form"
+import { OnboardingHeader } from "@/ui/onboarding/onboarding-header"
+import { ProfileForm } from "@/ui/profile/profile-form"
 import { colors } from "@/ui/theme"
 
 export default function ProfileOnboarding() {
@@ -43,7 +43,7 @@ export default function ProfileOnboarding() {
       router.replace("/(app)/(tabs)/feed" as never)
     },
     onError: (error) => {
-      Alert.alert(t("errors.couldNotCreateProfile"), formatAuthError(error))
+      Alert.alert(t("errors.profile_create_failed"), formatAuthError(error))
     },
   })
 
@@ -74,10 +74,10 @@ export default function ProfileOnboarding() {
 
         <View style={styles.heading}>
           <AppText weight="bold" style={styles.title}>
-            {t("onboarding.profileTitle")}
+            {t("onboarding.profile_title")}
           </AppText>
           <AppText style={styles.description}>
-            {t("onboarding.profileDescription")}
+            {t("onboarding.profile_description")}
           </AppText>
         </View>
 
@@ -93,7 +93,7 @@ export default function ProfileOnboarding() {
         />
 
         <AppButton
-          title={t("onboarding.finishSetup")}
+          title={t("onboarding.finish_action")}
           icon={icons.accept}
           loading={finishOnboarding.isPending}
           disabled={!canFinish}

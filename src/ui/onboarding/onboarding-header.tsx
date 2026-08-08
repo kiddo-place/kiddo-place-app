@@ -4,25 +4,29 @@ import { Alert, StyleSheet, View } from "react-native"
 import { firebaseAuth } from "@/lib/firebase"
 import { unregisterCurrentDeviceToken } from "@/lib/push-notifications"
 
-import { AppButton } from "./app-button"
-import { AuthBrand } from "./auth-brand"
-import { StepIndicator } from "./step-indicator"
+import { AppButton } from "../app-button"
+import { AuthBrand } from "../auth/auth-brand"
+import { StepIndicator } from "../step-indicator"
 
 export function OnboardingHeader({ step }: { step: number }) {
   const { t } = useTranslation()
 
   function handleAbort() {
-    Alert.alert(t("onboarding.abortTitle"), t("onboarding.abortMessage"), [
-      {
-        text: t("onboarding.noContinue"),
-        style: "cancel",
-      },
-      {
-        text: t("onboarding.yesAbort"),
-        style: "destructive",
-        onPress: () => void abortSignUp(),
-      },
-    ])
+    Alert.alert(
+      t("onboarding.abort_title"),
+      t("onboarding.abort_description"),
+      [
+        {
+          text: t("onboarding.abort_cancel_action"),
+          style: "cancel",
+        },
+        {
+          text: t("onboarding.abort_confirm_action"),
+          style: "destructive",
+          onPress: () => void abortSignUp(),
+        },
+      ],
+    )
   }
 
   async function abortSignUp() {
@@ -40,7 +44,7 @@ export function OnboardingHeader({ step }: { step: number }) {
       <View style={styles.topRow}>
         <AuthBrand />
         <AppButton
-          title={t("onboarding.abort")}
+          title={t("onboarding.abort_action")}
           variant="secondary"
           onPress={handleAbort}
           style={styles.backButton}

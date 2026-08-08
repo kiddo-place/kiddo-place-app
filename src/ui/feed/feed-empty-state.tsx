@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next"
 
-import { EmptyState } from "./empty-state"
-import { icons } from "./icons"
-import { colors } from "./theme"
+import { EmptyState } from "../empty-state"
+import { icons } from "../icons"
+import { colors } from "../theme"
 
 export function FeedEmptyState() {
   const { t } = useTranslation()
@@ -11,8 +11,8 @@ export function FeedEmptyState() {
     <EmptyState
       icon={icons.location}
       tintColor={colors.cyan}
-      title={t("feed.emptyTitle")}
-      description={t("feed.emptyDescription")}
+      title={t("feed.empty_title")}
+      description={t("feed.empty_description")}
     />
   )
 }

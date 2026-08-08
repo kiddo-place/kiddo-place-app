@@ -52,7 +52,9 @@ export default function TabsLayout() {
       labelVisibilityMode={android ? "labeled" : undefined}
     >
       <NativeTabs.Trigger name="feed">
-        <NativeTabs.Trigger.Label>{t("feed.header")}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>
+          {t("feed.list_title")}
+        </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
         <NativeTabs.Trigger.Badge hidden={!activeCheckinCount}>
           {activeCheckinCount ? String(activeCheckinCount) : undefined}
@@ -61,7 +63,7 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="friends">
         <NativeTabs.Trigger.Icon sf="person.3.fill" md="group" />
         <NativeTabs.Trigger.Label>
-          {t("friends.header")}
+          {t("friends.list_title")}
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Badge hidden={!friendRequestCount}>
           {friendRequestCount ? String(friendRequestCount) : undefined}
@@ -70,7 +72,7 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Icon sf="gear" md="settings" />
         <NativeTabs.Trigger.Label>
-          {t("settings.settings")}
+          {t("settings.screen_title")}
         </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>

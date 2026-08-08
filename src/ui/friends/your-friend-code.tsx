@@ -2,11 +2,11 @@ import { SymbolView } from "expo-symbols"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
-import { AppText } from "./app-text"
-import { icons } from "./icons"
-import { colors } from "./theme"
+import { AppText } from "../app-text"
+import { icons } from "../icons"
+import { colors } from "../theme"
 
-export function FriendsYourCode({ friendCode }: { friendCode?: string }) {
+export function YourFriendCode({ friendCode }: { friendCode?: string }) {
   const { t } = useTranslation()
 
   return (
@@ -14,7 +14,7 @@ export function FriendsYourCode({ friendCode }: { friendCode?: string }) {
       <View style={styles.codeLabelRow}>
         <SymbolView name={icons.code} size={15} tintColor={colors.yellow} />
         <AppText weight="semibold" style={styles.codeLabel}>
-          {t("friends.friendCode")}
+          {t("friends.friend_code_label")}
         </AppText>
       </View>
       <AppText style={styles.code} selectable>
@@ -25,7 +25,7 @@ export function FriendsYourCode({ friendCode }: { friendCode?: string }) {
         ))}
       </AppText>
       <AppText style={styles.codeHint}>
-        {t("friends.friendCodeDescription")}
+        {t("friends.friend_code_description")}
       </AppText>
     </View>
   )

@@ -16,10 +16,10 @@ import type {
 import { AppButton } from "@/ui/app-button"
 import { AppMap } from "@/ui/app-map"
 import { AppText } from "@/ui/app-text"
-import { CheckInPlaceCard } from "@/ui/check-in-place-card"
+import { CheckInSelectedPlace } from "@/ui/check-in/selected-place"
 import { FloatingActionButton } from "@/ui/floating-action-button"
 import { icons } from "@/ui/icons"
-import { SectionHeading } from "@/ui/section-heading"
+import { SectionHeader } from "@/ui/section-header"
 import { colors } from "@/ui/theme"
 
 const FALLBACK_CENTER = { latitude: 52.52, longitude: 13.405 }
@@ -188,7 +188,7 @@ export default function CheckInMap() {
         renderCenterCurrentPosition={({ center }) => (
           <View style={{ position: "absolute", bottom: 38, right: 16 }}>
             <FloatingActionButton
-              accessibilityLabel={t("checkIn.currentLocation")}
+              accessibilityLabel={t("check_in.current_location_action")}
               onPress={() => {
                 center()
                 setSelectedPlace(null)
@@ -209,10 +209,10 @@ export default function CheckInMap() {
       <View style={[styles.panel, { paddingBottom: insets.bottom ?? 16 }]}>
         {/* Todo: Loading state while we're streaming in new places? */}
 
-        <SectionHeading label={t("checkIn.choosePlace")} color="blue" />
+        <SectionHeader label={t("check_in.place_section_title")} color="blue" />
         {selectedPlace ? (
           <>
-            <CheckInPlaceCard
+            <CheckInSelectedPlace
               place={selectedPlace}
               selected
               showSelectionIndicator={false}
@@ -220,7 +220,7 @@ export default function CheckInMap() {
               onPress={() => undefined}
             />
             <AppText style={styles.hint}>
-              {t("checkIn.createPlaceMapHint")}
+              {t("check_in.new_place_map_description")}
             </AppText>
           </>
         ) : newPlaceDraft ? (
@@ -232,7 +232,7 @@ export default function CheckInMap() {
                   current ? { ...current, name } : current,
                 )
               }
-              placeholder={t("checkIn.newPlacePlaceholder")}
+              placeholder={t("check_in.new_place_placeholder")}
               placeholderTextColor={colors.muted}
               maxLength={120}
               autoCorrect={false}
@@ -240,23 +240,23 @@ export default function CheckInMap() {
             />
             <AppText style={styles.addressText}>
               {reverseGeocodeQuery.isLoading
-                ? t("checkIn.addressLoading")
+                ? t("check_in.address_loading")
                 : formatAddress(reverseGeocodeQuery.data) ||
-                  t("checkIn.addressUnavailable")}
+                  t("check_in.address_unavailable")}
             </AppText>
             <AppText style={styles.hint}>
-              {t("checkIn.createPlaceHint")}
+              {t("check_in.new_place_description")}
             </AppText>
           </View>
         ) : (
           <View style={styles.inlineEmpty}>
             <AppText style={styles.inlineEmptyText}>
-              {t("checkIn.emptyPlace")}
+              {t("check_in.empty_place")}
             </AppText>
           </View>
         )}
         <AppButton
-          title={t("common.continue")}
+          title={t("check_in.continue_action")}
           disabled={!checkInLocation}
           onPress={handleContinue}
           style={styles.continueButton}

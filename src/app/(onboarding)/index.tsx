@@ -8,10 +8,10 @@ import { Alert, StyleSheet, View } from "react-native"
 import { formatAuthError } from "@/lib/auth"
 import { validateFriendCode } from "@/lib/data"
 import { AppText } from "@/ui/app-text"
-import { AuthShell } from "@/ui/auth-shell"
-import { FriendCodeForm } from "@/ui/friend-code-form"
+import { AuthShell } from "@/ui/auth/auth-shell"
+import { FriendCodeForm } from "@/ui/friends/friend-code-form"
 import { icons } from "@/ui/icons"
-import { OnboardingHeader } from "@/ui/onboarding-header"
+import { OnboardingHeader } from "@/ui/onboarding/onboarding-header"
 import { colors } from "@/ui/theme"
 
 export default function InviteCode() {
@@ -28,7 +28,10 @@ export default function InviteCode() {
       } as never)
     },
     onError: (error) => {
-      Alert.alert(t("errors.couldNotValidateCode"), formatAuthError(error))
+      Alert.alert(
+        t("errors.invite_code_validation_failed"),
+        formatAuthError(error),
+      )
     },
   })
 
@@ -39,19 +42,19 @@ export default function InviteCode() {
 
         <View style={styles.heading}>
           <AppText weight="bold" style={styles.title}>
-            {t("onboarding.joinTitle")}
+            {t("onboarding.join_title")}
           </AppText>
           <AppText style={styles.description}>
-            {t("onboarding.joinDescription")}
+            {t("onboarding.join_description")}
           </AppText>
         </View>
 
         <FriendCodeForm
           code={code}
           horizontalInset={0}
-          heading={t("onboarding.enterInviteCode")}
-          description={t("onboarding.friendCodeDescription")}
-          submitTitle={t("onboarding.continue")}
+          heading={t("onboarding.invite_code_label")}
+          description={t("onboarding.invite_code_description")}
+          submitTitle={t("onboarding.continue_action")}
           busy={validateCode.isPending}
           onChangeCode={setCode}
           onSubmit={(value) => validateCode.mutate(value.toUpperCase())}
@@ -63,10 +66,10 @@ export default function InviteCode() {
           </View>
           <View style={styles.infoCopy}>
             <AppText weight="semibold" style={styles.infoTitle}>
-              {t("onboarding.noInvite")}
+              {t("onboarding.no_invite")}
             </AppText>
             <AppText style={styles.infoText}>
-              {t("onboarding.infoDescription")}
+              {t("onboarding.invite_code_info")}
             </AppText>
           </View>
         </View>

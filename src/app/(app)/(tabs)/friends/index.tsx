@@ -13,13 +13,13 @@ import { removeFriend, respondToFriendRequest } from "@/lib/data"
 import type { Friend, FriendRequest } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 import { FloatingActionButton } from "@/ui/floating-action-button"
-import { FriendCard } from "@/ui/friend-card"
-import { FriendRequestCard } from "@/ui/friend-request-card"
-import { FriendsEmptyState } from "@/ui/friends-empty-state"
-import { FriendsYourCode } from "@/ui/friends-your-code"
+import { FriendEmptyState } from "@/ui/friends/friend-empty-state"
+import { FriendListCard } from "@/ui/friends/friend-list-card"
+import { FriendRequestCard } from "@/ui/friends/friend-request-card"
+import { YourFriendCode } from "@/ui/friends/your-friend-code"
 import { icons } from "@/ui/icons"
 import { ScrollAway } from "@/ui/scroll-away"
-import { SectionHeading } from "@/ui/section-heading"
+import { SectionHeader } from "@/ui/section-header"
 import { StatusMessage } from "@/ui/status-message"
 import { colors } from "@/ui/theme"
 
@@ -50,7 +50,10 @@ export default function Friends() {
       respondToFriendRequest(opts.requesterId, opts.action),
     onSuccess: () => friendsQuery.refetch(),
     onError: (error) => {
-      Alert.alert(t("errors.couldNotRespond"), formatAuthError(error))
+      Alert.alert(
+        t("errors.friend_request_response_failed"),
+        formatAuthError(error),
+      )
     },
   })
 
@@ -58,7 +61,7 @@ export default function Friends() {
     mutationFn: (opts: { friendId: string }) => removeFriend(opts.friendId),
     onSuccess: () => friendsQuery.refetch(),
     onError: (error) => {
-      Alert.alert(t("errors.couldNotRemoveFriend"), formatAuthError(error))
+      Alert.alert(t("errors.friend_remove_failed"), formatAuthError(error))
     },
   })
 
@@ -72,25 +75,29 @@ export default function Friends() {
   }
 
   function confirmIgnoreRequest(requesterId: string) {
-    Alert.alert(t("friends.ignoreQuestion"), t("friends.ignoreDescription"), [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("common.ignore"),
-        style: "destructive",
-        onPress: () =>
-          handleRequestRespond.mutate({ requesterId, action: "ignore" }),
-      },
-    ])
+    Alert.alert(
+      t("friends.ignore_request_title"),
+      t("friends.ignore_request_description"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("common.ignore"),
+          style: "destructive",
+          onPress: () =>
+            handleRequestRespond.mutate({ requesterId, action: "ignore" }),
+        },
+      ],
+    )
   }
 
   function confirmRemoveFriend(friendId: string, displayName: string) {
     Alert.alert(
-      t("friends.removeQuestion"),
-      t("friends.removeDescription", { name: displayName }),
+      t("friends.remove_confirmation_title"),
+      t("friends.remove_confirmation_description", { name: displayName }),
       [
         { text: t("common.cancel"), style: "cancel" },
         {
-          text: t("friends.remove"),
+          text: t("friends.remove_action"),
           style: "destructive",
           onPress: () => handleRemoveFriend.mutate({ friendId }),
         },
@@ -103,7 +110,7 @@ export default function Friends() {
     ? [
         {
           key: "requests",
-          title: t("friends.friendRequests"),
+          title: t("friends.requests_section_title"),
           color: "blue",
           count: data.friendRequests.length,
           data: data.friendRequests.length
@@ -115,7 +122,7 @@ export default function Friends() {
         },
         {
           key: "friends",
-          title: t("friends.yourFriends"),
+          title: t("friends.list_section_title"),
           color: "green",
           count: data.friends.length,
           data: data.friends.length
@@ -133,7 +140,7 @@ export default function Friends() {
       <ScrollAway
         renderContent={() => (
           <FloatingActionButton
-            accessibilityLabel={t("friends.addFriend")}
+            accessibilityLabel={t("friends.add_friend_action")}
             onPress={() => router.push("/(app)/(tabs)/friends/add")}
             renderIcon={({ color, size }) => (
               <SymbolView
@@ -163,7 +170,7 @@ export default function Friends() {
             }}
             renderItem={({ item }: { item: FriendsListItem }) => {
               if (item.type === "empty") {
-                return <FriendsEmptyState kind={item.kind} />
+                return <FriendEmptyState kind={item.kind} />
               }
 
               return (
@@ -182,7 +189,7 @@ export default function Friends() {
                       }
                     />
                   ) : (
-                    <FriendCard
+                    <FriendListCard
                       friend={item.friend}
                       onRemove={() =>
                         confirmRemoveFriend(
@@ -197,7 +204,7 @@ export default function Friends() {
             }}
             renderSectionHeader={({ section }: { section: FriendsSection }) => (
               <View style={styles.sectionHeader}>
-                <SectionHeading
+                <SectionHeader
                   label={section.title}
                   color={section.color}
                   count={section.count}
@@ -211,13 +218,13 @@ export default function Friends() {
             ListHeaderComponent={
               <>
                 <View style={{ padding: 16 }}>
-                  <FriendsYourCode friendCode={profile?.friendCode} />
+                  <YourFriendCode friendCode={profile?.friendCode} />
                 </View>
 
                 {friendsQuery.error && (
                   <View style={{ padding: 16 }}>
                     <StatusMessage
-                      title={t("friends.errorTitle")}
+                      title={t("friends.list_error_title")}
                       detail={formatAuthError(friendsQuery.error)}
                       tone="error"
                     />
@@ -227,8 +234,8 @@ export default function Friends() {
                 {friendsQuery.isPending && (
                   <View style={{ padding: 16 }}>
                     <StatusMessage
-                      title={t("friends.pendingTitle")}
-                      detail={t("friends.pendingDetail")}
+                      title={t("friends.list_loading_title")}
+                      detail={t("friends.list_loading_detail")}
                     />
                   </View>
                 )}

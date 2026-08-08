@@ -19,10 +19,15 @@ import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
 import { AppMap } from "@/ui/app-map"
 import { AppText } from "@/ui/app-text"
-import { FeedCardContent } from "@/ui/feed-card"
+import { CheckinDivider } from "@/ui/feed/checkin-divider"
+import { FeedCheckInNote } from "@/ui/feed/checkin-note"
+import { FeedCheckoutButton } from "@/ui/feed/checkout-button"
+import { FeedLocation } from "@/ui/feed/location"
+import { FeedOwnerInfo } from "@/ui/feed/owner-info"
 import { icons } from "@/ui/icons"
 import { StatusMessage } from "@/ui/status-message"
 import { colors } from "@/ui/theme"
+import { WithChildren } from "@/ui/with-children"
 
 export default function CheckInDetails() {
   const { t } = useTranslation()
@@ -40,19 +45,23 @@ export default function CheckInDetails() {
     mutationFn: (id: string) => checkout(id),
     onSuccess: () => checkInQuery.refetch(),
     onError: (error) => {
-      Alert.alert(t("errors.couldNotCheckOut"), formatAuthError(error))
+      Alert.alert(t("errors.checkout_failed"), formatAuthError(error))
     },
   })
 
   function confirmCheckout(id: string) {
-    Alert.alert(t("feed.checkOutQuestion"), t("feed.checkOutDescription"), [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("feed.checkOut"),
-        style: "destructive",
-        onPress: () => handleCheckout.mutate(id),
-      },
-    ])
+    Alert.alert(
+      t("feed.checkout_confirmation_title"),
+      t("feed.checkout_confirmation_description"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("feed.checkout_action"),
+          style: "destructive",
+          onPress: () => handleCheckout.mutate(id),
+        },
+      ],
+    )
   }
 
   function openInMaps() {
@@ -63,7 +72,6 @@ export default function CheckInDetails() {
     const url = Platform.select({
       ios: `http://maps.apple.com/?ll=${latitude},${longitude}&q=${label}`,
       android: `geo:${latitude},${longitude}?q=${latitude},${longitude}(${label})`,
-      default: `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`,
     })
 
     if (url) void Linking.openURL(url)
@@ -76,7 +84,7 @@ export default function CheckInDetails() {
         headerShadowVisible: false,
         headerTitle: () => (
           <AppText weight="semibold" style={{ fontSize: 18 }}>
-            {t("checkInDetails.header")}
+            {t("feed.detail_title")}
           </AppText>
         ),
         headerTransparent: true,
@@ -90,8 +98,8 @@ export default function CheckInDetails() {
         {screen}
         <View style={[styles.message, { paddingTop: headerHeight + 16 }]}>
           <StatusMessage
-            title={t("checkInDetails.pendingTitle")}
-            detail={t("checkInDetails.pendingDetail")}
+            title={t("feed.detail_loading_title")}
+            detail={t("feed.detail_loading_detail")}
           />
         </View>
       </View>
@@ -106,13 +114,13 @@ export default function CheckInDetails() {
           <StatusMessage
             title={
               checkInQuery.error
-                ? t("feed.errorTitle")
-                : t("checkInDetails.unavailableTitle")
+                ? t("feed.detail_error_title")
+                : t("feed.detail_unavailable_title")
             }
             detail={
               checkInQuery.error
                 ? formatAuthError(checkInQuery.error)
-                : t("checkInDetails.unavailableDetail")
+                : t("feed.detail_unavailable_detail")
             }
             tone={checkInQuery.error ? "error" : undefined}
           />
@@ -133,10 +141,23 @@ export default function CheckInDetails() {
           },
         ]}
       >
-        <FeedCardContent
+        <FeedOwnerInfo item={item} currentUserId={firebaseUser?.uid} />
+        <CheckinDivider />
+        <FeedLocation
+          location={item.location}
+          active={item.status === "active"}
+        />
+        <CheckinDivider />
+        <WithChildren
+          names={item.children}
+          label={t("feed.children_label")}
+          color="green"
+        />
+        <FeedCheckInNote note={item.note} />
+        <FeedCheckoutButton
           item={item}
           currentUserId={firebaseUser?.uid}
-          onCheckOut={confirmCheckout}
+          onPress={confirmCheckout}
         />
 
         <View style={styles.mapBox}>
@@ -157,7 +178,7 @@ export default function CheckInDetails() {
         </View>
 
         <AppButton
-          title={t("checkInDetails.openInMaps")}
+          title={t("feed.open_in_maps_action")}
           variant="outline"
           icon={icons.location}
           onPress={openInMaps}
@@ -177,7 +198,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    gap: 24,
+    gap: 20,
     paddingHorizontal: 16,
   },
   mapBox: {

@@ -10,7 +10,7 @@ export default function SettingsLayout() {
   return (
     <Stack
       screenOptions={{
-        headerTitle: () => <HeaderTitle title={t("settings.settings")} />,
+        headerTitle: () => <HeaderTitle title={t("settings.screen_title")} />,
         headerTitleAlign: "center",
         headerTransparent: true,
         headerBackButtonDisplayMode: "minimal",
@@ -21,13 +21,17 @@ export default function SettingsLayout() {
       <Stack.Screen
         name="profile"
         options={{
-          headerTitle: () => <HeaderTitle title={t("settings.profile")} />,
+          headerTitle: () => (
+            <HeaderTitle title={t("settings.profile_label")} />
+          ),
         }}
       />
       <Stack.Screen
         name="language"
         options={{
-          headerTitle: () => <HeaderTitle title={t("settings.language")} />,
+          headerTitle: () => (
+            <HeaderTitle title={t("settings.language_label")} />
+          ),
         }}
       />
       <Stack.Screen name="debug" options={{ headerShown: false }} />

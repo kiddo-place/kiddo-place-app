@@ -2,10 +2,10 @@ import type { ReactNode } from "react"
 import { StyleSheet, View } from "react-native"
 
 import { AppText } from "./app-text"
-import { FeedDot } from "./feed-dot"
+import { Dot } from "./dot"
 import { colors } from "./theme"
 
-export function SectionHeading({
+export function SectionHeader({
   label,
   color,
   count,
@@ -19,7 +19,7 @@ export function SectionHeading({
   return (
     <View style={styles.heading}>
       <View style={styles.label}>
-        {color && <FeedDot color={color} />}
+        {color && <Dot color={color} />}
         <AppText weight="semibold" style={styles.title}>
           {label}
         </AppText>

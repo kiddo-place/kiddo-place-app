@@ -7,9 +7,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { debugCheckInPlaces } from "@/lib/mock-data"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
-import { CheckInChildCard } from "@/ui/check-in-child-card"
-import { CheckInPlaceCard } from "@/ui/check-in-place-card"
-import { SectionHeading } from "@/ui/section-heading"
+import { CheckInChildOption } from "@/ui/check-in/child-card"
+import { CheckInSelectedPlace } from "@/ui/check-in/selected-place"
+import { SectionHeader } from "@/ui/section-header"
 import { colors } from "@/ui/theme"
 
 const debugChildren = ["Mia", "Leo", "Nora"]
@@ -46,10 +46,10 @@ export default function DebugCheckIn() {
         ]}
       >
         <View style={styles.section}>
-          <SectionHeading label="Choose a place" color="blue" />
+          <SectionHeader label="Choose a place" color="blue" />
           <View style={styles.list}>
             {debugCheckInPlaces.map((place) => (
-              <CheckInPlaceCard
+              <CheckInSelectedPlace
                 key={place.id}
                 place={place}
                 selected={selectedPlaceId === place.id}
@@ -60,14 +60,14 @@ export default function DebugCheckIn() {
         </View>
 
         <View style={styles.section}>
-          <SectionHeading
+          <SectionHeader
             label="Who's coming?"
             color="green"
             count={selectedChildren.length}
           />
           <View style={styles.list}>
             {debugChildren.map((child) => (
-              <CheckInChildCard
+              <CheckInChildOption
                 key={child}
                 name={child}
                 selected={selectedChildren.includes(child)}
@@ -78,7 +78,7 @@ export default function DebugCheckIn() {
         </View>
 
         <View style={styles.section}>
-          <SectionHeading label="Leave a note" color="blue" />
+          <SectionHeader label="Leave a note" color="blue" />
           <AppText style={styles.hint}>
             Optional details for friends who might join you.
           </AppText>

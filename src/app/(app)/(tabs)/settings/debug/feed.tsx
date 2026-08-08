@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { debugCurrentUserId, debugFeedItems } from "@/lib/mock-data"
 import type { FeedItem } from "@/lib/types"
-import { FeedCard } from "@/ui/feed-card"
-import { FeedEmptyState } from "@/ui/feed-empty-state"
-import { SectionHeading } from "@/ui/section-heading"
+import { FeedEmptyState } from "@/ui/feed/feed-empty-state"
+import { FeedListCard } from "@/ui/feed/feed-list-card"
+import { SectionHeader } from "@/ui/section-header"
 import { colors } from "@/ui/theme"
 
 type PreviewSection = {
@@ -61,7 +61,7 @@ export default function DebugFeed() {
         keyExtractor={(item) => item.checkInId}
         renderItem={({ item }) => (
           <View style={styles.cardContainer}>
-            <FeedCard
+            <FeedListCard
               item={item}
               currentUserId={debugCurrentUserId}
               onCheckOut={() =>
@@ -72,7 +72,7 @@ export default function DebugFeed() {
         )}
         renderSectionHeader={({ section }) => (
           <View style={styles.sectionHeader}>
-            <SectionHeading
+            <SectionHeader
               label={section.title}
               color={section.color}
               count={section.count}

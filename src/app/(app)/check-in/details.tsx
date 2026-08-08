@@ -25,10 +25,10 @@ import type {
 import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
-import { CheckInChildCard } from "@/ui/check-in-child-card"
-import { CheckInNoteInput } from "@/ui/check-in-note-input"
+import { CheckInChildOption } from "@/ui/check-in/child-card"
+import { CheckInNoteInput } from "@/ui/check-in/note-input"
 import { icons } from "@/ui/icons"
-import { SectionHeading } from "@/ui/section-heading"
+import { SectionHeader } from "@/ui/section-header"
 import { colors } from "@/ui/theme"
 
 function HeaderTitle() {
@@ -38,7 +38,8 @@ function HeaderTitle() {
     <AppText weight="semibold" style={{ fontSize: 18 }}>
       <Text style={{ color: "#3DDCFF" }}>kiddo</Text>
       <Text style={{ color: "#FFC93D" }}>.</Text>
-      <Text style={{ color: "#6FDC3D" }}>place</Text> {t("checkIn.header")}
+      <Text style={{ color: "#6FDC3D" }}>place</Text>{" "}
+      {t("check_in.screen_title")}
     </AppText>
   )
 }
@@ -75,7 +76,7 @@ export default function CheckInDetails() {
       router.replace("/(app)/check-in/success" as never)
     },
     onError: (error) => {
-      Alert.alert(t("errors.couldNotCheckIn"), formatAuthError(error))
+      Alert.alert(t("errors.check_in_failed"), formatAuthError(error))
     },
   })
 
@@ -122,8 +123,8 @@ export default function CheckInDetails() {
         }}
       />
       <View style={styles.section}>
-        <SectionHeading
-          label={t("checkIn.choosePlace")}
+        <SectionHeader
+          label={t("check_in.place_section_title")}
           color="blue"
           action={
             <Pressable
@@ -155,11 +156,13 @@ export default function CheckInDetails() {
               {place.name}
             </AppText>
             <AppText style={styles.placeAddress}>
-              {placeAddress || t("checkIn.addressUnavailable")}
+              {placeAddress || t("check_in.address_unavailable")}
             </AppText>
             {!!place.attribution?.trim() && (
               <AppText style={styles.attribution}>
-                {t("checkIn.providedBy", { attribution: place.attribution })}
+                {t("check_in.place_attribution", {
+                  attribution: place.attribution,
+                })}
               </AppText>
             )}
           </View>
@@ -167,15 +170,15 @@ export default function CheckInDetails() {
       </View>
 
       <View style={styles.section}>
-        <SectionHeading
-          label={t("checkIn.whosComing")}
+        <SectionHeader
+          label={t("check_in.children_section_title")}
           color="green"
           count={selectedChildren.length}
         />
         {profile?.children.length ? (
           <View style={styles.cardList}>
             {profile.children.map((child) => (
-              <CheckInChildCard
+              <CheckInChildOption
                 key={child}
                 name={child}
                 selected={selectedChildren.includes(child)}
@@ -186,23 +189,23 @@ export default function CheckInDetails() {
         ) : (
           <View style={styles.emptyCard}>
             <AppText style={styles.emptyText}>
-              {t("checkIn.emptyChildren")}
+              {t("check_in.empty_children")}
             </AppText>
           </View>
         )}
       </View>
 
       <View style={styles.section}>
-        <SectionHeading label={t("checkIn.leaveNote")} color="blue" />
-        <AppText style={styles.hint}>{t("checkIn.noteHint")}</AppText>
+        <SectionHeader label={t("check_in.note_section_title")} color="blue" />
+        <AppText style={styles.hint}>{t("check_in.note_description")}</AppText>
         <CheckInNoteInput value={note} onChangeText={setNote} />
       </View>
 
       <AppButton
         title={
           handleSubmit.isPending
-            ? t("checkIn.checkingIn")
-            : t("checkIn.checkInAt", { place: place.name })
+            ? t("check_in.submitting")
+            : t("check_in.submit_action", { place: place.name })
         }
         loading={handleSubmit.isPending}
         onPress={() =>

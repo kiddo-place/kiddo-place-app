@@ -1,21 +1,21 @@
 import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
-import { AppText } from "./app-text"
-import { FeedDot } from "./feed-dot"
-import { colors } from "./theme"
+import { AppText } from "../app-text"
+import { Dot } from "../dot"
+import { colors } from "../theme"
 
 export function FeedStatusPill({ active }: { active: boolean }) {
   const { t } = useTranslation()
 
   return (
     <View style={[styles.pill, active ? styles.live : styles.past]}>
-      {active && <FeedDot color="green" size="sm" />}
+      {active && <Dot color="green" size="sm" />}
       <AppText
         weight="semibold"
         style={[styles.text, !active && styles.pastText]}
       >
-        {active ? t("feed.live") : t("feed.past")}
+        {active ? t("feed.active_status") : t("feed.ended_status")}
       </AppText>
     </View>
   )

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { Platform, StyleSheet, TextInput } from "react-native"
 
-import { colors } from "./theme"
+import { colors } from "../theme"
 
 export function CheckInNoteInput({
   value,
@@ -16,7 +16,7 @@ export function CheckInNoteInput({
     <TextInput
       value={value}
       onChangeText={onChangeText}
-      placeholder={t("checkIn.notePlaceholder")}
+      placeholder={t("check_in.note_placeholder")}
       placeholderTextColor={colors.muted}
       multiline
       maxLength={240}

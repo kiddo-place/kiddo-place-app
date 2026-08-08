@@ -7,7 +7,7 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { colors } from "./theme"
+import { colors } from "../theme"
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets()

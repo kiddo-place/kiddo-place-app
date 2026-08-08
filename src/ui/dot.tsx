@@ -2,7 +2,7 @@ import { View, StyleSheet } from "react-native"
 
 import { colors } from "./theme"
 
-export function FeedDot({
+export function Dot({
   color,
   size = "md",
 }: {

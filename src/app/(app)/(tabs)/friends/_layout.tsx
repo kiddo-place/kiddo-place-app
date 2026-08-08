@@ -30,7 +30,7 @@ function HeaderTitle() {
 
   return (
     <AppText weight="semibold" style={{ fontSize: 18 }}>
-      {t("friends.header")}
+      {t("friends.list_title")}
     </AppText>
   )
 }
