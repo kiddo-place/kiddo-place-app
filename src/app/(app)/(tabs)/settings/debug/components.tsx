@@ -5,6 +5,7 @@ import { ScrollView, View } from "react-native"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
 import { FeedEmptyState } from "@/ui/feed/feed-empty-state"
+import { FeedUpdateBanner } from "@/ui/feed/feed-update-banner"
 import { FeedStatusPill } from "@/ui/feed/status-pill"
 import { FriendEmptyState } from "@/ui/friends/friend-empty-state"
 import { icons } from "@/ui/icons"
@@ -90,6 +91,38 @@ export default function DebugComponents() {
             title="The feed is taking a break"
             detail="Could not connect to the feed."
             tone="error"
+          />
+        </View>
+
+        <AppLabel>Feed update banner</AppLabel>
+        <View style={{ gap: 10 }}>
+          <FeedUpdateBanner
+            isPending={false}
+            isDownloading={false}
+            isRestarting={false}
+            onInstall={() => undefined}
+            onDismiss={() => undefined}
+          />
+          <FeedUpdateBanner
+            isPending={false}
+            isDownloading
+            isRestarting={false}
+            onInstall={() => undefined}
+            onDismiss={() => undefined}
+          />
+          <FeedUpdateBanner
+            isPending
+            isDownloading={false}
+            isRestarting={false}
+            onInstall={() => undefined}
+            onDismiss={() => undefined}
+          />
+          <FeedUpdateBanner
+            isPending
+            isDownloading={false}
+            isRestarting
+            onInstall={() => undefined}
+            onDismiss={() => undefined}
           />
         </View>
 

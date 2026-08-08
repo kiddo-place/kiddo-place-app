@@ -197,6 +197,18 @@ const de = {
     note_label: "NOTIZ",
     open_in_maps_action: "In Maps-App öffnen",
     past_section_title: "Vergangene Check-ins",
+    update_available_description:
+      "Lade die neueste Version herunter und starte die App danach neu.",
+    update_available_title: "Eine neue Version ist verfügbar",
+    update_dismiss_action: "Später",
+    update_download_action: "Update laden",
+    update_error_description:
+      "Das Update konnte nicht installiert werden. Bitte versuche es später erneut.",
+    update_error_title: "Update nicht verfügbar",
+    update_ready_description:
+      "Die neueste Version ist bereit. Starte die App neu, um sie zu nutzen.",
+    update_ready_title: "Update bereit",
+    update_restart_action: "Jetzt neu starten",
   },
   settings: {
     about: "Über",

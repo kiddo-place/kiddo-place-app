@@ -190,6 +190,18 @@ const en = {
     note_label: "NOTE",
     open_in_maps_action: "Open in Maps App",
     past_section_title: "Past check-ins",
+    update_available_description:
+      "Download the latest version, then restart the app when you're ready.",
+    update_available_title: "A new version is available",
+    update_dismiss_action: "Not now",
+    update_download_action: "Download update",
+    update_error_description:
+      "We couldn't install the update. Please try again later.",
+    update_error_title: "Update unavailable",
+    update_ready_description:
+      "The latest version is ready. Restart the app to use it.",
+    update_ready_title: "Update ready",
+    update_restart_action: "Restart now",
   },
   settings: {
     about: "About",

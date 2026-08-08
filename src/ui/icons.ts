@@ -89,4 +89,9 @@ export const icons = {
     android: "my_location",
     web: "my_location",
   },
+  update: {
+    ios: "arrow.down.circle.fill",
+    android: "system_update_alt",
+    web: "system_update_alt",
+  },
 } as const

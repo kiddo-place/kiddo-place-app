@@ -8,12 +8,14 @@ import { Alert, RefreshControl, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useFeed } from "@/data/feed"
+import { useAppUpdate } from "@/hooks/use-app-update"
 import { formatAuthError } from "@/lib/auth"
 import { checkout } from "@/lib/data"
 import type { FeedItem } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 import { FeedEmptyState } from "@/ui/feed/feed-empty-state"
 import { FeedListCard } from "@/ui/feed/feed-list-card"
+import { FeedUpdateBanner } from "@/ui/feed/feed-update-banner"
 import { FloatingActionButton } from "@/ui/floating-action-button"
 import { icons } from "@/ui/icons"
 import { ScrollAway } from "@/ui/scroll-away"
@@ -34,6 +36,7 @@ export default function Feed() {
   const { firebaseUser } = useAuth()
   const headerHeight = useHeaderHeight()
   const feedQuery = useFeed()
+  const appUpdate = useAppUpdate()
   const insets = useSafeAreaInsets()
   const [isRefreshing, setIsRefreshing] = useState(false)
 
@@ -156,9 +159,20 @@ export default function Feed() {
               <View style={styles.sectionSeparator} />
             )}
             ListHeaderComponent={
-              <>
+              <View style={styles.listHeader}>
+                {appUpdate.isVisible && (
+                  <View style={styles.updateBannerContainer}>
+                    <FeedUpdateBanner
+                      isPending={appUpdate.isPending}
+                      isDownloading={appUpdate.isDownloading}
+                      isRestarting={appUpdate.isRestarting}
+                      onInstall={appUpdate.onInstall}
+                      onDismiss={appUpdate.onDismiss}
+                    />
+                  </View>
+                )}
                 {feedQuery.error && (
-                  <View style={{ padding: 16 }}>
+                  <View style={styles.messageContainer}>
                     <StatusMessage
                       title={t("feed.list_error_title")}
                       detail={formatAuthError(feedQuery.error)}
@@ -168,14 +182,14 @@ export default function Feed() {
                 )}
 
                 {feedQuery.isPending && (
-                  <View style={{ padding: 16 }}>
+                  <View style={styles.messageContainer}>
                     <StatusMessage
                       title={t("feed.list_loading_title")}
                       detail={t("feed.list_loading_detail")}
                     />
                   </View>
                 )}
-              </>
+              </View>
             }
             ListEmptyComponent={
               feedQuery.isSuccess && !hasFeedItems ? (
@@ -212,6 +226,16 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingBottom: 36,
+  },
+  listHeader: {
+    gap: 12,
+    marginTop: 16,
+  },
+  updateBannerContainer: {
+    paddingHorizontal: 16,
+  },
+  messageContainer: {
+    paddingHorizontal: 16,
   },
   cardContainer: {
     paddingHorizontal: 16,

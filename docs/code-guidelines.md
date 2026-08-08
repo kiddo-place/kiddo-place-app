@@ -11,6 +11,10 @@
 - UI Components usually shouldn't have a `style` prop that is used for layouting. Layouting should happen by wrapping components in the parent component, not by passing a padding or margin into the component.
 - same for borders at the top or the bottom: if the border is a divider on the layout, it should be in the layout (parent component) and not the UI component.
 
+## React
+
+- Use the on/handle naming convention for functions that handle events. e.g. `onPress` has a `handlePress`. If `handlePress` sounds too generic, it could be `handleContinuePress`
+
 ## Fetching data
 
 - Use tanstack query whenever possible
