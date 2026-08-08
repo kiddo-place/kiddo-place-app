@@ -1,14 +1,16 @@
 import { useMutation } from "@tanstack/react-query"
 import { useHeaderHeight } from "expo-router/react-navigation"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import {
+  changeAppLanguage,
   changeAppLocale,
   getDeviceLocale,
   normalizeLocale,
+  type AppLanguage,
   type AppLocale,
 } from "@/i18n"
 import { formatAuthError } from "@/lib/auth"
@@ -17,20 +19,18 @@ import { useAuth } from "@/providers/auth-provider"
 import { AppText } from "@/ui/app-text"
 import { colors } from "@/ui/theme"
 
-const locales: AppLocale[] = ["en", "de"]
+const locales: AppLanguage[] = ["en", "de", "cimode"]
 
 export default function Language() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { profile, refreshProfile } = useAuth()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
-  const [selectedLocale, setSelectedLocale] = useState<AppLocale>(
-    normalizeLocale(profile?.locale ?? getDeviceLocale()),
+  const [selectedLocale, setSelectedLocale] = useState<AppLanguage>(() =>
+    i18n.language === "cimode"
+      ? "cimode"
+      : normalizeLocale(profile?.locale ?? getDeviceLocale()),
   )
-
-  useEffect(() => {
-    if (profile?.locale) setSelectedLocale(normalizeLocale(profile.locale))
-  }, [profile?.locale])
 
   const saveLocale = useMutation({
     mutationFn: async (locale: AppLocale) => {
@@ -53,9 +53,13 @@ export default function Language() {
     },
   })
 
-  function selectLocale(locale: AppLocale) {
+  async function selectLocale(locale: AppLanguage) {
     if (locale === selectedLocale || saveLocale.isPending) return
     setSelectedLocale(locale)
+    if (locale === "cimode") {
+      await changeAppLanguage(locale)
+      return
+    }
     saveLocale.mutate(locale)
   }
 
@@ -74,10 +78,11 @@ export default function Language() {
         <View style={styles.options}>
           {locales.map((locale) => {
             const selected = selectedLocale === locale
-            const label =
-              locale === "en"
-                ? t("settings.language_english")
-                : t("settings.language_german")
+            const label = {
+              en: t("settings.language_english"),
+              de: t("settings.language_german"),
+              cimode: "i18n keys",
+            }[locale]
 
             return (
               <Pressable
@@ -86,7 +91,7 @@ export default function Language() {
                 accessibilityState={{ selected }}
                 accessibilityLabel={label}
                 disabled={saveLocale.isPending}
-                onPress={() => selectLocale(locale)}
+                onPress={() => void selectLocale(locale)}
                 style={({ pressed }) => [
                   styles.option,
                   selected && styles.selectedOption,

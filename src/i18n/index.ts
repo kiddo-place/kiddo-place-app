@@ -7,6 +7,7 @@ import en from "./locales/en"
 
 export const appLocales = ["en", "de"] as const
 export type AppLocale = (typeof appLocales)[number]
+export type AppLanguage = AppLocale | "cimode"
 
 export function normalizeLocale(value: unknown): AppLocale {
   return value === "de" ? "de" : "en"
@@ -17,7 +18,11 @@ export function getDeviceLocale(): AppLocale {
 }
 
 export function changeAppLocale(locale: unknown) {
-  return i18next.changeLanguage(normalizeLocale(locale))
+  return changeAppLanguage(normalizeLocale(locale))
+}
+
+export function changeAppLanguage(language: AppLanguage) {
+  return i18next.changeLanguage(language)
 }
 
 void i18next.use(initReactI18next).init({
