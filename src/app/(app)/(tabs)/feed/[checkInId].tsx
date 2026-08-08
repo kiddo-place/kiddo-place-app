@@ -82,6 +82,7 @@ export default function CheckInDetails() {
   const screen = (
     <Stack.Screen
       options={{
+        title: t("feed.detail_title"),
         headerBackButtonDisplayMode: "minimal",
         headerShadowVisible: false,
         headerTitle: () => (

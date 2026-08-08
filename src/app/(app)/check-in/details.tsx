@@ -106,6 +106,7 @@ export default function CheckInDetails() {
     >
       <Stack.Screen
         options={{
+          title: t("check_in.screen_title"),
           headerBackButtonDisplayMode: "minimal",
           headerShadowVisible: false,
           headerTitle: () => <HeaderTitle />,

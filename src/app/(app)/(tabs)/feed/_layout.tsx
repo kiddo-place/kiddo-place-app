@@ -1,13 +1,17 @@
 import { Stack } from "expo-router"
+import { useTranslation } from "react-i18next"
 import { Text } from "react-native"
 
 import { AppText } from "@/ui/app-text"
 import { HeaderBackground } from "@/ui/header-background"
 
 export default function FeedLayout() {
+  const { t } = useTranslation()
+
   return (
     <Stack
       screenOptions={{
+        title: t("feed.list_title"),
         headerTitle: () => <HeaderTitle />,
         headerTitleAlign: "center",
         headerTransparent: true,

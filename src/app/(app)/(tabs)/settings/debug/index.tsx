@@ -38,7 +38,7 @@ export default function DebugMenu() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ headerTitle: "Debug" }} />
+      <Stack.Screen options={{ title: "Debug", headerTitle: "Debug" }} />
       <ScrollView
         contentContainerStyle={[
           styles.content,

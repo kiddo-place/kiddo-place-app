@@ -45,6 +45,7 @@ export default function AddFriend() {
     <View style={styles.screen}>
       <Stack.Screen
         options={{
+          title: t("friends.add_friend_action"),
           headerBackVisible: false,
           headerTitle: () => (
             <AppText weight="semibold" style={{ fontSize: 18 }}>

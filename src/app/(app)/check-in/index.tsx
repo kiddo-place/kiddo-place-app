@@ -101,6 +101,7 @@ export default function CheckInMap() {
       <StatusBar hidden={isFocused} />
       <Stack.Screen
         options={{
+          title: t("check_in.screen_title"),
           headerTransparent: true,
           headerTitle: "",
           headerBackground: Platform.select({

@@ -58,7 +58,10 @@ function RootNavigator() {
           }}
         >
           <Stack.Protected guard={isLoggedInUser}>
-            <Stack.Screen name="(app)" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="(app)"
+              options={{ headerShown: false, title: "kiddo.place" }}
+            />
           </Stack.Protected>
           <Stack.Protected guard={isOnboarding}>
             <Stack.Screen

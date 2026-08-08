@@ -49,7 +49,9 @@ export default function DebugFeed() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ headerTitle: "Feed Preview" }} />
+      <Stack.Screen
+        options={{ title: "Feed Preview", headerTitle: "Feed Preview" }}
+      />
 
       <SectionList<FeedItem, PreviewSection>
         style={styles.list}

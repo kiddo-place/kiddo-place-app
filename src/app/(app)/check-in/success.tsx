@@ -16,6 +16,7 @@ export default function CheckInSuccess() {
     <View style={styles.screen}>
       <Stack.Screen
         options={{
+          title: t("check_in.success_title"),
           headerShadowVisible: false,
           headerTitle: "",
           headerTransparent: true,

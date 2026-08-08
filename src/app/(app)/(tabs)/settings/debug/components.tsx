@@ -24,7 +24,12 @@ export default function DebugComponents() {
         backgroundColor: colors.background,
       }}
     >
-      <Stack.Screen options={{ headerTitle: "Component Preview" }} />
+      <Stack.Screen
+        options={{
+          title: "Component Preview",
+          headerTitle: "Component Preview",
+        }}
+      />
       <ScrollView
         contentContainerStyle={{
           gap: 10,

@@ -50,7 +50,9 @@ export default function DebugFriends() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ headerTitle: "Friends Preview" }} />
+      <Stack.Screen
+        options={{ title: "Friends Preview", headerTitle: "Friends Preview" }}
+      />
       <SectionList<FriendsPreviewItem, FriendsPreviewSection>
         style={styles.list}
         contentContainerStyle={[

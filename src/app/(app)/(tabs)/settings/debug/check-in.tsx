@@ -38,7 +38,9 @@ export default function DebugCheckIn() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ headerTitle: "Check-in Preview" }} />
+      <Stack.Screen
+        options={{ title: "Check-in Preview", headerTitle: "Check-in Preview" }}
+      />
       <ScrollView
         contentContainerStyle={[
           styles.content,

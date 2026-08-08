@@ -31,6 +31,7 @@ i18n keys are often a pain in the ass. To make it less painful, we try to name k
 - usually an i18n key of a feature shouldn't be used in another feature. it's a sign that the component is in the wrong feature directory and/or needs some refactoring
 - just because text is identical doesn't necessarily mean it should share the same translation key
 - the `common` group in i18n translations should really be reserved for common text that is unspecific to a feature, and not as a group for translations that are shared between multiple features (see above). Common text includes stuff like "Back", "Cancel", "Save" etc
+- any debug/dev only text should not need translations
 
 ## Packages
 
