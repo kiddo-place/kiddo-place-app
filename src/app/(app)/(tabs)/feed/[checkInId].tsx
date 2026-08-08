@@ -70,8 +70,9 @@ export default function CheckInDetails() {
     const { latitude, longitude, name } = item.location
     const label = encodeURIComponent(name)
     const url = Platform.select({
-      // ios: `http://maps.apple.com/?ll=${latitude},${longitude}&q=${label}`,
-      ios: `geo-navigation:///place?coordinate=${latitude},${longitude}`,
+      ios: `http://maps.apple.com/?ll=${latitude},${longitude}&q=${label}`,
+      // or use this to open the default geo map instead of apple maps?
+      // ios: `geo-navigation:///place?coordinate=${latitude},${longitude}`,
       android: `geo:${latitude},${longitude}?q=${latitude},${longitude}(${label})`,
     })
 
