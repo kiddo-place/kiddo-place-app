@@ -20,18 +20,18 @@ export default function SettingsLayout() {
     >
       <Stack.Screen name="index" />
       <Stack.Screen
+        name="profile"
+        options={{
+          headerTitle: () => <HeaderTitle title={t("settings.profile")} />,
+        }}
+      />
+      <Stack.Screen
         name="language"
         options={{
           headerTitle: () => <HeaderTitle title={t("settings.language")} />,
         }}
       />
       <Stack.Screen name="debug" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="add"
-        options={{
-          presentation: "modal",
-        }}
-      />
     </Stack>
   )
 }
@@ -39,9 +39,7 @@ export default function SettingsLayout() {
 function HeaderTitle({ title }: { title: string }) {
   return (
     <AppText weight="semibold" style={{ fontSize: 18 }}>
-      <Text style={{ color: "#3DDCFF" }}>kiddo</Text>
-      <Text style={{ color: "#FFC93D" }}>.</Text>
-      <Text style={{ color: "#6FDC3D" }}>place</Text> {title}
+      {title}
     </AppText>
   )
 }
