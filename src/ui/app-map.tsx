@@ -200,6 +200,7 @@ export function AppMap({
             ref={mapRef}
             style={{ flex: 1 }}
             styleURL={Mapbox.StyleURL.SatelliteStreet}
+            requestDisallowInterceptTouchEvent={Platform.OS === "android"}
             compassEnabled
             compassFadeWhenNorth
             compassPosition={
