@@ -46,6 +46,11 @@ export default function AddFriend() {
       <Stack.Screen
         options={{
           headerBackVisible: false,
+          headerTitle: () => (
+            <AppText weight="semibold" style={{ fontSize: 18 }}>
+              {t("friends.addFriend")}
+            </AppText>
+          ),
           headerRight: () => (
             <Pressable
               accessibilityRole="button"
