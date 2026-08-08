@@ -5,14 +5,7 @@ import { useHeaderHeight } from "expo-router/react-navigation"
 import { SymbolView } from "expo-symbols"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { formatAuthError } from "@/lib/auth"
@@ -36,9 +29,6 @@ function HeaderTitle() {
 
   return (
     <AppText weight="semibold" style={{ fontSize: 18 }}>
-      <Text style={{ color: "#3DDCFF" }}>kiddo</Text>
-      <Text style={{ color: "#FFC93D" }}>.</Text>
-      <Text style={{ color: "#6FDC3D" }}>place</Text>{" "}
       {t("check_in.screen_title")}
     </AppText>
   )
