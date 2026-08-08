@@ -47,7 +47,6 @@ export function FriendListCard({
           name: friend.displayName,
         })}
         onPress={onRemove}
-        style={styles.removeButton}
       />
     </View>
   )
@@ -60,6 +59,7 @@ const styles = StyleSheet.create({
     borderColor: "#FFFFFF1C",
     borderRadius: 23,
     backgroundColor: colors.card,
+    gap: 16,
   },
   header: {
     flexDirection: "row",
@@ -78,8 +78,5 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 14,
     lineHeight: 19,
-  },
-  removeButton: {
-    marginTop: 18,
   },
 })

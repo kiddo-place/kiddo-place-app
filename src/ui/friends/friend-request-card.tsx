@@ -69,6 +69,7 @@ const styles = StyleSheet.create({
     borderColor: "#3DDCFF35",
     borderRadius: 23,
     backgroundColor: "#3DDCFF08",
+    gap: 16,
   },
   header: {
     flexDirection: "row",
@@ -91,7 +92,6 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: "row",
     gap: 9,
-    marginTop: 18,
   },
   actionButton: {
     flex: 1,
