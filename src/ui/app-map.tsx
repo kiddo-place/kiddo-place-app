@@ -1,7 +1,8 @@
 import Mapbox from "@rnmapbox/maps"
 import { useRef } from "react"
 import { useTranslation } from "react-i18next"
-import { ActivityIndicator, View } from "react-native"
+import { ActivityIndicator, Platform, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useLocation } from "@/data/location"
 import { useMapboxAccessToken } from "@/data/mapbox"
@@ -54,6 +55,7 @@ export function AppMap({
   showCurrentLocation,
   defaultCenter,
   defaultZoom = 16,
+  isFullBleed,
   defaultCenterCurrentLocation = false,
   placePins,
   activePin,
@@ -66,6 +68,7 @@ export function AppMap({
   onPlacePinPress?: (placeId: string) => void
   defaultCenter?: AppMapCoords
   defaultZoom?: number
+  isFullBleed?: boolean
   defaultCenterCurrentLocation?: boolean
   showCurrentLocation?: boolean
   placePins?: PlacePin[]
@@ -75,6 +78,7 @@ export function AppMap({
   }) => React.ReactNode
 }) {
   const { t } = useTranslation()
+  const insets = useSafeAreaInsets()
   const mapboxTokenQuery = useMapboxAccessToken()
   const needsCurrentLocation = Boolean(
     showCurrentLocation || defaultCenterCurrentLocation,
@@ -197,6 +201,12 @@ export function AppMap({
             style={{ flex: 1 }}
             styleURL={Mapbox.StyleURL.SatelliteStreet}
             compassEnabled
+            compassFadeWhenNorth
+            compassPosition={
+              Platform.OS === "android" && isFullBleed
+                ? { top: insets.top + 16, right: 16 }
+                : undefined
+            }
             scaleBarEnabled={false}
             logoEnabled={false}
             attributionEnabled={false}

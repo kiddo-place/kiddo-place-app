@@ -129,6 +129,7 @@ export default function CheckInMap() {
       />
       <AppMap
         defaultCenterCurrentLocation
+        isFullBleed
         showCurrentLocation
         onMapPress={(coords) => {
           // click somewhere else on the map -> create new place
