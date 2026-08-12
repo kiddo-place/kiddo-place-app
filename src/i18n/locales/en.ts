@@ -239,7 +239,7 @@ const en = {
       "You can log in again with your previous sign in method.",
     sign_out_title: "Sign out?",
     unknown_version: "unknown",
-    version: "Version {{version}} (build {{build}})",
+    version: "Version {{version}} (build {{build}}, {{update}})",
   },
   errors: {
     account_delete_failed: "Could not delete account",

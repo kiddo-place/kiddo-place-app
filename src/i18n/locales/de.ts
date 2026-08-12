@@ -246,7 +246,7 @@ const de = {
       "Du kannst dich später mit deiner bisherigen Login-Methode wieder anmelden.",
     sign_out_title: "Abmelden?",
     unknown_version: "unbekannt",
-    version: "Version {{version}} (Build {{build}})",
+    version: "Version {{version}} (Build {{build}}, {{update}})",
   },
   errors: {
     account_delete_failed: "Konto konnte nicht gelöscht werden",

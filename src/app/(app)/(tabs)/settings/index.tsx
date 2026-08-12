@@ -2,6 +2,7 @@ import * as Application from "expo-application"
 import { useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { SymbolView, type SymbolViewProps } from "expo-symbols"
+import * as Updates from "expo-updates"
 import { useTranslation } from "react-i18next"
 import { Alert, Linking, Pressable, SectionList, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -36,10 +37,7 @@ export default function Settings() {
   const router = useRouter()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
-  const appVersion =
-    Application.nativeApplicationVersion ?? t("settings.unknown_version")
-  const buildVersion =
-    Application.nativeBuildVersion ?? t("settings.unknown_version")
+
   const sections: { title: string; data: SettingItem[] }[] = [
     {
       title: t("settings.account"),
@@ -165,8 +163,13 @@ export default function Settings() {
             </AppText>
             <AppText style={{ color: colors.muted, fontSize: 12 }}>
               {t("settings.version", {
-                version: appVersion,
-                build: buildVersion,
+                version:
+                  Application.nativeApplicationVersion ??
+                  t("settings.unknown_version"),
+                build:
+                  Application.nativeBuildVersion ??
+                  t("settings.unknown_version"),
+                update: Updates.updateId ?? t("settings.unknown_version"),
               })}
             </AppText>
           </View>
