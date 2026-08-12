@@ -15,7 +15,13 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "deploy:app:ota": "APP_VARIANT=production eas update",
+    "deploy:app:build": "APP_VARIANT=production eas build",
+    "deploy:app:build-local": "APP_VARIANT=production eas build --local",
+    "deploy:app:submit": "APP_VARIANT=production eas submit",
+    "deploy:functions": "pnpm --dir functions deploy",
+    "deploy:firestore": "firebase deploy --project kiddoplace-53c0c --only firestore"
   },
   "dependencies": {
     "@expo-google-fonts/fredoka": "^0.4.1",
