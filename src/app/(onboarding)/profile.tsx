@@ -70,7 +70,7 @@ export default function ProfileOnboarding() {
   return (
     <AuthShell>
       <View style={styles.content}>
-        <OnboardingHeader step={2} />
+        <OnboardingHeader step={3} />
 
         <View style={styles.heading}>
           <AppText weight="bold" style={styles.title}>

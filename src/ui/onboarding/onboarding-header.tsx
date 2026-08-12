@@ -50,7 +50,7 @@ export function OnboardingHeader({ step }: { step: number }) {
           style={styles.backButton}
         />
       </View>
-      <StepIndicator step={step} total={2} />
+      <StepIndicator step={step} total={3} />
     </View>
   )
 }

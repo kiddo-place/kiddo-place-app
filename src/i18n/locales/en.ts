@@ -70,6 +70,11 @@ const en = {
       "Tell friends who you are and which kiddos you usually bring along.",
     profile_title: "Set up your profile.",
     step_label: "Step {{step}} of {{total}}",
+    tester_agreement:
+      "By continuing, you agree to the <privacyPolicy>Privacy Policy</privacyPolicy> and <termsOfUse>Terms of Use</termsOfUse>.",
+    tester_description:
+      "We're looking forward to your feedback and hearing what you think.",
+    tester_title: "Thanks for being a tester!",
   },
   profile: {
     add_child_action: "Add another child",
