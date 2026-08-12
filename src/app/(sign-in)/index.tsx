@@ -133,7 +133,7 @@ export default function SignIn() {
             variant="outline"
             icon={icons.phone}
             disabled={providerBusy}
-            onPress={() => router.push("/(sign-in)/phone" as never)}
+            onPress={() => router.push("/(sign-in)/phone")}
           />
         </View>
 

@@ -113,7 +113,7 @@ export default function Feed() {
         renderContent={() => (
           <FloatingActionButton
             accessibilityLabel={t("check_in.start_action")}
-            onPress={() => router.push("/(app)/check-in" as never)}
+            onPress={() => router.push("/(app)/check-in")}
             renderIcon={({ color, size }) => (
               <SymbolView name={icons.location} size={size} tintColor={color} />
             )}

@@ -53,7 +53,7 @@ export default function CheckInDetails() {
 
   useEffect(() => {
     if (locationDraft && place) return
-    router.replace("/(app)/check-in" as never)
+    router.replace("/(app)/check-in")
   }, [locationDraft, place, router])
 
   const handleSubmit = useMutation({
@@ -63,7 +63,7 @@ export default function CheckInDetails() {
       note: string
     }) => createCheckIn(input),
     onSuccess: () => {
-      router.replace("/(app)/check-in/success" as never)
+      router.replace("/(app)/check-in/success")
     },
     onError: (error) => {
       Alert.alert(t("errors.check_in_failed"), formatAuthError(error))

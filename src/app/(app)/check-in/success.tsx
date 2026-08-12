@@ -79,7 +79,7 @@ export default function CheckInSuccess() {
           </View>
 
           <Pressable
-            onPress={() => router.replace("/(app)/(tabs)/feed" as never)}
+            onPress={() => router.replace("/(app)/(tabs)/feed")}
             style={({ pressed }) => [
               styles.button,
               pressed && styles.buttonPressed,

@@ -25,7 +25,7 @@ export default function InviteCode() {
       router.push({
         pathname: "/(onboarding)/profile",
         params: { inviteCode: normalizedCode },
-      } as never)
+      })
     },
     onError: (error) => {
       Alert.alert(
