@@ -224,6 +224,13 @@ export function removeFriend(friendId: string) {
   )
 }
 
+export function deleteAccount(input: { confirmation: string }) {
+  return callFunction<typeof input, { deleted: boolean }>(
+    "deleteAccount",
+    input,
+  )
+}
+
 export function createCheckIn(input: {
   location: CheckInLocation
   children: string[]

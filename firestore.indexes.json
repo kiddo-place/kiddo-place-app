@@ -30,6 +30,11 @@
       "collectionGroup": "feedItems",
       "fieldPath": "checkInId",
       "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }]
+    },
+    {
+      "collectionGroup": "feedItems",
+      "fieldPath": "ownerId",
+      "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }]
     }
   ]
 }

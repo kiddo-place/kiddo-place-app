@@ -20,6 +20,24 @@ export default function SettingsLayout() {
     >
       <Stack.Screen name="index" />
       <Stack.Screen
+        name="account"
+        options={{
+          title: t("settings.account_label"),
+          headerTitle: () => (
+            <HeaderTitle title={t("settings.account_label")} />
+          ),
+        }}
+      />
+      <Stack.Screen
+        name="delete-account"
+        options={{
+          title: t("settings.delete_account_title"),
+          headerTitle: () => (
+            <HeaderTitle title={t("settings.delete_account_title")} />
+          ),
+        }}
+      />
+      <Stack.Screen
         name="profile"
         options={{
           title: t("settings.profile_label"),

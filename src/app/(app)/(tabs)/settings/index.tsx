@@ -65,6 +65,16 @@ export default function Settings() {
           chevron: true,
         },
         {
+          label: t("settings.account_label"),
+          icon: {
+            ios: "checkmark.shield.fill",
+            android: "verified_user",
+            web: "verified_user",
+          },
+          onPress: () => router.push("/(app)/(tabs)/settings/account"),
+          chevron: true,
+        },
+        {
           label: t("settings.sign_out_action"),
           icon: {
             ios: "rectangle.portrait.and.arrow.right",

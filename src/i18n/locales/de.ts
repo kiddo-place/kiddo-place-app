@@ -218,8 +218,21 @@ const de = {
   settings: {
     about: "Über",
     account: "Profil",
+    account_description: "Verwalte dein Nutzerkonto.",
+    account_label: "Nutzerkonto",
+    account_delete_account: "Nutzerkonto löschen",
     app_credit: "Mit viel Jeföhl aus Köln ❤️",
     contact: "Kontakt, Feedback, Fehler melden",
+    delete_account_back_action: "Zurück",
+    delete_account_confirm_action: "Konto löschen",
+    delete_account_confirmation_hint: "LÖSCHEN",
+    delete_account_confirmation_label: 'Bestätige indem du "LÖSCHEN" eingibst',
+    delete_account_description:
+      "Das Löschen deines Kontos ist dauerhaft und kann nicht rückgängig gemacht werden.",
+    delete_account_title: "Konto löschen",
+    delete_account_warning_description:
+      "Dadurch werden alle deine Kontodaten, einschließlich deiner Check-ins, dauerhaft gelöscht. Sie können nicht wiederhergestellt werden.",
+    delete_account_warning_title: "Diese Aktion ist dauerhaft",
     debug: "Debug",
     developer: "Entwickler",
     language_description: "Wähle die Sprache für die gesamte App.",
@@ -236,6 +249,7 @@ const de = {
     version: "Version {{version}} (Build {{build}})",
   },
   errors: {
+    account_delete_failed: "Konto konnte nicht gelöscht werden",
     auth_code_request_failed: "Code konnte nicht gesendet werden",
     auth_code_verification_failed: "Code konnte nicht bestätigt werden",
     check_in_failed: "Einchecken nicht möglich",

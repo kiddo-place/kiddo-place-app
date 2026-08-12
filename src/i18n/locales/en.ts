@@ -211,8 +211,21 @@ const en = {
   settings: {
     about: "About",
     account: "Account",
+    account_description: "Manage your account.",
+    account_label: "Account",
+    account_delete_account: "Delete my account",
     app_credit: "Made with ❤️ in Cologne",
     contact: "Contact, Feedback, Report a bug",
+    delete_account_back_action: "Back",
+    delete_account_confirm_action: "Delete Account",
+    delete_account_confirmation_hint: "DELETE",
+    delete_account_confirmation_label: 'Confirm by entering "DELETE"',
+    delete_account_description:
+      "Deleting your account is permanent and cannot be undone.",
+    delete_account_title: "Delete Account",
+    delete_account_warning_description:
+      "This will permanently remove all of your account data, including your check-ins. This cannot be recovered.",
+    delete_account_warning_title: "This action is permanent",
     debug: "Debug",
     developer: "Developer",
     language_description: "Choose the language used throughout the app.",
@@ -229,6 +242,7 @@ const en = {
     version: "Version {{version}} (build {{build}})",
   },
   errors: {
+    account_delete_failed: "Could not delete account",
     auth_code_request_failed: "Could not send code",
     auth_code_verification_failed: "Could not verify code",
     check_in_failed: "Could not check in",
