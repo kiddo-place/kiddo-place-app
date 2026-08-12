@@ -37,6 +37,7 @@ export default function Settings() {
   const router = useRouter()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
+  const updateId = Updates.updateId
 
   const sections: { title: string; data: SettingItem[] }[] = [
     {
@@ -169,7 +170,9 @@ export default function Settings() {
                 build:
                   Application.nativeBuildVersion ??
                   t("settings.unknown_version"),
-                update: Updates.updateId ?? t("settings.unknown_version"),
+                update: updateId
+                  ? `${updateId.slice(0, 3)}-${updateId.slice(-5)}`
+                  : t("settings.unknown_version"),
               })}
             </AppText>
           </View>
