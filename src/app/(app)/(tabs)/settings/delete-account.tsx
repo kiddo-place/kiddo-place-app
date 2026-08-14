@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { formatAuthError, firebaseAuth } from "@/lib/auth"
 import { deleteAccount } from "@/lib/data"
 import { AppButton } from "@/ui/app-button"
+import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { AppText } from "@/ui/app-text"
 import { AppTextInput } from "@/ui/app-text-input"
 import { colors } from "@/ui/theme"
@@ -37,7 +38,7 @@ export default function DeleteAccount() {
       normalizedConfirmation === "LÖSCHEN")
 
   return (
-    <View style={styles.screen}>
+    <AppKeyboardAvoidingView style={styles.screen}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
@@ -95,7 +96,7 @@ export default function DeleteAccount() {
           />
         </View>
       </ScrollView>
-    </View>
+    </AppKeyboardAvoidingView>
   )
 }
 

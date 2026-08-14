@@ -14,6 +14,7 @@ import type {
   Place,
 } from "@/lib/types"
 import { AppButton } from "@/ui/app-button"
+import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { AppMap } from "@/ui/app-map"
 import { AppText } from "@/ui/app-text"
 import { CheckInSelectedPlace } from "@/ui/check-in/selected-place"
@@ -97,7 +98,7 @@ export default function CheckInMap() {
   }
 
   return (
-    <View style={styles.screen}>
+    <AppKeyboardAvoidingView style={styles.screen}>
       <StatusBar hidden={isFocused} />
       <Stack.Screen
         options={{
@@ -295,7 +296,7 @@ export default function CheckInMap() {
           style={styles.continueButton}
         />
       </View>
-    </View>
+    </AppKeyboardAvoidingView>
   )
 }
 

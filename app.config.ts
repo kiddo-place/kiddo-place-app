@@ -58,6 +58,9 @@ export default (): ExpoConfig => ({
       monochromeImage: "./assets/images/android-icon-monochrome.png",
     },
     predictiveBackGestureEnabled: false,
+
+    // will make it so the bottom tabs are not pushed up when keyboard opens
+    softwareKeyboardLayoutMode: "pan",
   },
   plugins: [
     "@react-native-firebase/app",

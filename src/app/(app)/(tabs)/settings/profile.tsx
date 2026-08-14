@@ -3,7 +3,7 @@ import { useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Alert, ScrollView, StyleSheet, View } from "react-native"
+import { Alert, ScrollView, StyleSheet } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { normalizeLocale } from "@/i18n"
@@ -11,6 +11,7 @@ import { formatAuthError } from "@/lib/auth"
 import { updateProfile } from "@/lib/data"
 import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
+import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { ProfileForm } from "@/ui/profile/profile-form"
 import { colors } from "@/ui/theme"
 
@@ -69,7 +70,7 @@ export default function Profile() {
   const canSave = Boolean(displayName.trim()) && !handleSubmit.isPending
 
   return (
-    <View style={styles.screen}>
+    <AppKeyboardAvoidingView style={styles.screen}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
@@ -95,7 +96,7 @@ export default function Profile() {
           style={styles.saveButton}
         />
       </ScrollView>
-    </View>
+    </AppKeyboardAvoidingView>
   )
 }
 

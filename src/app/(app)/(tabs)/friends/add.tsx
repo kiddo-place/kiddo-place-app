@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { formatAuthError } from "@/lib/auth"
 import { sendFriendRequest } from "@/lib/data"
+import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { AppText } from "@/ui/app-text"
 import { FriendCodeForm } from "@/ui/friends/friend-code-form"
 import { icons } from "@/ui/icons"
@@ -42,7 +43,7 @@ export default function AddFriend() {
   })
 
   return (
-    <View style={styles.screen}>
+    <AppKeyboardAvoidingView style={styles.screen}>
       <Stack.Screen
         options={{
           title: t("friends.add_friend_action"),
@@ -101,7 +102,7 @@ export default function AddFriend() {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </AppKeyboardAvoidingView>
   )
 }
 

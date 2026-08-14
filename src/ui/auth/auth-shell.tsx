@@ -1,22 +1,14 @@
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { AppKeyboardAvoidingView } from "../app-keyboard-avoiding-view"
 import { colors } from "../theme"
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets()
 
   return (
-    <KeyboardAvoidingView
-      style={styles.keyboard}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
+    <AppKeyboardAvoidingView>
       <View style={styles.screen}>
         <View pointerEvents="none" style={styles.cyanOrb} />
         <View pointerEvents="none" style={styles.limeOrb} />
@@ -33,14 +25,11 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           {children}
         </ScrollView>
       </View>
-    </KeyboardAvoidingView>
+    </AppKeyboardAvoidingView>
   )
 }
 
 const styles = StyleSheet.create({
-  keyboard: {
-    flex: 1,
-  },
   screen: {
     flex: 1,
     overflow: "hidden",

@@ -17,6 +17,7 @@ import type {
 } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
+import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { AppText } from "@/ui/app-text"
 import { CheckInChildOption } from "@/ui/check-in/child-card"
 import { CheckInNoteInput } from "@/ui/check-in/note-input"
@@ -93,122 +94,129 @@ export default function CheckInDetails() {
   }
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        {
-          paddingTop: headerHeight + 16,
-          paddingBottom: insets.bottom + 32,
-        },
-      ]}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Stack.Screen
-        options={{
-          title: t("check_in.screen_title"),
-          headerBackButtonDisplayMode: "minimal",
-          headerShadowVisible: false,
-          headerTitle: () => <HeaderTitle />,
-          headerTransparent: true,
-        }}
-      />
-      <View style={styles.section}>
-        <SectionHeader
-          label={t("check_in.place_section_title")}
-          color="blue"
-          action={
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("common.change")}
-              hitSlop={8}
-              onPress={() => router.back()}
-              style={({ pressed }) => [
-                styles.changeButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <AppText weight="semibold" style={styles.changeText}>
-                {t("common.change")}
-              </AppText>
-            </Pressable>
-          }
+    <AppKeyboardAvoidingView>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: headerHeight + 16,
+            paddingBottom: insets.bottom + 32,
+          },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Stack.Screen
+          options={{
+            title: t("check_in.screen_title"),
+            headerBackButtonDisplayMode: "minimal",
+            headerShadowVisible: false,
+            headerTitle: () => <HeaderTitle />,
+            headerTransparent: true,
+          }}
         />
-        <View style={styles.placeBox}>
-          <View style={styles.placeIcon}>
-            <SymbolView
-              name={icons.location}
-              size={21}
-              tintColor={colors.limeLight}
-            />
-          </View>
-          <View style={styles.placeCopy}>
-            <AppText weight="semibold" style={styles.placeName}>
-              {place.name}
-            </AppText>
-            <AppText style={styles.placeAddress}>
-              {placeAddress || t("check_in.address_unavailable")}
-            </AppText>
-            {!!place.attribution?.trim() && (
-              <AppText style={styles.attribution}>
-                {t("check_in.place_attribution", {
-                  attribution: place.attribution,
-                })}
+        <View style={styles.section}>
+          <SectionHeader
+            label={t("check_in.place_section_title")}
+            color="blue"
+            action={
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("common.change")}
+                hitSlop={8}
+                onPress={() => router.back()}
+                style={({ pressed }) => [
+                  styles.changeButton,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <AppText weight="semibold" style={styles.changeText}>
+                  {t("common.change")}
+                </AppText>
+              </Pressable>
+            }
+          />
+          <View style={styles.placeBox}>
+            <View style={styles.placeIcon}>
+              <SymbolView
+                name={icons.location}
+                size={21}
+                tintColor={colors.limeLight}
+              />
+            </View>
+            <View style={styles.placeCopy}>
+              <AppText weight="semibold" style={styles.placeName}>
+                {place.name}
               </AppText>
-            )}
+              <AppText style={styles.placeAddress}>
+                {placeAddress || t("check_in.address_unavailable")}
+              </AppText>
+              {!!place.attribution?.trim() && (
+                <AppText style={styles.attribution}>
+                  {t("check_in.place_attribution", {
+                    attribution: place.attribution,
+                  })}
+                </AppText>
+              )}
+            </View>
           </View>
         </View>
-      </View>
 
-      <View style={styles.section}>
-        <SectionHeader
-          label={t("check_in.children_section_title")}
-          color="green"
-          count={selectedChildren.length}
+        <View style={styles.section}>
+          <SectionHeader
+            label={t("check_in.children_section_title")}
+            color="green"
+            count={selectedChildren.length}
+          />
+          {profile?.children.length ? (
+            <View style={styles.cardList}>
+              {profile.children.map((child) => (
+                <CheckInChildOption
+                  key={child}
+                  name={child}
+                  selected={selectedChildren.includes(child)}
+                  onPress={() => handlePressChild(child)}
+                />
+              ))}
+            </View>
+          ) : (
+            <View style={styles.emptyCard}>
+              <AppText style={styles.emptyText}>
+                {t("check_in.empty_children")}
+              </AppText>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.section}>
+          <SectionHeader
+            label={t("check_in.note_section_title")}
+            color="blue"
+          />
+          <AppText style={styles.hint}>
+            {t("check_in.note_description")}
+          </AppText>
+          <CheckInNoteInput value={note} onChangeText={setNote} />
+        </View>
+
+        <AppButton
+          title={
+            handleSubmit.isPending
+              ? t("check_in.submitting")
+              : t("check_in.submit_action", { place: place.name })
+          }
+          loading={handleSubmit.isPending}
+          onPress={() =>
+            handleSubmit.mutate({
+              location,
+              children: selectedChildren,
+              note,
+            })
+          }
+          style={styles.submit}
         />
-        {profile?.children.length ? (
-          <View style={styles.cardList}>
-            {profile.children.map((child) => (
-              <CheckInChildOption
-                key={child}
-                name={child}
-                selected={selectedChildren.includes(child)}
-                onPress={() => handlePressChild(child)}
-              />
-            ))}
-          </View>
-        ) : (
-          <View style={styles.emptyCard}>
-            <AppText style={styles.emptyText}>
-              {t("check_in.empty_children")}
-            </AppText>
-          </View>
-        )}
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeader label={t("check_in.note_section_title")} color="blue" />
-        <AppText style={styles.hint}>{t("check_in.note_description")}</AppText>
-        <CheckInNoteInput value={note} onChangeText={setNote} />
-      </View>
-
-      <AppButton
-        title={
-          handleSubmit.isPending
-            ? t("check_in.submitting")
-            : t("check_in.submit_action", { place: place.name })
-        }
-        loading={handleSubmit.isPending}
-        onPress={() =>
-          handleSubmit.mutate({
-            location,
-            children: selectedChildren,
-            note,
-          })
-        }
-        style={styles.submit}
-      />
-    </ScrollView>
+      </ScrollView>
+    </AppKeyboardAvoidingView>
   )
 }
 
