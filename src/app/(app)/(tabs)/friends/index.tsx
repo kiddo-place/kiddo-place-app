@@ -178,6 +178,18 @@ export default function Friends() {
                   {item.type === "request" ? (
                     <FriendRequestCard
                       request={item.request}
+                      accepting={
+                        handleRequestRespond.isPending &&
+                        handleRequestRespond.variables?.requesterId ===
+                          item.request.requesterId &&
+                        handleRequestRespond.variables.action === "accept"
+                      }
+                      ignoring={
+                        handleRequestRespond.isPending &&
+                        handleRequestRespond.variables?.requesterId ===
+                          item.request.requesterId &&
+                        handleRequestRespond.variables.action === "ignore"
+                      }
                       onAccept={() =>
                         handleRequestRespond.mutate({
                           requesterId: item.request.requesterId,
@@ -191,6 +203,11 @@ export default function Friends() {
                   ) : (
                     <FriendListCard
                       friend={item.friend}
+                      loading={
+                        handleRemoveFriend.isPending &&
+                        handleRemoveFriend.variables?.friendId ===
+                          item.friend.uid
+                      }
                       onRemove={() =>
                         confirmRemoveFriend(
                           item.friend.uid,

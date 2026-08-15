@@ -21,6 +21,8 @@
 - loading data should use `useQuery`, so you get loading and error states out of the box. Queries should be in the data directory
 - queries should use `queryOptions()` for good typing of options
 - async mutating data should use `useMutation` whenever possible, so you get loading and error states out of the box
+- async mutations, for example those when submitting a form or clicking a button, must have a visible loading state (like a button loading spinner), or use optimistic UI (when it makes sense, like leaving a like or reaction). When a `useMutation` handles multiple buttons, for example on a dynamically rendered list, use the mutation's `variables` in combination with `isPending` to toggle the loading state
+- any effects caused by a mutation, such as navigation or showing a toast or similar, should use `onSuccess` or `onError`
 
 ## i18n
 

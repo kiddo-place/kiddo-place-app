@@ -175,7 +175,7 @@ export default function PhoneSignIn() {
         {step === "phone" ? (
           <PhoneNumberStep
             phone={phone}
-            busy={busy}
+            busy={requestCode.isPending}
             cooldownReady={cooldownReady}
             cooldownSeconds={cooldownSeconds}
             onChangePhone={setPhone}
@@ -186,6 +186,8 @@ export default function PhoneSignIn() {
             phone={phone}
             code={code}
             busy={busy}
+            verifying={verifyCode.isPending}
+            resending={requestCode.isPending}
             cooldownSeconds={cooldownSeconds}
             onChangeCode={setCode}
             onVerify={() => verifyCode.mutate()}
@@ -263,6 +265,8 @@ function VerificationCodeStep({
   phone,
   code,
   busy,
+  verifying,
+  resending,
   cooldownSeconds,
   onChangeCode,
   onVerify,
@@ -272,6 +276,8 @@ function VerificationCodeStep({
   phone: string
   code: string
   busy: boolean
+  verifying: boolean
+  resending: boolean
   cooldownSeconds: number
   onChangeCode: (value: string) => void
   onVerify: () => void
@@ -306,6 +312,7 @@ function VerificationCodeStep({
         <AppButton
           title={t("auth.phone_change")}
           variant="outline"
+          disabled={busy}
           onPress={onChangeNumber}
           style={styles.changeButton}
         />
@@ -331,8 +338,8 @@ function VerificationCodeStep({
       <AppButton
         title={t("auth.verify_code")}
         icon={icons.accept}
-        loading={busy}
-        disabled={code.trim().length < 6}
+        loading={verifying}
+        disabled={code.trim().length < 6 || resending}
         onPress={onVerify}
       />
 
@@ -340,8 +347,8 @@ function VerificationCodeStep({
         <AppButton
           title={t("auth.resend_code")}
           variant="outline"
-          loading={busy}
-          disabled={busy || cooldownSeconds > 0}
+          loading={resending}
+          disabled={verifying || cooldownSeconds > 0}
           onPress={onResend}
           style={styles.actionButton}
         />

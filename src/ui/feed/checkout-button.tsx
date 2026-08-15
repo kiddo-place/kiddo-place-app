@@ -9,10 +9,12 @@ export function FeedCheckoutButton({
   item,
   currentUserId,
   onPress,
+  loading = false,
 }: {
   item: FeedItem
   currentUserId?: string
   onPress?: (checkInId: string) => void
+  loading?: boolean
 }) {
   const { t } = useTranslation()
   const isCurrentUser = item.ownerId === currentUserId
@@ -25,6 +27,7 @@ export function FeedCheckoutButton({
       title={t("feed.checkout_action")}
       variant="successOutline"
       icon={icons.checkOut}
+      loading={loading}
       accessibilityLabel={t("feed.checkout_action")}
       onPress={() => onPress?.(item.checkInId)}
     />

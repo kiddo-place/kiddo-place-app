@@ -331,6 +331,8 @@ export function AppMap({
           <AppButton
             title={t("common.retry")}
             variant="outline"
+            loading={mapboxTokenQuery.isRefetching}
+            disabled={mapboxTokenQuery.isRefetching}
             onPress={() => void mapboxTokenQuery.refetch()}
           />
         </View>

@@ -1,10 +1,18 @@
+import { useMutation } from "@tanstack/react-query"
 import * as Application from "expo-application"
 import { useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { SymbolView, type SymbolViewProps } from "expo-symbols"
 import * as Updates from "expo-updates"
 import { useTranslation } from "react-i18next"
-import { Alert, Linking, Pressable, SectionList, View } from "react-native"
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Pressable,
+  SectionList,
+  View,
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { firebaseAuth } from "@/lib/auth"
@@ -18,6 +26,7 @@ type SettingItem = {
   onPress: () => void
   destructive?: boolean
   chevron?: boolean
+  loading?: boolean
 }
 
 const chevronIcon = {
@@ -38,6 +47,15 @@ export default function Settings() {
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
   const updateId = Updates.updateId
+
+  const signOut = useMutation({
+    mutationFn: async () => {
+      await unregisterCurrentDeviceToken().catch(() => {
+        /* intentionally left blank. TODO fix in the future */
+      })
+      await firebaseAuth.signOut()
+    },
+  })
 
   const sections: { title: string; data: SettingItem[] }[] = [
     {
@@ -92,11 +110,12 @@ export default function Settings() {
                 {
                   text: t("settings.sign_out_action"),
                   style: "destructive",
-                  onPress: () => void signOut(),
+                  onPress: () => signOut.mutate(),
                 },
               ],
             ),
           destructive: true,
+          loading: signOut.isPending,
         },
       ],
     },
@@ -180,13 +199,6 @@ export default function Settings() {
       />
     </View>
   )
-
-  async function signOut() {
-    await unregisterCurrentDeviceToken().catch(() => {
-      /* intentionally left blank. TODO fix in the future */
-    })
-    await firebaseAuth.signOut()
-  }
 }
 
 function SettingsRow({ item }: { item: SettingItem }) {
@@ -196,6 +208,8 @@ function SettingsRow({ item }: { item: SettingItem }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={item.label}
+      accessibilityState={{ busy: item.loading, disabled: item.loading }}
+      disabled={item.loading}
       onPress={item.onPress}
       style={({ pressed }) => [
         {
@@ -232,9 +246,11 @@ function SettingsRow({ item }: { item: SettingItem }) {
       >
         {item.label}
       </AppText>
-      {item.chevron && (
+      {item.loading ? (
+        <ActivityIndicator color={tintColor} />
+      ) : item.chevron ? (
         <SymbolView name={chevronIcon} size={18} tintColor="#8B98B2" />
-      )}
+      ) : null}
     </Pressable>
   )
 }

@@ -13,9 +13,11 @@ import { WithChildren } from "../with-children"
 export function FriendListCard({
   friend,
   onRemove,
+  loading = false,
 }: {
   friend: Friend
   onRemove: () => void
+  loading?: boolean
 }) {
   const { t } = useTranslation()
 
@@ -43,6 +45,7 @@ export function FriendListCard({
         title={t("friends.remove_action")}
         variant="danger"
         icon={icons.remove}
+        loading={loading}
         accessibilityLabel={t("friends.remove_accessibility_label", {
           name: friend.displayName,
         })}

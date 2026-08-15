@@ -135,6 +135,10 @@ export default function Feed() {
                 <FeedListCard
                   item={item}
                   currentUserId={firebaseUser?.uid}
+                  checkoutLoading={
+                    handleCheckout.isPending &&
+                    handleCheckout.variables === item.checkInId
+                  }
                   onCheckOut={() => confirmCheckout(item.checkInId)}
                   onPress={() =>
                     router.push({

@@ -2,7 +2,14 @@ import { useMutation } from "@tanstack/react-query"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native"
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import {
@@ -78,6 +85,8 @@ export default function Language() {
         <View style={styles.options}>
           {locales.map((locale) => {
             const selected = selectedLocale === locale
+            const saving =
+              saveLocale.isPending && saveLocale.variables === locale
             const label = {
               en: t("settings.language_english"),
               de: t("settings.language_german"),
@@ -101,9 +110,15 @@ export default function Language() {
                 <AppText weight="semibold" style={styles.optionLabel}>
                   {label}
                 </AppText>
-                <View style={[styles.radio, selected && styles.selectedRadio]}>
-                  {selected && <View style={styles.radioDot} />}
-                </View>
+                {saving ? (
+                  <ActivityIndicator color={colors.cyan} />
+                ) : (
+                  <View
+                    style={[styles.radio, selected && styles.selectedRadio]}
+                  >
+                    {selected && <View style={styles.radioDot} />}
+                  </View>
+                )}
               </Pressable>
             )
           })}

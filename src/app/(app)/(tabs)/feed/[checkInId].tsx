@@ -160,6 +160,10 @@ export default function CheckInDetails() {
         <FeedCheckoutButton
           item={item}
           currentUserId={firebaseUser?.uid}
+          loading={
+            handleCheckout.isPending &&
+            handleCheckout.variables === item.checkInId
+          }
           onPress={confirmCheckout}
         />
 

@@ -14,10 +14,14 @@ export function FriendRequestCard({
   request,
   onAccept,
   onIgnore,
+  accepting = false,
+  ignoring = false,
 }: {
   request: FriendRequest
   onAccept: () => void
   onIgnore: () => void
+  accepting?: boolean
+  ignoring?: boolean
 }) {
   const { t } = useTranslation()
 
@@ -46,6 +50,8 @@ export function FriendRequestCard({
           title={t("common.accept")}
           variant="primary"
           icon={icons.accept}
+          loading={accepting}
+          disabled={ignoring}
           accessibilityLabel={`${t("common.accept")} ${request.requesterDisplayName}`}
           onPress={onAccept}
           style={styles.actionButton}
@@ -53,6 +59,8 @@ export function FriendRequestCard({
         <AppButton
           title={t("common.ignore")}
           variant="secondary"
+          loading={ignoring}
+          disabled={accepting}
           accessibilityLabel={`${t("common.ignore")} ${request.requesterDisplayName}`}
           onPress={onIgnore}
           style={styles.actionButton}

@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
@@ -11,6 +12,18 @@ import { StepIndicator } from "../step-indicator"
 export function OnboardingHeader({ step }: { step: number }) {
   const { t } = useTranslation()
 
+  const abortSignUp = useMutation({
+    mutationFn: async () => {
+      try {
+        await unregisterCurrentDeviceToken()
+      } catch {
+        // Signing out should still work if token cleanup is unavailable.
+      } finally {
+        await firebaseAuth.signOut()
+      }
+    },
+  })
+
   function handleAbort() {
     Alert.alert(
       t("onboarding.abort_title"),
@@ -23,20 +36,10 @@ export function OnboardingHeader({ step }: { step: number }) {
         {
           text: t("onboarding.abort_confirm_action"),
           style: "destructive",
-          onPress: () => void abortSignUp(),
+          onPress: () => abortSignUp.mutate(),
         },
       ],
     )
-  }
-
-  async function abortSignUp() {
-    try {
-      await unregisterCurrentDeviceToken()
-    } catch {
-      // Signing out should still work if token cleanup is unavailable.
-    } finally {
-      await firebaseAuth.signOut()
-    }
   }
 
   return (
@@ -46,6 +49,7 @@ export function OnboardingHeader({ step }: { step: number }) {
         <AppButton
           title={t("onboarding.abort_action")}
           variant="secondary"
+          loading={abortSignUp.isPending}
           onPress={handleAbort}
           style={styles.backButton}
         />

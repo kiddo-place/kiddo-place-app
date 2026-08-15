@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query"
 import * as Location from "expo-location"
 import { Stack, useIsFocused, useRouter } from "expo-router"
 import { SymbolView } from "expo-symbols"
@@ -65,37 +66,42 @@ export default function CheckInMap() {
         } satisfies CheckInLocationDraft)
       : null
 
-  async function handleContinue() {
-    if (!checkInLocation) return
+  const handleContinue = useMutation({
+    mutationFn: async () => {
+      if (!checkInLocation) throw new Error("No check-in location selected.")
 
-    const address = newPlaceDraft
-      ? reverseGeocodeQuery.isLoading
-        ? ((await reverseGeocodeQuery.refetch()).data ?? null)
-        : (reverseGeocodeQuery.data ?? null)
-      : null
-    const nextLocation =
-      checkInLocation.kind === "new"
-        ? { ...checkInLocation, address }
-        : checkInLocation
+      const address = newPlaceDraft
+        ? reverseGeocodeQuery.isLoading
+          ? ((await reverseGeocodeQuery.refetch()).data ?? null)
+          : (reverseGeocodeQuery.data ?? null)
+        : null
+      const nextLocation =
+        checkInLocation.kind === "new"
+          ? { ...checkInLocation, address }
+          : checkInLocation
 
-    const place: CheckInPlaceDraft =
-      selectedPlace ??
-      ({
-        id: "new-place",
-        name: nextLocation.kind === "new" ? nextLocation.name : "",
-        address: nextLocation.kind === "new" ? nextLocation.address : null,
-        latitude: nextLocation.kind === "new" ? nextLocation.latitude : 0,
-        longitude: nextLocation.kind === "new" ? nextLocation.longitude : 0,
-      } satisfies CheckInPlaceDraft)
+      const place: CheckInPlaceDraft =
+        selectedPlace ??
+        ({
+          id: "new-place",
+          name: nextLocation.kind === "new" ? nextLocation.name : "",
+          address: nextLocation.kind === "new" ? nextLocation.address : null,
+          latitude: nextLocation.kind === "new" ? nextLocation.latitude : 0,
+          longitude: nextLocation.kind === "new" ? nextLocation.longitude : 0,
+        } satisfies CheckInPlaceDraft)
 
-    router.push({
-      pathname: "/(app)/check-in/details",
-      params: {
-        location: JSON.stringify(nextLocation),
-        place: JSON.stringify(place),
-      },
-    } as never)
-  }
+      return { nextLocation, place }
+    },
+    onSuccess: ({ nextLocation, place }) => {
+      router.push({
+        pathname: "/(app)/check-in/details",
+        params: {
+          location: JSON.stringify(nextLocation),
+          place: JSON.stringify(place),
+        },
+      } as never)
+    },
+  })
 
   return (
     <AppKeyboardAvoidingView style={styles.screen}>
@@ -291,8 +297,9 @@ export default function CheckInMap() {
         )}
         <AppButton
           title={t("check_in.continue_action")}
+          loading={handleContinue.isPending}
           disabled={!checkInLocation}
-          onPress={handleContinue}
+          onPress={() => handleContinue.mutate()}
           style={styles.continueButton}
         />
       </View>

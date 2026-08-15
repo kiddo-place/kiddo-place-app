@@ -20,11 +20,13 @@ export function FeedListCard({
   item,
   currentUserId,
   onCheckOut,
+  checkoutLoading = false,
   onPress,
 }: {
   item: FeedItem
   currentUserId?: string
   onCheckOut?: (checkInId: string) => void
+  checkoutLoading?: boolean
   onPress?: () => void
 }) {
   const { t } = useTranslation()
@@ -76,6 +78,7 @@ export function FeedListCard({
           item={item}
           currentUserId={currentUserId}
           onPress={onCheckOut}
+          loading={checkoutLoading}
         />
       </Pressable>
     </Animated.View>
