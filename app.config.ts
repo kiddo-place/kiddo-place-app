@@ -38,6 +38,7 @@ export default (): ExpoConfig => ({
   ios: {
     icon: "./assets/app.icon",
     bundleIdentifier,
+    appleTeamId: "3X7686XH4S",
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
     },
