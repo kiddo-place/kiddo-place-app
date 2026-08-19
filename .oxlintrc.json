@@ -29,7 +29,7 @@
     "setImmediate": "readonly",
     "shared-node-browser": "writable"
   },
-  "ignorePatterns": ["android/app/build", "dist/*", "data/**"],
+  "ignorePatterns": ["android/app/build", "dist/*", "data/**", "*.md"],
   "rules": {
     "import/namespace": "error",
     "import/no-named-as-default": "warn",
