@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { SymbolView } from "expo-symbols"
-import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Alert, RefreshControl, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -38,16 +37,6 @@ export default function Feed() {
   const feedQuery = useFeed()
   const appUpdate = useAppUpdate()
   const insets = useSafeAreaInsets()
-  const [isRefreshing, setIsRefreshing] = useState(false)
-
-  async function refreshFeed() {
-    setIsRefreshing(true)
-    try {
-      await feedQuery.refetch()
-    } finally {
-      setIsRefreshing(false)
-    }
-  }
 
   const handleCheckout = useMutation({
     mutationFn: (checkInId: string) => checkout(checkInId),
@@ -205,8 +194,8 @@ export default function Feed() {
             initialNumToRender={8}
             refreshControl={
               <RefreshControl
-                refreshing={isRefreshing || feedQuery.isRefetching}
-                onRefresh={() => void refreshFeed()}
+                refreshing={feedQuery.isRefetching}
+                onRefresh={() => void feedQuery.refetch()}
                 colors={[colors.lime, colors.cyan]}
                 tintColor={colors.lime}
                 progressBackgroundColor={colors.background}

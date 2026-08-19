@@ -1,6 +1,7 @@
 import { QueryClientProvider, focusManager } from "@tanstack/react-query"
 import { DarkTheme, Stack, ThemeProvider } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
+import * as Updates from "expo-updates"
 import { useEffect } from "react"
 import { AppState, AppStateStatus, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
@@ -80,10 +81,22 @@ function RootNavigator() {
 
 function onAppStateChange(status: AppStateStatus) {
   focusManager.setFocused(status === "active")
+
+  if (status === "active") {
+    void checkForAppUpdate()
+  }
+}
+
+async function checkForAppUpdate() {
+  if (!Updates.isEnabled) return
+
+  await Updates.checkForUpdateAsync().catch(() => undefined)
 }
 
 function useRefreshOnFocus() {
   useEffect(() => {
+    void checkForAppUpdate()
+
     const subscription = AppState.addEventListener("change", onAppStateChange)
     return () => subscription.remove()
   }, [])

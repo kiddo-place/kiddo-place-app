@@ -1,42 +1,19 @@
 import * as Updates from "expo-updates"
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Alert } from "react-native"
 
 export function useAppUpdate() {
   const { t } = useTranslation()
   const [dismissedUpdateId, setDismissedUpdateId] = useState<string>()
-  const hasCheckedForUpdate = useRef(false)
   const {
     availableUpdate,
     downloadedUpdate,
-    isChecking,
     isDownloading,
     isRestarting,
-    isStartupProcedureRunning,
     isUpdateAvailable,
     isUpdatePending,
-    lastCheckForUpdateTimeSinceRestart,
   } = Updates.useUpdates()
-
-  useEffect(() => {
-    if (
-      hasCheckedForUpdate.current ||
-      !Updates.isEnabled ||
-      isStartupProcedureRunning ||
-      isChecking ||
-      lastCheckForUpdateTimeSinceRestart
-    ) {
-      return
-    }
-
-    hasCheckedForUpdate.current = true
-    void Updates.checkForUpdateAsync().catch(() => undefined)
-  }, [
-    isChecking,
-    isStartupProcedureRunning,
-    lastCheckForUpdateTimeSinceRestart,
-  ])
 
   const updateId =
     downloadedUpdate?.type === "new"

@@ -135,6 +135,7 @@ export default (): ExpoConfig => ({
   },
   updates: {
     url: "https://u.expo.dev/9fb796ca-ddfa-47a0-8ae5-eaa410071935",
+    checkAutomatically: "NEVER",
   },
   runtimeVersion: {
     policy: "appVersion",
