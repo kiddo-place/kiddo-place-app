@@ -39,6 +39,13 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "companyName": "SynPro Ventures",
+        "appleTeamId": "3X7686XH4S",
+        "language": "de-DE",
+        "ascAppId": "6803234614"
+      }
+    }
   }
 }
