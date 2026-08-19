@@ -8,7 +8,7 @@ const variant: Variant =
 const bundleIdentifiers: Record<Variant, string> = {
   production: "place.kiddo.app",
   preview: "place.kiddo.app.preview",
-  development: "place.kiddo.app.dev",
+  development: "place.kiddo.app.develop",
 }
 const bundleIdentifier = bundleIdentifiers[variant]
 
