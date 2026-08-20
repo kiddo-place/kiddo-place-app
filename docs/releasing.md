@@ -1,5 +1,9 @@
 # How to release
 
+We're using Expo's build service to build the app. https://expo.dev/accounts/synpro/projects/kiddoplace
+
+This is basically CI/CD for Expo + React Native. You can also build a production release of the apps locally, but the build service guarantees repeatable builds and no missing local dependencies.
+
 ## Release an app OTA update
 
 This build a new version of the app's **JavaScript bundle**. The app checks for the latest bundle on start, downloads the new bundle and shows a banner to the user to restart the app. This makes it possible to release updates without building a new native app bundle.
