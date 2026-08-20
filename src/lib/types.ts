@@ -7,6 +7,7 @@ export type UserProfile = {
   displayName: string
   children: string[]
   friendCode: string
+  inviteCode?: string
   locale?: AppLocale
   createdAt?: Timestamp
   updatedAt?: Timestamp

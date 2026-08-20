@@ -73,6 +73,7 @@ export const createProfile = onCall(async (request) => {
       displayName: body.displayName,
       children: body.children,
       friendCode,
+      inviteCode: body.inviteCode,
       locale: body.locale,
     }
     transaction.set(userRef, {

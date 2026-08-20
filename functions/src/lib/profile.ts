@@ -25,6 +25,7 @@ export type Profile = {
   displayName: string
   children: string[]
   friendCode: string
+  inviteCode?: string
   locale: AppLocale
 }
 
@@ -40,6 +41,8 @@ export function profileFromSnapshot(
     displayName: String(data.displayName ?? ""),
     children: storedChildren(data.children),
     friendCode: String(data.friendCode ?? ""),
+    inviteCode:
+      typeof data.inviteCode === "string" ? data.inviteCode : undefined,
     locale: data.locale === "de" ? "de" : "en",
   }
 }

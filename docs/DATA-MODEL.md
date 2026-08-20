@@ -14,6 +14,7 @@ validated.
 displayName: string
 children: string[]
 friendCode: string
+inviteCode: string
 friendCodeNormalized: string
 createdAt: timestamp
 updatedAt: timestamp
