@@ -80,7 +80,7 @@ export default (): ExpoConfig => ({
       "expo-location",
       {
         locationWhenInUsePermission:
-          "Allow kiddo.place to show your current location on a map.",
+          "kiddo.place uses your location to center the check-in map and help you choose a nearby kid-friendly place, such as a playground or cafe.",
       },
     ],
     [

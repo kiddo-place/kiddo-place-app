@@ -29,7 +29,7 @@ pnpm deploy:app:build
 Or to build a new version locally:
 
 ```sh
-pnpm expo prebuild
+APP_VARIANT=production pnpm expo prebuild --clean
 pnpm deploy:app:build-local
 ```
 

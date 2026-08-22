@@ -10,8 +10,7 @@ const en = {
   },
   auth: {
     apple_sign_in: "Continue with Apple",
-    apple_sign_in_unavailable:
-      "Apple sign-in is available on iOS devices and development builds.",
+    apple_sign_in_unavailable: "Apple sign-in is available on iOS devices.",
     apple_token_missing: "Apple did not return an identity token.",
     brand_tagline: "kids play, parents connect",
     code_check_messages: "Check your messages.",
@@ -70,11 +69,11 @@ const en = {
       "Tell friends who you are and which kiddos you usually bring along.",
     profile_title: "Set up your profile.",
     step_label: "Step {{step}} of {{total}}",
-    tester_agreement:
+    welcome_agreement:
       "By continuing, you agree to the <privacyPolicy>Privacy Policy</privacyPolicy> and <termsOfUse>Terms of Use</termsOfUse>.",
-    tester_description:
-      "We're looking forward to your feedback and hearing what you think.",
-    tester_title: "Thanks for being a tester!",
+    welcome_description:
+      "Create your profile and start finding places where kids and parents can meet.",
+    welcome_title: "Welcome to kiddo.place!",
   },
   profile: {
     add_child_action: "Add another child",

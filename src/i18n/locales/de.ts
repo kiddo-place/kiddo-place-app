@@ -65,7 +65,7 @@ const de = {
     invite_code_description:
       "Ein Freund kann dir seinen kiddo.place-Code geben.",
     invite_code_info:
-      "Du kannst aktuell kiddo.place nur mit einer Einladung von einem befreundeten kiddo.place Nutzer beitreten. Frag in deinem Freundeskreis nach!",
+      "Du kannst kiddo.place mit einer Einladung von einem befreundeten kiddo.place Nutzer beitreten. Frag in deinem Freundeskreis nach!",
     invite_code_label: "Einladungscode eingeben",
     join_description:
       "Um beizutreten brauchst du den kiddo.place Freundescode von einem befreundeten Elternteil.",
@@ -75,11 +75,11 @@ const de = {
       "Zeig deinen Freunden, wer du bist und welche Kinder du normalerweise mitbringst.",
     profile_title: "Richte dein Profil ein.",
     step_label: "Schritt {{step}} von {{total}}",
-    tester_agreement:
+    welcome_agreement:
       "Mit dem Fortfahren stimmst du der <privacyPolicy>Datenschutzerklärung</privacyPolicy> und den <termsOfUse>Nutzungsbedingungen</termsOfUse> zu.",
-    tester_description:
-      "Wir freuen uns auf dein Feedback und darauf, von dir zu hören.",
-    tester_title: "Danke, dass du unser Tester bist!",
+    welcome_description:
+      "Richte dein Profil ein und finde Orte, an denen sich Kinder und Eltern treffen können.",
+    welcome_title: "Willkommen bei kiddo.place!",
   },
   profile: {
     add_child_action: "Weiteres Kind hinzufügen",

@@ -9,7 +9,7 @@ import { icons } from "@/ui/icons"
 import { OnboardingHeader } from "@/ui/onboarding/onboarding-header"
 import { colors } from "@/ui/theme"
 
-export default function TesterWelcome() {
+export default function Welcome() {
   const { t } = useTranslation()
   const router = useRouter()
 
@@ -20,16 +20,16 @@ export default function TesterWelcome() {
 
         <View style={styles.heading}>
           <AppText weight="bold" style={styles.title}>
-            {t("onboarding.tester_title")}
+            {t("onboarding.welcome_title")}
           </AppText>
           <AppText style={styles.description}>
-            {t("onboarding.tester_description")}
+            {t("onboarding.welcome_description")}
           </AppText>
         </View>
 
         <AppText style={styles.legal}>
           <Trans
-            i18nKey="onboarding.tester_agreement"
+            i18nKey="onboarding.welcome_agreement"
             components={{
               privacyPolicy: (
                 <AppText
