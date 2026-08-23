@@ -4,8 +4,8 @@
   "main": "lib/index.js",
   "scripts": {
     "build": "tsc",
-    "serve": "npm run build && firebase emulators:start --only functions",
-    "deploy": "FIRESTORE_DATABASE_ID=kiddo-place-prod firebase deploy --project kiddoplace-53c0c --only functions"
+    "serve": "pnpm build && firebase emulators:start --only functions",
+    "deploy": "pnpm build && FIRESTORE_DATABASE_ID=kiddo-place-prod firebase deploy --project kiddoplace-53c0c --only functions"
   },
   "dependencies": {
     "firebase-admin": "^13.5.0",
