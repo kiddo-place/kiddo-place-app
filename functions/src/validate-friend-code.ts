@@ -1,3 +1,4 @@
+import { logger } from "firebase-functions"
 import { HttpsError, onCall } from "firebase-functions/v2/https"
 import * as v from "valibot"
 
@@ -12,10 +13,14 @@ const validateFriendCodeSchema = v.object({
 export const validateFriendCode = onCall(async (request) => {
   requireAuth(request)
   const body = validateBody(request, validateFriendCodeSchema)
+  logger.info("Validating friend code", { body })
 
   const snapshot = await db.collection("friendCodes").doc(body.code).get()
   if (!snapshot.exists) {
-    throw new HttpsError("not-found", "That friend code was not found.")
+    throw new HttpsError(
+      "not-found",
+      `The invite code "${body.code}" was not found.`,
+    )
   }
 
   return {

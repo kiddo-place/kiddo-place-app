@@ -46,7 +46,10 @@ export const createProfile = onCall(async (request) => {
       throw new HttpsError("already-exists", "Your profile already exists.")
     }
     if (!inviteSnapshot.exists) {
-      throw new HttpsError("not-found", "That friend code was not found.")
+      throw new HttpsError(
+        "not-found",
+        `The invite code "${body.inviteCode}" was not found.`,
+      )
     }
     if (newCodeSnapshot.exists) {
       throw new HttpsError("aborted", "Please try again.")
