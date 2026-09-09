@@ -15,8 +15,8 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { firebaseAuth } from "@/lib/auth"
-import { unregisterCurrentDeviceToken } from "@/lib/push-notifications"
+import { signOut as signOutFromAuth } from "@/lib/auth"
+import { unregisterCurrentDeviceInstallation } from "@/lib/push-notifications"
 import { AppText } from "@/ui/app-text"
 import { colors } from "@/ui/theme"
 
@@ -50,10 +50,10 @@ export default function Settings() {
 
   const signOut = useMutation({
     mutationFn: async () => {
-      await unregisterCurrentDeviceToken().catch(() => {
+      await unregisterCurrentDeviceInstallation().catch(() => {
         /* intentionally left blank. TODO fix in the future */
       })
-      await firebaseAuth.signOut()
+      await signOutFromAuth()
     },
   })
 

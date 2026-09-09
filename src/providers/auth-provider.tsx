@@ -1,4 +1,3 @@
-import type { User } from "@react-native-firebase/auth"
 import {
   createContext,
   useContext,
@@ -7,13 +6,13 @@ import {
   type PropsWithChildren,
 } from "react"
 
+import { getCurrentUser, type CurrentUser, updateLocale } from "@/data/profile"
 import { changeAppLocale, getDeviceLocale, normalizeLocale } from "@/i18n"
-import { getProfile, updateProfile } from "@/lib/data"
-import { firebaseAuth } from "@/lib/firebase"
+import { hasSession, subscribeToAuthState } from "@/lib/auth"
 import type { UserProfile } from "@/lib/types"
 
 type AuthContextValue = {
-  firebaseUser: User | null
+  user: CurrentUser | null
   profile: UserProfile | null
   loading: boolean
   refreshProfile: () => Promise<void>
@@ -22,53 +21,64 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const [firebaseUser, setFirebaseUser] = useState<User | null>(
-    firebaseAuth.currentUser,
-  )
+  const [user, setUser] = useState<CurrentUser | null>(null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    return firebaseAuth.onAuthStateChanged(async (nextUser) => {
-      setFirebaseUser(nextUser)
-      if (!nextUser) {
-        await changeAppLocale(getDeviceLocale())
-        setProfile(null)
-        setLoading(false)
-        return
-      }
+    let mounted = true
+
+    async function loadSession() {
       setLoading(true)
-      const nextProfile = await getProfile(nextUser.uid)
-      if (nextProfile) {
-        const locale = normalizeLocale(nextProfile.locale)
-        if (nextProfile.locale !== locale) {
-          await updateProfile({
-            displayName: nextProfile.displayName,
-            children: nextProfile.children,
-            locale,
-          }).catch(() => undefined)
+
+      try {
+        if (!(await hasSession())) {
+          if (!mounted) return
+          await changeAppLocale(getDeviceLocale())
+          setUser(null)
+          setProfile(null)
+          return
         }
-        await changeAppLocale(locale)
-        setProfile({ ...nextProfile, locale })
-      } else {
-        await changeAppLocale(getDeviceLocale())
+
+        const nextUser = await getCurrentUser()
+        if (!mounted) return
+
+        await applyLocale(nextUser)
+        if (!mounted) return
+        setUser(nextUser)
+        setProfile(nextUser.profile)
+      } catch (error) {
+        if (__DEV__) console.warn("Loading auth session failed", error)
+        if (!mounted) return
+        setUser(null)
         setProfile(null)
+      } finally {
+        if (mounted) setLoading(false)
       }
-      setLoading(false)
+    }
+
+    const unsubscribe = subscribeToAuthState(() => {
+      void loadSession()
     })
+    void loadSession()
+
+    return () => {
+      mounted = false
+      unsubscribe()
+    }
   }, [])
 
   async function refreshProfile() {
-    if (!firebaseUser) return
-    const nextProfile = await getProfile(firebaseUser.uid)
-    setProfile(nextProfile)
-    await changeAppLocale(nextProfile?.locale ?? getDeviceLocale())
+    if (!user) return
+
+    const nextUser = await getCurrentUser()
+    await applyLocale(nextUser)
+    setUser(nextUser)
+    setProfile(nextUser.profile)
   }
 
   return (
-    <AuthContext.Provider
-      value={{ firebaseUser, profile, loading, refreshProfile }}
-    >
+    <AuthContext.Provider value={{ user, profile, loading, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   )
@@ -78,4 +88,18 @@ export function useAuth() {
   const context = useContext(AuthContext)
   if (!context) throw new Error("useAuth must be used within AuthProvider")
   return context
+}
+
+async function applyLocale(nextUser: CurrentUser) {
+  if (!nextUser.profile) {
+    await changeAppLocale(getDeviceLocale())
+    return
+  }
+
+  const locale = normalizeLocale(nextUser.locale ?? getDeviceLocale())
+  if (nextUser.locale !== locale) {
+    await updateLocale(nextUser.id, locale).catch(() => undefined)
+  }
+  nextUser.locale = locale
+  await changeAppLocale(locale)
 }

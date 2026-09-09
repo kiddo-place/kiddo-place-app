@@ -7,9 +7,12 @@ import { useTranslation } from "react-i18next"
 import { Alert, RefreshControl, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { useFriends } from "@/data/friends"
+import {
+  removeFriend,
+  respondToFriendRequest,
+  useFriends,
+} from "@/data/friends"
 import { formatAuthError } from "@/lib/auth"
-import { removeFriend, respondToFriendRequest } from "@/lib/data"
 import type { Friend, FriendRequest } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 import { FloatingActionButton } from "@/ui/floating-action-button"
@@ -46,8 +49,8 @@ export default function Friends() {
   const [isRefreshing, setIsRefreshing] = useState(false)
 
   const handleRequestRespond = useMutation({
-    mutationFn: (opts: { requesterId: string; action: "accept" | "ignore" }) =>
-      respondToFriendRequest(opts.requesterId, opts.action),
+    mutationFn: (opts: { requestId: string; action: "accept" | "ignore" }) =>
+      respondToFriendRequest(opts.requestId, opts.action),
     onSuccess: () => friendsQuery.refetch(),
     onError: (error) => {
       Alert.alert(
@@ -58,7 +61,8 @@ export default function Friends() {
   })
 
   const handleRemoveFriend = useMutation({
-    mutationFn: (opts: { friendId: string }) => removeFriend(opts.friendId),
+    mutationFn: (opts: { friendshipId: string }) =>
+      removeFriend(opts.friendshipId),
     onSuccess: () => friendsQuery.refetch(),
     onError: (error) => {
       Alert.alert(t("errors.friend_remove_failed"), formatAuthError(error))
@@ -74,7 +78,7 @@ export default function Friends() {
     }
   }
 
-  function confirmIgnoreRequest(requesterId: string) {
+  function confirmIgnoreRequest(requestId: string) {
     Alert.alert(
       t("friends.ignore_request_title"),
       t("friends.ignore_request_description"),
@@ -84,13 +88,13 @@ export default function Friends() {
           text: t("common.ignore"),
           style: "destructive",
           onPress: () =>
-            handleRequestRespond.mutate({ requesterId, action: "ignore" }),
+            handleRequestRespond.mutate({ requestId, action: "ignore" }),
         },
       ],
     )
   }
 
-  function confirmRemoveFriend(friendId: string, displayName: string) {
+  function confirmRemoveFriend(friendshipId: string, displayName: string) {
     Alert.alert(
       t("friends.remove_confirmation_title"),
       t("friends.remove_confirmation_description", { name: displayName }),
@@ -99,7 +103,7 @@ export default function Friends() {
         {
           text: t("friends.remove_action"),
           style: "destructive",
-          onPress: () => handleRemoveFriend.mutate({ friendId }),
+          onPress: () => handleRemoveFriend.mutate({ friendshipId }),
         },
       ],
     )
@@ -164,7 +168,7 @@ export default function Friends() {
             onScroll={onScroll}
             keyExtractor={(item: FriendsListItem) => {
               if (item.type === "request")
-                return `request-${item.request.requesterId}`
+                return `request-${item.request.id ?? item.request.requesterId}`
               if (item.type === "friend") return `friend-${item.friend.uid}`
               return `empty-${item.kind}`
             }}
@@ -180,24 +184,27 @@ export default function Friends() {
                       request={item.request}
                       accepting={
                         handleRequestRespond.isPending &&
-                        handleRequestRespond.variables?.requesterId ===
-                          item.request.requesterId &&
+                        handleRequestRespond.variables?.requestId ===
+                          (item.request.id ?? item.request.requesterId) &&
                         handleRequestRespond.variables.action === "accept"
                       }
                       ignoring={
                         handleRequestRespond.isPending &&
-                        handleRequestRespond.variables?.requesterId ===
-                          item.request.requesterId &&
+                        handleRequestRespond.variables?.requestId ===
+                          (item.request.id ?? item.request.requesterId) &&
                         handleRequestRespond.variables.action === "ignore"
                       }
                       onAccept={() =>
                         handleRequestRespond.mutate({
-                          requesterId: item.request.requesterId,
+                          requestId:
+                            item.request.id ?? item.request.requesterId,
                           action: "accept",
                         })
                       }
                       onIgnore={() =>
-                        confirmIgnoreRequest(item.request.requesterId)
+                        confirmIgnoreRequest(
+                          item.request.id ?? item.request.requesterId,
+                        )
                       }
                     />
                   ) : (
@@ -205,12 +212,13 @@ export default function Friends() {
                       friend={item.friend}
                       loading={
                         handleRemoveFriend.isPending &&
-                        handleRemoveFriend.variables?.friendId ===
-                          item.friend.uid
+                        handleRemoveFriend.variables?.friendshipId ===
+                          item.friend.friendshipId
                       }
                       onRemove={() =>
+                        item.friend.friendshipId &&
                         confirmRemoveFriend(
-                          item.friend.uid,
+                          item.friend.friendshipId,
                           item.friend.displayName,
                         )
                       }

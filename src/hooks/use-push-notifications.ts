@@ -1,15 +1,10 @@
-import {
-  getMessaging,
-  getToken,
-  onMessage,
-  onTokenRefresh,
-  registerDeviceForRemoteMessages,
-} from "@react-native-firebase/messaging"
+import { getId, getInstallations } from "@react-native-firebase/installations"
 import * as Notifications from "expo-notifications"
 import { useEffect } from "react"
 import { Platform } from "react-native"
 
-import { registerDeviceToken } from "@/lib/data"
+import { registerPushRegistration } from "@/data/push"
+import { useSession } from "@/data/session"
 import { notificationChannels } from "@/lib/notification-channels"
 
 const channelConfigs = [
@@ -38,17 +33,18 @@ if (Platform.OS !== "web") {
   })
 }
 
-export function usePushNotifications(uid?: string) {
+export function usePushNotifications() {
+  const sessionQuery = useSession()
+
+  const isOnboarded = !!sessionQuery.data?.user?.profile
+
   useEffect(() => {
-    if (!uid || Platform.OS === "web") return
+    if (!isOnboarded) return
 
     let stopped = false
-    let unsubscribeTokenRefresh: (() => void) | undefined
-    let unsubscribeMessage: (() => void) | undefined
     const platform = Platform.OS === "ios" ? "ios" : "android"
 
     async function setup() {
-      const firebaseMessaging = getMessaging()
       if (Platform.OS === "android") {
         await Promise.all(
           channelConfigs.map((channel) =>
@@ -73,53 +69,10 @@ export function usePushNotifications(uid?: string) {
           Notifications.IosAuthorizationStatus.PROVISIONAL
       if (!enabled || stopped) return
 
-      await registerDeviceForRemoteMessages(firebaseMessaging)
-      const currentToken = await getToken(firebaseMessaging)
+      const installationId = await getId(getInstallations())
       if (stopped) return
 
-      await registerDeviceToken({
-        token: currentToken,
-        platform,
-      })
-
-      unsubscribeTokenRefresh = onTokenRefresh(
-        firebaseMessaging,
-        (nextToken) => {
-          void registerDeviceToken({
-            token: nextToken,
-            platform,
-          })
-        },
-      )
-
-      unsubscribeMessage = onMessage(firebaseMessaging, async (message) => {
-        const title =
-          message.notification?.title ??
-          (typeof message.data?.title === "string"
-            ? message.data.title
-            : undefined)
-        const body =
-          message.notification?.body ??
-          (typeof message.data?.body === "string"
-            ? message.data.body
-            : undefined)
-        if (!title && !body) return
-
-        const channelId =
-          typeof message.data?.channelId === "string"
-            ? message.data.channelId
-            : undefined
-
-        await Notifications.scheduleNotificationAsync({
-          content: {
-            title: title ?? "kiddo.place",
-            body: body ?? "",
-            data: message.data,
-          },
-          trigger:
-            Platform.OS === "android" && channelId ? { channelId } : null,
-        })
-      })
+      await registerPushRegistration({ installationId, platform })
     }
 
     void setup().catch((error) => {
@@ -128,8 +81,6 @@ export function usePushNotifications(uid?: string) {
 
     return () => {
       stopped = true
-      unsubscribeTokenRefresh?.()
-      unsubscribeMessage?.()
     }
-  }, [uid])
+  }, [isOnboarded])
 }

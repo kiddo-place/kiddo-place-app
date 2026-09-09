@@ -12,6 +12,7 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { updateLocale } from "@/data/profile"
 import {
   changeAppLanguage,
   changeAppLocale,
@@ -21,7 +22,6 @@ import {
   type AppLocale,
 } from "@/i18n"
 import { formatAuthError } from "@/lib/auth"
-import { updateProfile } from "@/lib/data"
 import { useAuth } from "@/providers/auth-provider"
 import { AppText } from "@/ui/app-text"
 import { colors } from "@/ui/theme"
@@ -30,24 +30,20 @@ const locales: AppLanguage[] = ["en", "de", "cimode"]
 
 export default function Language() {
   const { t, i18n } = useTranslation()
-  const { profile, refreshProfile } = useAuth()
+  const { profile, user, refreshProfile } = useAuth()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
   const [selectedLocale, setSelectedLocale] = useState<AppLanguage>(() =>
     i18n.language === "cimode"
       ? "cimode"
-      : normalizeLocale(profile?.locale ?? getDeviceLocale()),
+      : normalizeLocale(user?.locale ?? getDeviceLocale()),
   )
 
   const saveLocale = useMutation({
     mutationFn: async (locale: AppLocale) => {
-      if (!profile) throw new Error("Profile is not available.")
+      if (!profile || !user) throw new Error("Profile is not available.")
       await changeAppLocale(locale)
-      return updateProfile({
-        displayName: profile.displayName,
-        children: profile.children,
-        locale,
-      })
+      return updateLocale(user.id, locale)
     },
     onSuccess: async () => {
       await refreshProfile()

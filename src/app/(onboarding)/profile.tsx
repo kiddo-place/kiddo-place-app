@@ -4,9 +4,12 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
-import { getDeviceLocale } from "@/i18n"
-import { formatAuthError } from "@/lib/auth"
-import { createProfile } from "@/lib/data"
+import { createProfile } from "@/data/profile"
+import {
+  clearPendingDisplayName,
+  formatAuthError,
+  getPendingDisplayName,
+} from "@/lib/auth"
 import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
@@ -19,10 +22,10 @@ import { colors } from "@/ui/theme"
 export default function ProfileOnboarding() {
   const { t } = useTranslation()
   const router = useRouter()
-  const { refreshProfile, firebaseUser } = useAuth()
+  const { refreshProfile } = useAuth()
   const { inviteCode } = useLocalSearchParams<{ inviteCode: string }>()
   const [displayName, setDisplayName] = useState(
-    firebaseUser?.displayName ?? "",
+    () => getPendingDisplayName() ?? "",
   )
   const [childNames, setChildNames] = useState([""])
 
@@ -36,10 +39,10 @@ export default function ProfileOnboarding() {
         inviteCode: normalizedInviteCode ?? "",
         displayName: displayName.trim(),
         children: childNames.map((child) => child.trim()).filter(Boolean),
-        locale: getDeviceLocale(),
       }),
     onSuccess: async () => {
       await refreshProfile()
+      clearPendingDisplayName()
       router.replace("/(app)/(tabs)/feed")
     },
     onError: (error) => {

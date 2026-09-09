@@ -6,8 +6,8 @@ import { useTranslation } from "react-i18next"
 import { Alert, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { formatAuthError, firebaseAuth } from "@/lib/auth"
-import { deleteAccount } from "@/lib/data"
+import { deleteAccount } from "@/data/profile"
+import { formatAuthError, signOut } from "@/lib/auth"
 import { AppButton } from "@/ui/app-button"
 import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { AppText } from "@/ui/app-text"
@@ -22,9 +22,9 @@ export default function DeleteAccount() {
   const [confirmation, setConfirmation] = useState("")
 
   const handleDeleteAccount = useMutation({
-    mutationFn: () => deleteAccount({ confirmation: confirmation.trim() }),
+    mutationFn: () => deleteAccount(confirmation.trim()),
     onSuccess: async () => {
-      await firebaseAuth.signOut()
+      await signOut()
     },
     onError: (error) => {
       Alert.alert(t("errors.account_delete_failed"), formatAuthError(error))

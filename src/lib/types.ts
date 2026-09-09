@@ -1,30 +1,29 @@
-import type { Timestamp } from "@react-native-firebase/firestore"
 import type * as Location from "expo-location"
 
-import type { AppLocale } from "@/i18n"
-
 export type UserProfile = {
+  id?: string
   displayName: string
   children: string[]
   friendCode: string
   inviteCode?: string
-  locale?: AppLocale
-  createdAt?: Timestamp
-  updatedAt?: Timestamp
+  createdAt?: Date
+  updatedAt?: Date
 }
 
 export type Friend = {
   uid: string
+  friendshipId?: string
   displayName: string
   children: string[]
-  addedAt?: Timestamp
+  addedAt?: Date
 }
 
 export type FriendRequest = {
+  id?: string
   requesterId: string
   requesterDisplayName: string
   requesterChildren: string[]
-  createdAt?: Timestamp
+  createdAt?: Date
 }
 
 export type Place = {
@@ -45,7 +44,7 @@ export type CheckInLocation =
   | {
       kind: "new"
       name: string
-      address: string
+      address: Location.LocationGeocodedAddress | null
       latitude: number
       longitude: number
     }
@@ -75,6 +74,6 @@ export type FeedItem = {
   location: Place
   note: string
   status: "active" | "checkedOut"
-  checkedInAt?: Timestamp
-  checkedOutAt?: Timestamp | null
+  checkedInAt?: Date
+  checkedOutAt?: Date | null
 }

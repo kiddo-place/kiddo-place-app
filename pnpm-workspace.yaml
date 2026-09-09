@@ -4,6 +4,7 @@ packages:
 allowBuilds:
   "@firebase/util": true
   dtrace-provider: true
+  msw: false
   protobufjs: true
   re2: true
   unrs-resolver: true

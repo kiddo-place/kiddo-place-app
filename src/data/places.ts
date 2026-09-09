@@ -1,17 +1,7 @@
-import {
-  collection,
-  endAt,
-  getDocs,
-  orderBy,
-  query,
-  startAt,
-  where,
-} from "@react-native-firebase/firestore"
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
-import { distanceBetween, geohashQueryBounds } from "geofire-common"
 
-import { firebaseFirestore } from "@/lib/firebase"
-import type { Place } from "@/lib/types"
+import { api } from "@/lib/api"
+import { ApiPlace } from "@/lib/models"
 import { useDebouncedValue } from "@/lib/useDebounceValue"
 
 export type PlacesViewport = {
@@ -39,61 +29,17 @@ export function usePlaces(viewport?: PlacesViewport) {
 
 async function getPlacesInViewport(viewport: PlacesViewport) {
   const radiusMeters = viewportRadiusMeters(viewport)
-  const bounds = geohashQueryBounds(
-    [viewport.center.latitude, viewport.center.longitude],
-    radiusMeters,
-  )
-  const places = collection(firebaseFirestore, "places")
-  const snapshots = await Promise.all(
-    bounds.map(([start, end]) =>
-      getDocs(
-        query(
-          places,
-          where("status", "==", "published"),
-          orderBy("geohash"),
-          startAt(start),
-          endAt(end),
-        ),
-      ),
-    ),
-  )
-  const uniquePlaces = new Map<string, Place>()
+  const response = await api
+    .get("places", {
+      searchParams: {
+        latitude: String(viewport.center.latitude),
+        longitude: String(viewport.center.longitude),
+        radius_meters: String(Math.ceil(radiusMeters)),
+      },
+    })
+    .json<ApiPlace[]>()
 
-  for (const snapshot of snapshots) {
-    for (const document of snapshot.docs) {
-      const data = document.data()
-      if (
-        typeof data.name !== "string" ||
-        typeof data.address !== "string" ||
-        typeof data.latitude !== "number" ||
-        typeof data.longitude !== "number"
-      ) {
-        continue
-      }
-
-      const distanceMeters =
-        distanceBetween(
-          [viewport.center.latitude, viewport.center.longitude],
-          [data.latitude, data.longitude],
-        ) * 1000
-
-      if (distanceMeters <= radiusMeters) {
-        const attribution =
-          typeof data.attribution === "string" ? data.attribution.trim() : ""
-        uniquePlaces.set(document.id, {
-          id: document.id,
-          name: data.name,
-          address: data.address,
-          ...(attribution ? { attribution } : {}),
-          latitude: data.latitude,
-          longitude: data.longitude,
-          distanceMeters: Math.round(distanceMeters),
-        })
-      }
-    }
-  }
-
-  return [...uniquePlaces.values()]
+  return response
 }
 
 function viewportRadiusMeters(viewport: PlacesViewport) {
@@ -109,3 +55,27 @@ function viewportRadiusMeters(viewport: PlacesViewport) {
     Math.sqrt(latitudeRadius ** 2 + longitudeRadius ** 2) * 1.35,
   )
 }
+
+// function _distanceBetweenMeters(
+//   latitudeA: number,
+//   longitudeA: number,
+//   latitudeB: number,
+//   longitudeB: number,
+// ) {
+//   const earthRadiusMeters = 6_371_000
+//   const latitudeDelta = degreesToRadians(latitudeB - latitudeA)
+//   const longitudeDelta = degreesToRadians(longitudeB - longitudeA)
+//   const latitudeARadians = degreesToRadians(latitudeA)
+//   const latitudeBRadians = degreesToRadians(latitudeB)
+//   const haversine =
+//     Math.sin(latitudeDelta / 2) ** 2 +
+//     Math.cos(latitudeARadians) *
+//       Math.cos(latitudeBRadians) *
+//       Math.sin(longitudeDelta / 2) ** 2
+
+//   return 2 * earthRadiusMeters * Math.asin(Math.sqrt(haversine))
+// }
+
+// function degreesToRadians(value: number) {
+//   return (value * Math.PI) / 180
+// }

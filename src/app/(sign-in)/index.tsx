@@ -1,8 +1,3 @@
-import {
-  GoogleAuthProvider,
-  OAuthProvider,
-  signInWithCredential,
-} from "@react-native-firebase/auth"
 import { useMutation } from "@tanstack/react-query"
 import {
   AppleAuthenticationScope,
@@ -20,7 +15,9 @@ import {
   isSuccessResponse,
 } from "react-native-nitro-google-signin"
 
-import { formatAuthError, firebaseAuth } from "@/lib/auth"
+import { exchangeIdentityToken } from "@/data/login"
+import { useSession } from "@/data/session"
+import { formatAuthError } from "@/lib/auth"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
 import { AppleSignInButton } from "@/ui/auth/apple-sign-in-button"
@@ -34,18 +31,26 @@ import { colors } from "@/ui/theme"
 export default function SignIn() {
   const { t } = useTranslation()
   const router = useRouter()
+  const sessionQuery = useSession()
 
   const googleSignIn = useMutation({
     mutationFn: async () => {
-      const webClientId = Constants.expoConfig?.extra
-        ?.firebaseGoogleWebClientId as string | undefined
+      const webClientId = Constants.expoConfig?.extra?.googleWebClientId as
+        | string
+        | undefined
       if (!webClientId) {
         throw new Error("You found a bug! Google Login is misconfigured.")
       }
 
-      GoogleOneTapSignIn.configure({ webClientId })
+      const rawNonce = Crypto.randomUUID()
+      const nonce = await Crypto.digestStringAsync(
+        Crypto.CryptoDigestAlgorithm.SHA256,
+        rawNonce,
+      )
+      GoogleOneTapSignIn.configure({ webClientId, nonce })
       await GoogleOneTapSignIn.checkPlayServices()
       let response = await GoogleOneTapSignIn.signIn()
+
       if (isNoSavedCredentialFoundResponse(response)) {
         response = await GoogleOneTapSignIn.createAccount()
       }
@@ -56,8 +61,13 @@ export default function SignIn() {
         throw new Error(t("auth.google_sign_in_cancelled"))
       }
 
-      const credential = GoogleAuthProvider.credential(response.data.idToken)
-      await signInWithCredential(firebaseAuth, credential)
+      await exchangeIdentityToken(
+        response.data.idToken,
+        nonce,
+        response.data.user.name ?? undefined,
+      )
+
+      await sessionQuery.refetch()
     },
     onError: (error) => {
       Alert.alert(t("errors.sign_in_failed"), formatAuthError(error))
@@ -82,16 +92,25 @@ export default function SignIn() {
         ],
         nonce,
       })
+
       if (!credential.identityToken) {
         throw new Error(t("auth.apple_token_missing"))
       }
 
-      const appleCredential = new OAuthProvider("apple.com").credential({
-        idToken: credential.identityToken,
-        rawNonce,
-        fullName: credential.fullName ?? undefined,
-      })
-      await signInWithCredential(firebaseAuth, appleCredential)
+      const displayName = [
+        credential.fullName?.givenName,
+        credential.fullName?.familyName,
+      ]
+        .filter((name): name is string => Boolean(name))
+        .join(" ")
+
+      await exchangeIdentityToken(
+        credential.identityToken,
+        nonce,
+        displayName || undefined,
+      )
+
+      await sessionQuery.refetch()
     },
     onError: (error) => {
       Alert.alert(t("errors.sign_in_failed"), formatAuthError(error))

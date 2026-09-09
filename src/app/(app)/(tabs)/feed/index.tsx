@@ -6,10 +6,9 @@ import { useTranslation } from "react-i18next"
 import { Alert, RefreshControl, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { useFeed } from "@/data/feed"
+import { checkout, useFeed } from "@/data/feed"
 import { useAppUpdate } from "@/hooks/use-app-update"
 import { formatAuthError } from "@/lib/auth"
-import { checkout } from "@/lib/data"
 import type { FeedItem } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 import { FeedEmptyState } from "@/ui/feed/feed-empty-state"
@@ -32,7 +31,7 @@ type FeedSection = {
 export default function Feed() {
   const { t } = useTranslation()
   const router = useRouter()
-  const { firebaseUser } = useAuth()
+  const { user } = useAuth()
   const headerHeight = useHeaderHeight()
   const feedQuery = useFeed()
   const appUpdate = useAppUpdate()
@@ -123,7 +122,7 @@ export default function Feed() {
               <View style={styles.cardContainer}>
                 <FeedListCard
                   item={item}
-                  currentUserId={firebaseUser?.uid}
+                  currentUserId={user?.id}
                   checkoutLoading={
                     handleCheckout.isPending &&
                     handleCheckout.variables === item.checkInId

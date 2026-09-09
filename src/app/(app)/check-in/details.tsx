@@ -8,8 +8,8 @@ import { useTranslation } from "react-i18next"
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { createCheckIn } from "@/data/check-in"
 import { formatAuthError } from "@/lib/auth"
-import { createCheckIn } from "@/lib/data"
 import type {
   CheckInLocation,
   CheckInLocationDraft,
@@ -80,7 +80,7 @@ export default function CheckInDetails() {
       : {
           kind: "new",
           name: locationDraft.name,
-          address: formatAddress(locationDraft.address),
+          address: locationDraft.address,
           latitude: locationDraft.latitude,
           longitude: locationDraft.longitude,
         }

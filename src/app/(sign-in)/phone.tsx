@@ -1,12 +1,11 @@
-import type { ConfirmationResult } from "@react-native-firebase/auth"
-import { signInWithPhoneNumber } from "@react-native-firebase/auth"
 import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
-import { formatAuthError, firebaseAuth } from "@/lib/auth"
+import { requestPhoneCode, verifyPhoneCode } from "@/data/login"
+import { formatAuthError } from "@/lib/auth"
 import { getStorageItem, setStorageItem } from "@/lib/storage"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
@@ -32,9 +31,7 @@ export default function PhoneSignIn() {
   const [cooldownUntil, setCooldownUntil] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const cooldownUntilRef = useRef<number | null>(null)
-  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(
-    null,
-  )
+  const [confirmation, setConfirmation] = useState<string | null>(null)
 
   useEffect(() => {
     let isMounted = true
@@ -118,10 +115,10 @@ export default function PhoneSignIn() {
       setNow(currentTime)
       await setStorageItem(SMS_COOLDOWN_STORAGE_KEY, String(currentTime))
 
-      return signInWithPhoneNumber(firebaseAuth, normalizedPhone)
+      return requestPhoneCode(normalizedPhone)
     },
-    onSuccess: (nextConfirmation) => {
-      setConfirmation(nextConfirmation)
+    onSuccess: (nextVerification) => {
+      setConfirmation(nextVerification.id)
       setCode("")
       setStep("code")
     },
@@ -137,7 +134,7 @@ export default function PhoneSignIn() {
       if (!confirmation) {
         throw new Error(t("auth.session_expired"))
       }
-      return confirmation.confirm(code.trim())
+      return verifyPhoneCode(confirmation, code.trim())
     },
     onError: (verifyError) =>
       Alert.alert(

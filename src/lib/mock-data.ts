@@ -4,10 +4,7 @@ export const debugCurrentUserId = "debug-user"
 export const debugFriendCode = "KIDDO7"
 
 function timestamp(hoursAgo: number) {
-  const date = new Date(Date.now() - hoursAgo * 60 * 60 * 1000)
-  return {
-    toDate: () => date,
-  } as NonNullable<FeedItem["checkedInAt"]>
+  return new Date(Date.now() - hoursAgo * 60 * 60 * 1000)
 }
 
 function place(

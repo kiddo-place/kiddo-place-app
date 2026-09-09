@@ -1,0 +1,26 @@
+import { createElement, type ReactNode } from "react"
+import { View } from "react-native"
+
+type StackProps = {
+  children?: ReactNode
+}
+
+export const Stack = Object.assign(
+  ({ children }: StackProps) => createElement(View, null, children),
+  {
+    Protected: ({ guard, children }: StackProps & { guard: boolean }) =>
+      guard ? children : null,
+    Screen: ({ name }: { name: string }) =>
+      createElement(View, { testID: `screen-${name}` }),
+  },
+)
+
+export const DarkTheme = { colors: {} }
+
+export function ThemeProvider({ children }: StackProps) {
+  return children
+}
+
+export function useRootNavigationState() {
+  return { key: "root" }
+}

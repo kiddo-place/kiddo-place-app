@@ -1,54 +1,49 @@
 import { QueryClientProvider, focusManager } from "@tanstack/react-query"
-import { DarkTheme, Stack, ThemeProvider } from "expo-router"
+import { Stack, ThemeProvider, useRootNavigationState } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
 import * as Updates from "expo-updates"
 import { useEffect } from "react"
 import { AppState, AppStateStatus, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 
+import { useSession } from "@/data/session"
 import { usePushNotifications } from "@/hooks/use-push-notifications"
-import { AuthProvider, useAuth } from "@/providers/auth-provider"
 import { queryClient } from "@/query"
-import { SplashScreenController } from "@/splash"
-import { colors } from "@/ui/theme"
+import { colors, darkTheme } from "@/ui/theme"
 
 SplashScreen.preventAutoHideAsync()
 
-const darkTheme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    background: colors.background,
-    card: "#1B1510",
-    text: "#FFF8F0",
-    border: "#493326",
-  },
-}
-
 export default function TabLayout() {
-  useRefreshOnFocus()
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider value={darkTheme}>
-          <AuthProvider>
-            <SplashScreenController />
-            <RootNavigator />
-          </AuthProvider>
+          <RootNavigator />
         </ThemeProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
   )
 }
 
-function RootNavigator() {
-  const { firebaseUser, profile, loading } = useAuth()
-  usePushNotifications(firebaseUser?.uid)
+export function RootNavigator() {
+  useRefreshOnFocus()
+  const sessionQuery = useSession()
+  const rootNavigationState = useRootNavigationState()
+  const navigationReady = Boolean(rootNavigationState?.key)
+  usePushNotifications()
 
-  const isLoggedInUser = !!firebaseUser && !!profile
-  const isOnboarding = !!firebaseUser && !profile
-  const isUnauthed = !firebaseUser
+  const loading = sessionQuery.isLoading
+  const user = sessionQuery.data?.user
+
+  const isLoggedInUser = !!user && !!user.profile
+  const isOnboarding = !!user && !user.profile
+  const isUnauthed = !user
+
+  useEffect(() => {
+    if (!loading && navigationReady) {
+      SplashScreen.hideAsync()
+    }
+  }, [loading, navigationReady])
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>

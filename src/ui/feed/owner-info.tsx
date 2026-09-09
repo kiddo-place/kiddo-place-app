@@ -63,7 +63,7 @@ function activeTimeLabel(
   fallback: string,
 ) {
   if (!timestamp) return fallback
-  return timestamp.toDate().toLocaleTimeString(locale, {
+  return timestamp.toLocaleTimeString(locale, {
     hour: "numeric",
     minute: "2-digit",
   })
@@ -75,7 +75,7 @@ function pastTimeLabel(
   fallback: string,
 ) {
   if (!timestamp) return fallback
-  return timestamp.toDate().toLocaleDateString(locale, {
+  return timestamp.toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
   })

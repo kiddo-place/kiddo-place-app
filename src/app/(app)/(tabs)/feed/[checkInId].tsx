@@ -13,8 +13,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useCheckIn } from "@/data/check-in"
+import { checkout } from "@/data/feed"
 import { formatAuthError } from "@/lib/auth"
-import { checkout } from "@/lib/data"
 import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
 import { AppMap } from "@/ui/app-map"
@@ -31,7 +31,7 @@ import { WithChildren } from "@/ui/with-children"
 
 export default function CheckInDetails() {
   const { t } = useTranslation()
-  const { firebaseUser } = useAuth()
+  const { user } = useAuth()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
   const params = useLocalSearchParams<{
@@ -144,7 +144,7 @@ export default function CheckInDetails() {
           },
         ]}
       >
-        <FeedOwnerInfo item={item} currentUserId={firebaseUser?.uid} />
+        <FeedOwnerInfo item={item} currentUserId={user?.id} />
         <CheckinDivider />
         <FeedLocation
           location={item.location}
@@ -159,7 +159,7 @@ export default function CheckInDetails() {
         <FeedCheckInNote note={item.note} />
         <FeedCheckoutButton
           item={item}
-          currentUserId={firebaseUser?.uid}
+          currentUserId={user?.id}
           loading={
             handleCheckout.isPending &&
             handleCheckout.variables === item.checkInId

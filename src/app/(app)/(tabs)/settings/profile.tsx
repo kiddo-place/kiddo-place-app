@@ -6,9 +6,8 @@ import { useTranslation } from "react-i18next"
 import { Alert, ScrollView, StyleSheet } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { normalizeLocale } from "@/i18n"
+import { updateProfile } from "@/data/profile"
 import { formatAuthError } from "@/lib/auth"
-import { updateProfile } from "@/lib/data"
 import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
 import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
@@ -34,10 +33,10 @@ export default function Profile() {
       displayName: string
       children: string[]
     }) => {
-      return updateProfile({
+      if (!profile?.id) throw new Error("Profile is not available.")
+      return updateProfile(profile.id, {
         displayName: displayName.trim(),
         children: children.map((child) => child.trim()).filter(Boolean),
-        locale: normalizeLocale(profile?.locale),
       })
     },
     onSuccess: async () => {
