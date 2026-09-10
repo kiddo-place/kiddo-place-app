@@ -1,6 +1,6 @@
 import { http, HttpResponse, type JsonBodyType } from "msw"
 
-import { pushRegFactory, userFactory } from "@/test/factories"
+import { profileFactory, pushRegFactory, userFactory } from "@/test/factories"
 
 import { apiBody, apiDoc } from "./json-api"
 
@@ -38,7 +38,12 @@ export const createJsonApiHandler = {
       const includeParam = url.searchParams.get("include")
       const includeNames = includeParam?.split(",") ?? []
       const body = apiBody(await request.json())
-      const json = bodyFn(body)
+      const json = bodyFn(body) as any
+
+      if (json.fail) {
+        return HttpResponse.json(json.fail.error, { status: json.fail.status })
+      }
+
       const serializedJsonApi = apiDoc(json, includeNames)
       return HttpResponse.json(serializedJsonApi)
     })
@@ -57,6 +62,32 @@ export const handlers = [
   createJsonApiHandler.post("/v1/push_registrations", (body) =>
     pushRegFactory.params(body as any).build(),
   ),
+
+  createJsonApiHandler.post("/v1/profiles", (body) => {
+    const { inviteCode, ...rest } = body as any
+
+    if (inviteCode !== "MOCKCODE") {
+      return {
+        fail: {
+          status: 400, // TODO verify correct error response
+          error: {
+            code: "forbidden",
+            error_description: "Wrong invite code",
+          },
+        },
+      }
+    }
+
+    return profileFactory.params(rest as any).build()
+  }),
+
+  http.post(apiUrl("/v1/invite_codes/validate"), async ({ request }) => {
+    const body = (await request.json()) as any
+
+    return HttpResponse.json({
+      valid: body?.data.invite_code === "MOCKCODE",
+    })
+  }),
 
   http.post(apiUrl("/auth/token"), async ({ request }) => {
     const body = await request.formData()

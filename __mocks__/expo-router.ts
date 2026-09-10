@@ -32,3 +32,5 @@ export const router = {
 export function useRouter() {
   return router
 }
+
+export const useLocalSearchParams = jest.fn(() => {})

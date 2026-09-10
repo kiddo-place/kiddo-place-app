@@ -65,6 +65,7 @@ export function ProfileForm({
           value={displayName}
           onChangeText={onChangeDisplayName}
           placeholder={t("profile.display_name_label")}
+          accessibilityLabel={t("profile.display_name_label")}
           placeholderTextColor="#60708D"
           autoCapitalize="words"
           autoCorrect={false}
@@ -114,6 +115,7 @@ export function ProfileForm({
                 value={child}
                 onChangeText={(name) => onChangeChild(index, name)}
                 placeholder={t("profile.child_name_label")}
+                accessibilityLabel={t("profile.child_name_label")}
                 placeholderTextColor="#60708D"
                 autoCapitalize="words"
                 autoCorrect={false}

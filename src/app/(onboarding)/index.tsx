@@ -60,7 +60,7 @@ export default function Welcome() {
         <AppButton
           title={t("onboarding.continue_action")}
           icon={icons.accept}
-          onPress={() => router.push("/(onboarding)/invite-code")}
+          onPress={() => router.navigate("/(onboarding)/invite-code")}
         />
       </View>
     </AuthShell>

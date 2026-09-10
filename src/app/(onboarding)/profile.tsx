@@ -4,13 +4,10 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
+import { clearPendingDisplayName, getPendingDisplayName } from "@/data/login"
 import { createProfile } from "@/data/profile"
-import {
-  clearPendingDisplayName,
-  formatAuthError,
-  getPendingDisplayName,
-} from "@/lib/auth"
-import { useAuth } from "@/providers/auth-provider"
+import { useSession } from "@/data/session"
+import { formatAuthError } from "@/lib/auth"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
 import { AuthShell } from "@/ui/auth/auth-shell"
@@ -22,7 +19,7 @@ import { colors } from "@/ui/theme"
 export default function ProfileOnboarding() {
   const { t } = useTranslation()
   const router = useRouter()
-  const { refreshProfile } = useAuth()
+  const sessionQuery = useSession()
   const { inviteCode } = useLocalSearchParams<{ inviteCode: string }>()
   const [displayName, setDisplayName] = useState(
     () => getPendingDisplayName() ?? "",
@@ -41,9 +38,9 @@ export default function ProfileOnboarding() {
         children: childNames.map((child) => child.trim()).filter(Boolean),
       }),
     onSuccess: async () => {
-      await refreshProfile()
+      await sessionQuery.refetch()
       clearPendingDisplayName()
-      router.replace("/(app)/(tabs)/feed")
+      router.navigate("/(app)/(tabs)/feed")
     },
     onError: (error) => {
       Alert.alert(t("errors.profile_create_failed"), formatAuthError(error))

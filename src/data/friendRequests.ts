@@ -43,7 +43,7 @@ export async function getIncomingFriendRequests(userId: string) {
 }
 
 export async function validateFriendCode(code: string) {
-  const response = api
+  const response = await api
     .post("invite_codes/validate", {
       json: { data: { inviteCode: code } },
     })

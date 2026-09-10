@@ -48,8 +48,12 @@ export function createClient(options: CreateClientOptions = {}) {
         Number.POSITIVE_INFINITY,
       ) as JsonApiResponse
 
-      const jsonApiDeserialized = jsona.deserialize(camelCased)
-      return jsonApiDeserialized
+      if (json.data) {
+        const jsonApiDeserialized = jsona.deserialize(camelCased)
+        return jsonApiDeserialized
+      }
+
+      return json
     },
     stringifyJson: (json) => {
       const snakeCased = snakeCase(json, Number.POSITIVE_INFINITY)
