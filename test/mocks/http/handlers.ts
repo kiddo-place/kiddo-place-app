@@ -1,0 +1,142 @@
+import { http, HttpResponse, type JsonBodyType } from "msw"
+
+import { pushRegFactory, userFactory } from "@/test/factories"
+
+import { apiBody, apiDoc } from "./json-api"
+
+export function apiUrl(path: string) {
+  const url = new URL(path, "http://api.mock")
+  return url.href
+}
+
+export const createJsonApiHandler = {
+  get(url: string, json: JsonBodyType) {
+    return http.get(apiUrl(url), ({ request }) => {
+      const url = new URL(request.url)
+      const includeParam = url.searchParams.get("include")
+      const includeNames = includeParam?.split(",") ?? []
+      const serializedJsonApi = apiDoc(json, includeNames)
+      return HttpResponse.json(serializedJsonApi)
+    })
+  },
+
+  patch(url: string, bodyFn: (body: JsonBodyType) => JsonBodyType) {
+    return http.patch(apiUrl(url), async ({ request }) => {
+      const url = new URL(request.url)
+      const includeParam = url.searchParams.get("include")
+      const includeNames = includeParam?.split(",") ?? []
+      const body = apiBody(await request.json())
+      const json = bodyFn(body)
+      const serializedJsonApi = apiDoc(json, includeNames)
+      return HttpResponse.json(serializedJsonApi)
+    })
+  },
+
+  post(url: string, bodyFn: (body: JsonBodyType) => JsonBodyType) {
+    return http.post(apiUrl(url), async ({ request }) => {
+      const url = new URL(request.url)
+      const includeParam = url.searchParams.get("include")
+      const includeNames = includeParam?.split(",") ?? []
+      const body = apiBody(await request.json())
+      const json = bodyFn(body)
+      const serializedJsonApi = apiDoc(json, includeNames)
+      return HttpResponse.json(serializedJsonApi)
+    })
+  },
+}
+
+export const handlers = [
+  createJsonApiHandler.get("/v1/users/me", userFactory.onboarded().build()),
+  createJsonApiHandler.patch("/v1/users/me", (body) =>
+    userFactory
+      .onboarded()
+      .params(body as any)
+      .build(),
+  ),
+
+  createJsonApiHandler.post("/v1/push_registrations", (body) =>
+    pushRegFactory.params(body as any).build(),
+  ),
+
+  http.post(apiUrl("/auth/token"), async ({ request }) => {
+    const body = await request.formData()
+
+    if (
+      body.getAll("grant_type")[0] ===
+        "urn:ietf:params:oauth:grant-type:token-exchange" &&
+      body.getAll("subject_token_type")[0] ===
+        "urn:ietf:params:oauth:token-type:id_token"
+    ) {
+      if (body.getAll("nonce")[0] !== "digest") {
+        throw new Error(
+          '/auth/token received incorrect nonce. In testing, it should be "digest"',
+        )
+      }
+
+      const idToken = body.getAll("subject_token")[0]
+      if (idToken !== "google-id-token" && idToken !== "apple-id-token") {
+        throw new Error(
+          '/auth/token received incorrect id token. In testing, it should be "google-id-token" or "apple-id-token"',
+        )
+      }
+
+      return HttpResponse.json({
+        access_token: "new-access-token",
+        refresh_token: "new-refresh_token",
+        expires_in: 3600,
+        refresh_token_expires_in: 60000,
+        token_type: "Bearer",
+      })
+    }
+
+    if (
+      body.getAll("grant_type")[0] ===
+      "https://api.kiddo.place/auth/grant-type/otp-verification"
+    ) {
+      if (body.getAll("verification_id")[0] !== "mock-verification-id") {
+        throw new Error(
+          '/auth/token received incorrect verification_id. In testing, it should be "mock-verification-id"',
+        )
+      }
+
+      if (body.getAll("code")[0] !== "123456") {
+        throw new Error(
+          '/auth/token received incorrect code. In testing, it should be "123456"',
+        )
+      }
+
+      return HttpResponse.json({
+        access_token: "new-access-token",
+        refresh_token: "new-refresh_token",
+        expires_in: 3600,
+        refresh_token_expires_in: 60000,
+        token_type: "Bearer",
+      })
+    }
+
+    console.log("/auth/token body:", body)
+    throw new Error(
+      "/auth/token mock api handler has unimplemented behavior for given body",
+    )
+  }),
+
+  http.post(apiUrl("/auth/verifications"), async ({ request }) => {
+    const body = (await request.json()) as any
+
+    if (body?.recipient !== "+491234567890") {
+      console.log("/auth/verifications body:", body)
+      // assertion. A test should always submit this phone number. if there's a bug, it will fail.
+      throw new Error(
+        "/auth/verifications mock api handler must receive +491234567890 as body",
+      )
+    }
+
+    return HttpResponse.json({
+      data: {
+        id: "mock-verification-id",
+        status: "pending",
+        expires_at: new Date().toISOString(),
+      },
+    })
+  }),
+]

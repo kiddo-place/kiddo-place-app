@@ -3,6 +3,8 @@ import Jsona from "jsona"
 
 const jsona = new Jsona()
 
+export type JsonaSerializable<T> = T & { relationshipNames: string[] }
+
 export function apiDoc(doc: any, includes: string[] = []) {
   return snakeCase(
     jsona.serialize({

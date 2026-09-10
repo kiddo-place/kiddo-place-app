@@ -33,7 +33,7 @@ let pendingDisplayName: string | undefined
 export async function exchangeIdentityToken(
   subjectToken: string,
   nonce: string,
-  displayName?: string,
+  displayName?: string | null,
 ) {
   const response = await requestToken({
     grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",

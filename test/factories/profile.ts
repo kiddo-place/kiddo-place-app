@@ -2,8 +2,6 @@ import { Factory } from "fishery"
 
 import { ApiProfile } from "@/lib/models"
 
-import { apiDoc } from "../mocks/json-api"
-
 type ProfileParams = ApiProfile
 
 export const profileFactory = Factory.define<ProfileParams>(
@@ -16,7 +14,3 @@ export const profileFactory = Factory.define<ProfileParams>(
     }
   },
 )
-
-export function profileDoc(obj: ProfileParams) {
-  return apiDoc(obj, [])
-}

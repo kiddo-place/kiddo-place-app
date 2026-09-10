@@ -9,7 +9,7 @@ const config = {
   restoreMocks: true,
   forceExit: true,
   preset: "jest-expo",
-  setupFilesAfterEnv: ["<rootDir>/test/setup.ts"],
+  setupFilesAfterEnv: ["<rootDir>/test/env.ts", "<rootDir>/test/setup.ts"],
   transform: {
     ...expoPreset.transform,
     "\\.mjs$": babelTransform,

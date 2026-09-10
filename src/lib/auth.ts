@@ -31,6 +31,7 @@ type StoredCredentials = {
 export const authClient = ky.create({
   baseUrl: `${apiBaseUrl}/`,
   headers: {
+    "content-type": "application/x-www-form-urlencoded",
     accept: "application/json",
   },
   parseJson: (text) => {

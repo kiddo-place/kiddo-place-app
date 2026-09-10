@@ -24,3 +24,11 @@ export function ThemeProvider({ children }: StackProps) {
 export function useRootNavigationState() {
   return { key: "root" }
 }
+
+export const router = {
+  navigate: jest.fn(),
+}
+
+export function useRouter() {
+  return router
+}

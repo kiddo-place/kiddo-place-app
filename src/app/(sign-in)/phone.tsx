@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
 import { requestPhoneCode, verifyPhoneCode } from "@/data/login"
+import { useSession } from "@/data/session"
 import { formatAuthError } from "@/lib/auth"
 import { getStorageItem, setStorageItem } from "@/lib/storage"
 import { AppButton } from "@/ui/app-button"
@@ -24,6 +25,7 @@ const SMS_COOLDOWN_STORAGE_KEY = "auth.smsCooldownStartedAt"
 export default function PhoneSignIn() {
   const { t } = useTranslation()
   const router = useRouter()
+  const sessionQuery = useSession()
   const [step, setStep] = useState<PhoneStep>("phone")
   const [phone, setPhone] = useState("")
   const [code, setCode] = useState("")
@@ -122,11 +124,12 @@ export default function PhoneSignIn() {
       setCode("")
       setStep("code")
     },
-    onError: (requestError) =>
+    onError: (requestError) => {
       Alert.alert(
         t("errors.auth_code_request_failed"),
         formatAuthError(requestError),
-      ),
+      )
+    },
   })
 
   const verifyCode = useMutation({
@@ -135,6 +138,10 @@ export default function PhoneSignIn() {
         throw new Error(t("auth.session_expired"))
       }
       return verifyPhoneCode(confirmation, code.trim())
+    },
+    onSuccess: async () => {
+      await sessionQuery.refetch()
+      router.navigate("/")
     },
     onError: (verifyError) =>
       Alert.alert(
@@ -237,6 +244,7 @@ function PhoneNumberStep({
           keyboardType="phone-pad"
           autoComplete="tel"
           autoCorrect={false}
+          accessibilityLabel={t("auth.phone_number_label")}
           style={styles.input}
         />
         <AppText style={styles.hint}>{t("auth.country_code_hint")}</AppText>
@@ -326,6 +334,7 @@ function VerificationCodeStep({
           placeholderTextColor="#52627D"
           keyboardType="number-pad"
           autoComplete="one-time-code"
+          accessibilityLabel={t("auth.verification_code_label")}
           autoFocus
           maxLength={6}
           style={styles.codeInput}

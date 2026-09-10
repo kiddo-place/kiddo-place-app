@@ -16,9 +16,9 @@ jest.mock("expo-updates", () => ({
 import { RootNavigator } from "@/app/_layout"
 import { userFactory } from "@/test/factories"
 import { authenticate } from "@/test/mocks/credentials"
-import { handler } from "@/test/mocks/handlers"
-import { server } from "@/test/mocks/server"
-import { render, waitFor } from "@/test/react"
+import { render, screen, waitFor } from "@/test/react"
+
+import { apiMock } from "../mocks/http/server"
 
 beforeEach(async () => {
   jest.mocked(Updates.checkForUpdateAsync).mockResolvedValue({
@@ -28,6 +28,7 @@ beforeEach(async () => {
 
 test("hides the splash screen when navigation is ready", async () => {
   await render(<RootNavigator />)
+  await screen.findByTestId("screen-(sign-in)")
   await waitFor(() => {
     expect(SplashScreen.hideAsync).toHaveBeenCalled()
   })
@@ -35,6 +36,7 @@ test("hides the splash screen when navigation is ready", async () => {
 
 test("checks for updates on mount", async () => {
   await render(<RootNavigator />)
+  await screen.findByTestId("screen-(sign-in)")
   await waitFor(() => {
     expect(Updates.checkForUpdateAsync).toHaveBeenCalled()
   })
@@ -42,32 +44,32 @@ test("checks for updates on mount", async () => {
 
 describe("logged out", () => {
   test("renders the sign-in screen", async () => {
-    const root = await render(<RootNavigator />)
-    expect(await root.findByTestId("screen-(sign-in)")).toBeOnTheScreen()
+    await render(<RootNavigator />)
+    expect(await screen.findByTestId("screen-(sign-in)")).toBeOnTheScreen()
   })
 })
 
 describe("without a profile", () => {
   beforeEach(async () => {
     await authenticate()
-    server.use(handler["GET /v1/users/me"](userFactory.unregistered()))
+    apiMock.get("/v1/users/me", userFactory.unregistered().build())
   })
 
   test("renders the onboarding screen", async () => {
-    const root = await render(<RootNavigator />)
-    expect(await root.findByTestId("screen-(onboarding)")).toBeOnTheScreen()
+    await render(<RootNavigator />)
+    expect(await screen.findByTestId("screen-(onboarding)")).toBeOnTheScreen()
   })
 })
 
 describe("with a profile", () => {
   beforeEach(async () => {
     await authenticate()
-    server.use(handler["GET /v1/users/me"](userFactory.onboarded()))
+    apiMock.get("/v1/users/me", userFactory.onboarded().build())
   })
 
   test("renders the app screen", async () => {
-    const root = await render(<RootNavigator />)
-    expect(await root.findByTestId("screen-(app)")).toBeOnTheScreen()
+    await render(<RootNavigator />)
+    expect(await screen.findByTestId("screen-(app)")).toBeOnTheScreen()
   })
 
   test("registers for push notifications", async () => {

@@ -2,14 +2,16 @@ import { Factory } from "fishery"
 
 import { ApiFriendCode, ApiProfile, ApiUser } from "@/lib/models"
 
-import { apiDoc } from "../mocks/json-api"
+import { JsonaSerializable } from "../mocks/http/json-api"
 import { friendCodeFactory } from "./friend-code"
 import { profileFactory } from "./profile"
 
-type UserParams = ApiUser & {
-  profile?: ApiProfile | null
-  friendCode?: ApiFriendCode | null
-}
+type UserParams = JsonaSerializable<
+  ApiUser & {
+    profile?: ApiProfile | null
+    friendCode?: ApiFriendCode | null
+  }
+>
 
 class UserFactory extends Factory<UserParams> {
   unregistered() {
@@ -36,7 +38,3 @@ export const userFactory = UserFactory.define(
     }
   },
 )
-
-export function userDoc(obj: UserParams) {
-  return apiDoc(obj, ["profile", "friend_code"])
-}

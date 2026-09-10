@@ -21,7 +21,6 @@ export type ApiFriendCode = {
 export type ApiUser = {
   id: string
   locale: string | null
-  relationshipNames?: string[]
 }
 
 export type ApiPlace = {

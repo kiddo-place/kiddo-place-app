@@ -2,8 +2,6 @@ import { Factory } from "fishery"
 
 import { ApiFriendCode } from "@/lib/models"
 
-import { apiDoc } from "../mocks/json-api"
-
 type FriendCodeParams = ApiFriendCode
 
 export const friendCodeFactory = Factory.define<FriendCodeParams>(
@@ -15,7 +13,3 @@ export const friendCodeFactory = Factory.define<FriendCodeParams>(
     }
   },
 )
-
-export function friendCodeDoc(obj: FriendCodeParams) {
-  return apiDoc(obj, [])
-}
