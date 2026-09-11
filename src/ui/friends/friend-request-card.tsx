@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
-import type { FriendRequest } from "@/lib/types"
+import { ApiFriendRequest } from "@/lib/models"
 
 import { AppButton } from "../app-button"
 import { AppText } from "../app-text"
@@ -17,7 +17,7 @@ export function FriendRequestCard({
   accepting = false,
   ignoring = false,
 }: {
-  request: FriendRequest
+  request: ApiFriendRequest
   onAccept: () => void
   onIgnore: () => void
   accepting?: boolean
@@ -28,10 +28,10 @@ export function FriendRequestCard({
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <PersonAvatar displayName={request.requesterDisplayName} />
+        <PersonAvatar displayName={request.senderProfile.displayName} />
         <View style={styles.identity}>
           <AppText weight="semibold" style={styles.name}>
-            {request.requesterDisplayName}
+            {request.senderProfile.displayName}
           </AppText>
           <AppText style={styles.subtitle}>
             {t("friends.request_description")}
@@ -40,7 +40,7 @@ export function FriendRequestCard({
       </View>
 
       <WithChildren
-        names={request.requesterChildren}
+        names={request.senderProfile.kids}
         label={t("friends.children_label")}
         color="green"
       />
@@ -52,7 +52,7 @@ export function FriendRequestCard({
           icon={icons.accept}
           loading={accepting}
           disabled={ignoring}
-          accessibilityLabel={`${t("common.accept")} ${request.requesterDisplayName}`}
+          accessibilityLabel={`${t("common.accept")} ${request.senderProfile.displayName}`}
           onPress={onAccept}
           style={styles.actionButton}
         />
@@ -61,7 +61,7 @@ export function FriendRequestCard({
           variant="secondary"
           loading={ignoring}
           disabled={accepting}
-          accessibilityLabel={`${t("common.ignore")} ${request.requesterDisplayName}`}
+          accessibilityLabel={`${t("common.ignore")} ${request.senderProfile.displayName}`}
           onPress={onIgnore}
           style={styles.actionButton}
         />

@@ -10,7 +10,7 @@ export function YourFriendCode({ friendCode }: { friendCode?: string }) {
   const { t } = useTranslation()
 
   return (
-    <View style={styles.codePanel}>
+    <View style={styles.codePanel} testID="your-friend-code">
       <View style={styles.codeLabelRow}>
         <SymbolView name={icons.code} size={15} tintColor={colors.yellow} />
         <AppText weight="semibold" style={styles.codeLabel}>

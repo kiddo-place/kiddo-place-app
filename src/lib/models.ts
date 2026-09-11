@@ -70,14 +70,17 @@ export type ApiActivityEvent = {
 export type ApiFriendship = {
   id: string
   requesterId: string
+  requesterProfile: ApiProfile
   recipientId: string
-  createdAt: string
+  recipientProfile: ApiProfile
+  createdAt: Date
 }
 
 export type ApiFriendRequest = {
   id: string
   senderId: string
   recipientId: string
+  senderProfile: ApiProfile
   status: "pending" | "accepted"
   friendshipId: string | null
   respondedAt: Date | null

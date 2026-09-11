@@ -4,7 +4,11 @@ import { EmptyState } from "../empty-state"
 import { icons } from "../icons"
 import { colors } from "../theme"
 
-export function FriendEmptyState({ kind }: { kind: "requests" | "friends" }) {
+export function FriendEmptyState({
+  kind,
+}: {
+  kind: "requests" | "friendships"
+}) {
   const { t } = useTranslation()
   const isRequests = kind === "requests"
 

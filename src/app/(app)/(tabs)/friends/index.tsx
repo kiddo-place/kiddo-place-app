@@ -2,19 +2,16 @@ import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { SymbolView } from "expo-symbols"
-import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Alert, RefreshControl, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import {
-  removeFriend,
-  respondToFriendRequest,
-  useFriends,
-} from "@/data/friends"
+import { respondToFriendRequest } from "@/data/friendRequests"
+import { getFriend, useFriends } from "@/data/friends"
+import { removeFriendship } from "@/data/friendships"
+import { useSession } from "@/data/session"
 import { formatAuthError } from "@/lib/auth"
-import type { Friend, FriendRequest } from "@/lib/types"
-import { useAuth } from "@/providers/auth-provider"
+import { ApiFriendRequest, ApiFriendship } from "@/lib/models"
 import { FloatingActionButton } from "@/ui/floating-action-button"
 import { FriendEmptyState } from "@/ui/friends/friend-empty-state"
 import { FriendListCard } from "@/ui/friends/friend-list-card"
@@ -27,12 +24,12 @@ import { StatusMessage } from "@/ui/status-message"
 import { colors } from "@/ui/theme"
 
 type FriendsListItem =
-  | { type: "request"; request: FriendRequest }
-  | { type: "friend"; friend: Friend }
-  | { type: "empty"; kind: "requests" | "friends" }
+  | { type: "request"; request: ApiFriendRequest }
+  | { type: "friendship"; friendship: ApiFriendship }
+  | { type: "empty"; kind: "requests" | "friendships" }
 
 type FriendsSection = {
-  key: "requests" | "friends"
+  key: "requests" | "friendships"
   title: string
   color: "green" | "blue"
   count: number
@@ -41,16 +38,16 @@ type FriendsSection = {
 
 export default function Friends() {
   const { t } = useTranslation()
-  const { profile } = useAuth()
   const router = useRouter()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
   const friendsQuery = useFriends()
-  const [isRefreshing, setIsRefreshing] = useState(false)
+  const sessionQuery = useSession()
+  const user = sessionQuery.data?.user
 
   const handleRequestRespond = useMutation({
-    mutationFn: (opts: { requestId: string; action: "accept" | "ignore" }) =>
-      respondToFriendRequest(opts.requestId, opts.action),
+    mutationFn: (opts: { id: string; action: "accept" | "ignore" }) =>
+      respondToFriendRequest(opts.id, opts.action),
     onSuccess: () => friendsQuery.refetch(),
     onError: (error) => {
       Alert.alert(
@@ -61,24 +58,14 @@ export default function Friends() {
   })
 
   const handleRemoveFriend = useMutation({
-    mutationFn: (opts: { friendshipId: string }) =>
-      removeFriend(opts.friendshipId),
+    mutationFn: (opts: { id: string }) => removeFriendship(opts.id),
     onSuccess: () => friendsQuery.refetch(),
     onError: (error) => {
       Alert.alert(t("errors.friend_remove_failed"), formatAuthError(error))
     },
   })
 
-  async function refreshFriends() {
-    setIsRefreshing(true)
-    try {
-      await friendsQuery.refetch()
-    } finally {
-      setIsRefreshing(false)
-    }
-  }
-
-  function confirmIgnoreRequest(requestId: string) {
+  function confirmIgnoreRequest(id: string) {
     Alert.alert(
       t("friends.ignore_request_title"),
       t("friends.ignore_request_description"),
@@ -87,23 +74,26 @@ export default function Friends() {
         {
           text: t("common.ignore"),
           style: "destructive",
-          onPress: () =>
-            handleRequestRespond.mutate({ requestId, action: "ignore" }),
+          onPress: () => handleRequestRespond.mutate({ id, action: "ignore" }),
         },
       ],
     )
   }
 
-  function confirmRemoveFriend(friendshipId: string, displayName: string) {
+  function confirmRemoveFriendship(friendship: ApiFriendship) {
+    const friend = getFriend(friendship, user?.id)
+
     Alert.alert(
       t("friends.remove_confirmation_title"),
-      t("friends.remove_confirmation_description", { name: displayName }),
+      t("friends.remove_confirmation_description", {
+        name: friend.profile.displayName,
+      }),
       [
         { text: t("common.cancel"), style: "cancel" },
         {
           text: t("friends.remove_action"),
           style: "destructive",
-          onPress: () => handleRemoveFriend.mutate({ friendshipId }),
+          onPress: () => handleRemoveFriend.mutate({ id: friendship.id }),
         },
       ],
     )
@@ -116,25 +106,25 @@ export default function Friends() {
           key: "requests",
           title: t("friends.requests_section_title"),
           color: "blue",
-          count: data.friendRequests.length,
-          data: data.friendRequests.length
-            ? data.friendRequests.map((request) => ({
+          count: data.incomingRequests.length,
+          data: data.incomingRequests.length
+            ? data.incomingRequests.map((request) => ({
                 type: "request" as const,
                 request,
               }))
             : [{ type: "empty" as const, kind: "requests" as const }],
         },
         {
-          key: "friends",
+          key: "friendships",
           title: t("friends.list_section_title"),
           color: "green",
-          count: data.friends.length,
-          data: data.friends.length
-            ? data.friends.map((friend) => ({
-                type: "friend" as const,
-                friend,
+          count: data.friendships.length,
+          data: data.friendships.length
+            ? data.friendships.map((friendship) => ({
+                type: "friendship" as const,
+                friendship,
               }))
-            : [{ type: "empty" as const, kind: "friends" as const }],
+            : [{ type: "empty" as const, kind: "friendships" as const }],
         },
       ]
     : []
@@ -167,9 +157,9 @@ export default function Friends() {
             sections={sections}
             onScroll={onScroll}
             keyExtractor={(item: FriendsListItem) => {
-              if (item.type === "request")
-                return `request-${item.request.id ?? item.request.requesterId}`
-              if (item.type === "friend") return `friend-${item.friend.uid}`
+              if (item.type === "request") return `request-${item.request.id}`
+              if (item.type === "friendship")
+                return `friend-${item.friendship.id}`
               return `empty-${item.kind}`
             }}
             renderItem={({ item }: { item: FriendsListItem }) => {
@@ -184,43 +174,32 @@ export default function Friends() {
                       request={item.request}
                       accepting={
                         handleRequestRespond.isPending &&
-                        handleRequestRespond.variables?.requestId ===
-                          (item.request.id ?? item.request.requesterId) &&
+                        handleRequestRespond.variables.id === item.request.id &&
                         handleRequestRespond.variables.action === "accept"
                       }
                       ignoring={
                         handleRequestRespond.isPending &&
-                        handleRequestRespond.variables?.requestId ===
-                          (item.request.id ?? item.request.requesterId) &&
+                        handleRequestRespond.variables.id === item.request.id &&
                         handleRequestRespond.variables.action === "ignore"
                       }
                       onAccept={() =>
                         handleRequestRespond.mutate({
-                          requestId:
-                            item.request.id ?? item.request.requesterId,
+                          id: item.request.id,
                           action: "accept",
                         })
                       }
-                      onIgnore={() =>
-                        confirmIgnoreRequest(
-                          item.request.id ?? item.request.requesterId,
-                        )
-                      }
+                      onIgnore={() => confirmIgnoreRequest(item.request.id)}
                     />
                   ) : (
                     <FriendListCard
-                      friend={item.friend}
+                      friendship={item.friendship}
                       loading={
                         handleRemoveFriend.isPending &&
-                        handleRemoveFriend.variables?.friendshipId ===
-                          item.friend.friendshipId
+                        handleRemoveFriend.variables?.id === item.friendship.id
                       }
                       onRemove={() =>
-                        item.friend.friendshipId &&
-                        confirmRemoveFriend(
-                          item.friend.friendshipId,
-                          item.friend.displayName,
-                        )
+                        item.friendship.id &&
+                        confirmRemoveFriendship(item.friendship)
                       }
                     />
                   )}
@@ -243,7 +222,7 @@ export default function Friends() {
             ListHeaderComponent={
               <>
                 <View style={{ padding: 16 }}>
-                  <YourFriendCode friendCode={profile?.friendCode} />
+                  <YourFriendCode friendCode={user?.friendCode?.code} />
                 </View>
 
                 {friendsQuery.error && (
@@ -269,8 +248,8 @@ export default function Friends() {
             initialNumToRender={8}
             refreshControl={
               <RefreshControl
-                refreshing={isRefreshing || friendsQuery.isRefetching}
-                onRefresh={() => void refreshFriends()}
+                refreshing={friendsQuery.isRefetching}
+                onRefresh={() => void friendsQuery.refetch()}
                 colors={[colors.lime, colors.cyan]}
                 tintColor={colors.lime}
                 progressBackgroundColor={colors.background}

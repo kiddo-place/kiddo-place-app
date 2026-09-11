@@ -2,7 +2,8 @@ import { queryOptions, useQuery } from "@tanstack/react-query"
 
 import { api } from "@/lib/api"
 import { ApiFriendRequest, ApiProfile } from "@/lib/models"
-import { useAuth } from "@/providers/auth-provider"
+
+import { useSession } from "./session"
 
 const incomingFriendRequestsQueryOptions = (userId?: string) =>
   queryOptions({
@@ -15,7 +16,8 @@ const incomingFriendRequestsQueryOptions = (userId?: string) =>
   })
 
 export function useIncomingFriendRequests() {
-  const { user } = useAuth()
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
 
   return useQuery({
     ...incomingFriendRequestsQueryOptions(user?.id),

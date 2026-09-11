@@ -14,4 +14,7 @@ export const apiMock = {
   patch(...params: Parameters<typeof createJsonApiHandler.patch>) {
     server.use(createJsonApiHandler.patch(...params))
   },
+  delete(...params: Parameters<typeof createJsonApiHandler.delete>) {
+    server.use(createJsonApiHandler.delete(...params))
+  },
 }

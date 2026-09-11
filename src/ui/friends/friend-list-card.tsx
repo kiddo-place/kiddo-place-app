@@ -1,7 +1,10 @@
+import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
-import type { Friend } from "@/lib/types"
+import { getFriend } from "@/data/friends"
+import { useSession } from "@/data/session"
+import { ApiFriendship } from "@/lib/models"
 
 import { AppButton } from "../app-button"
 import { AppText } from "../app-text"
@@ -11,23 +14,29 @@ import { colors } from "../theme"
 import { WithChildren } from "../with-children"
 
 export function FriendListCard({
-  friend,
+  friendship,
   onRemove,
   loading = false,
 }: {
-  friend: Friend
+  friendship: ApiFriendship
   onRemove: () => void
   loading?: boolean
 }) {
   const { t } = useTranslation()
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
+
+  const friend = useMemo(() => {
+    return getFriend(friendship, user?.id)
+  }, [friendship])
 
   return (
-    <View style={styles.card}>
+    <View style={styles.card} testID="friend-list-card">
       <View style={styles.header}>
-        <PersonAvatar displayName={friend.displayName} color="green" />
+        <PersonAvatar displayName={friend.profile.displayName} color="green" />
         <View style={styles.identity}>
           <AppText weight="semibold" style={styles.name}>
-            {friend.displayName}
+            {friend.profile.displayName}
           </AppText>
           <AppText style={styles.subtitle}>
             {t("friends.friend_status")}
@@ -36,7 +45,7 @@ export function FriendListCard({
       </View>
 
       <WithChildren
-        names={friend.children}
+        names={friend.profile.kids}
         label={t("friends.children_label")}
         color="blue"
       />
@@ -47,7 +56,7 @@ export function FriendListCard({
         icon={icons.remove}
         loading={loading}
         accessibilityLabel={t("friends.remove_accessibility_label", {
-          name: friend.displayName,
+          name: friend.profile.displayName,
         })}
         onPress={onRemove}
       />

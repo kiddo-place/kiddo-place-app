@@ -2,7 +2,8 @@ import { queryOptions, useQuery } from "@tanstack/react-query"
 
 import { api } from "@/lib/api"
 import { ApiFriendship, ApiProfile } from "@/lib/models"
-import { useAuth } from "@/providers/auth-provider"
+
+import { useSession } from "./session"
 
 const friendshipsQueryOptions = (userId?: string) =>
   queryOptions({
@@ -15,7 +16,8 @@ const friendshipsQueryOptions = (userId?: string) =>
   })
 
 export function useFriendships() {
-  const { user } = useAuth()
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
 
   return useQuery({
     ...friendshipsQueryOptions(user?.id),

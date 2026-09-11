@@ -60,7 +60,7 @@ export function FriendCodeForm({
         autoCorrect={false}
         maxLength={12}
         returnKeyType="send"
-        accessibilityLabel={heading}
+        accessibilityLabel={resolvedHeading}
         onSubmitEditing={() => {
           if (canSubmit && !busy) onSubmit(code.trim())
         }}

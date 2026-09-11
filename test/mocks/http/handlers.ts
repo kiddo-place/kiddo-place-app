@@ -2,6 +2,8 @@ import { http, HttpResponse, type JsonBodyType, type StrictRequest } from "msw"
 
 import {
   activityFactory,
+  friendRequestFactory,
+  friendshipFactory,
   placeFactory,
   profileFactory,
   pushRegFactory,
@@ -78,6 +80,23 @@ export const createJsonApiHandler = {
       return HttpResponse.json(serializedJsonApi)
     })
   },
+
+  delete(url: HandlerUrl, bodyFn: (body: JsonBodyType) => JsonBodyType) {
+    return http.delete(handleUrl(url), async ({ request }) => {
+      const url = new URL(request.url)
+      const includeParam = url.searchParams.get("include")
+      const includeNames = includeParam?.split(",") ?? []
+      const body = apiBody(await request.json().catch(() => ({})))
+      const json = bodyFn(body) as any
+
+      if (json.fail) {
+        return HttpResponse.json(json.fail.error, { status: json.fail.status })
+      }
+
+      const serializedJsonApi = apiDoc(json, includeNames)
+      return HttpResponse.json(serializedJsonApi)
+    })
+  },
 }
 
 export const handlers = [
@@ -96,6 +115,24 @@ export const handlers = [
   ),
 
   createJsonApiHandler.get("/v1/places", placeFactory.buildList(5)),
+
+  createJsonApiHandler.get("/v1/friendships", []),
+  createJsonApiHandler.delete("/v1/friendships/:id", (body) =>
+    friendshipFactory.build(body as any),
+  ),
+
+  createJsonApiHandler.get("/v1/friend_requests", []),
+  createJsonApiHandler.post("/v1/friend_requests", (body) =>
+    friendRequestFactory.params(body as any).build(),
+  ),
+  createJsonApiHandler.patch("/v1/friend_requests/:id/accept", (body) =>
+    friendRequestFactory
+      .params({ ...(body as any), status: "accepted" })
+      .build(),
+  ),
+  createJsonApiHandler.patch("/v1/friend_requests/:id/ignore", (body) =>
+    friendRequestFactory.params(body as any).build(),
+  ),
 
   createJsonApiHandler.post("/v1/activity_events", (body) =>
     activityEventFactory.params(body as any).build(),
