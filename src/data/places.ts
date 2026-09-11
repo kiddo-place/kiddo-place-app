@@ -10,7 +10,7 @@ export type PlacesViewport = {
   longitudeDelta: number
 }
 
-const placesQueryOptions = (viewport?: PlacesViewport) =>
+const placesQueryOptions = (viewport?: PlacesViewport | null) =>
   queryOptions({
     queryKey: ["places", viewport],
     queryFn: () => (viewport ? getPlacesInViewport(viewport) : []),
@@ -18,7 +18,7 @@ const placesQueryOptions = (viewport?: PlacesViewport) =>
     staleTime: 30_000,
   })
 
-export function usePlaces(viewport?: PlacesViewport) {
+export function usePlaces(viewport?: PlacesViewport | null) {
   const debouncedViewport = useDebouncedValue(viewport, 350)
 
   return useQuery({

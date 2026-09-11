@@ -87,6 +87,7 @@ export function AppMap({
     enabled: needsCurrentLocation,
     loadOnFocus: needsCurrentLocation,
   })
+  const currentLocation = locationQuery.data?.location
 
   const mapRef = useRef<Mapbox.MapView>(null)
   const cameraRef = useRef<Mapbox.Camera>(null)
@@ -135,14 +136,14 @@ export function AppMap({
   }
 
   function handleCurrentLocationPress() {
-    if (!locationQuery.data) return
+    if (!currentLocation) return
 
     if (onCurrentLocationPress) {
       onCurrentLocationPress({
-        latitude: locationQuery.data.coords.latitude,
-        longitude: locationQuery.data.coords.longitude,
+        latitude: currentLocation.coords.latitude,
+        longitude: currentLocation.coords.longitude,
       })
-      centerMapAt(locationQuery.data.coords)
+      centerMapAt(currentLocation.coords)
     }
   }
 
@@ -219,10 +220,10 @@ export function AppMap({
               defaultSettings={{
                 centerCoordinate: defaultCenter
                   ? [defaultCenter.longitude, defaultCenter.latitude]
-                  : defaultCenterCurrentLocation && locationQuery.data
+                  : defaultCenterCurrentLocation && currentLocation
                     ? [
-                        locationQuery.data.coords.longitude,
-                        locationQuery.data.coords.latitude,
+                        currentLocation.coords.longitude,
+                        currentLocation.coords.latitude,
                       ]
                     : undefined,
                 zoomLevel: defaultZoom,
@@ -230,7 +231,7 @@ export function AppMap({
             />
 
             {showCurrentLocation &&
-              locationQuery.permissionGranted === true && (
+              locationQuery.data?.permissionGranted === true && (
                 <Mapbox.UserLocation
                   visible
                   onPress={handleCurrentLocationPress}
@@ -298,9 +299,9 @@ export function AppMap({
               </Mapbox.ShapeSource>
             )}
           </Mapbox.MapView>
-          {locationQuery.data &&
+          {currentLocation &&
             renderCenterCurrentPosition?.({
-              center: () => handleCenterLocation(locationQuery.data.coords),
+              center: () => handleCenterLocation(currentLocation.coords),
             })}
         </>
       )}

@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query"
-import * as Location from "expo-location"
 import { Stack, useIsFocused, useRouter } from "expo-router"
 import { SymbolView } from "expo-symbols"
 import { useState } from "react"
@@ -9,11 +8,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useReverseGeocode } from "@/data/location"
 import { usePlaces, type PlacesViewport } from "@/data/places"
-import type {
-  CheckInLocationDraft,
-  CheckInPlaceDraft,
-  Place,
-} from "@/lib/types"
+import { formatAddress } from "@/lib/address"
+import { ApiAddress, ApiPlace } from "@/lib/models"
 import { AppButton } from "@/ui/app-button"
 import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { AppMap } from "@/ui/app-map"
@@ -24,15 +20,9 @@ import { icons } from "@/ui/icons"
 import { SectionHeader } from "@/ui/section-header"
 import { colors } from "@/ui/theme"
 
-const FALLBACK_CENTER = { latitude: 52.52, longitude: 13.405 }
-
-type Coordinates = {
+type NewPlaceDraft = {
   latitude: number
   longitude: number
-}
-
-type NewPlaceDraft = {
-  coordinates: Coordinates
   name: string
 }
 
@@ -41,63 +31,55 @@ export default function CheckInMap() {
   const isFocused = useIsFocused()
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
-  const [newPlaceDraft, setNewPlaceDraft] = useState<NewPlaceDraft | null>(null)
-  const [viewport, setViewport] = useState<PlacesViewport>({
-    center: FALLBACK_CENTER,
-    latitudeDelta: 0.02,
-    longitudeDelta: 0.02,
-  })
-  const placesQuery = usePlaces(viewport)
-  const reverseGeocodeQuery = useReverseGeocode(newPlaceDraft?.coordinates)
 
-  const checkInLocation = selectedPlace
-    ? ({
-        kind: "existing",
-        placeId: selectedPlace.id,
-      } satisfies CheckInLocationDraft)
-    : newPlaceDraft?.name.trim()
-      ? ({
-          kind: "new",
-          name: newPlaceDraft.name.trim(),
-          address: reverseGeocodeQuery.data ?? null,
-          latitude: newPlaceDraft.coordinates.latitude,
-          longitude: newPlaceDraft.coordinates.longitude,
-        } satisfies CheckInLocationDraft)
-      : null
+  const [selectedPlace, setSelectedPlace] = useState<ApiPlace | null>(null)
+  const [newPlaceDraft, setNewPlaceDraft] = useState<NewPlaceDraft | null>(null)
+  const [viewport, setViewport] = useState<PlacesViewport | null>(null)
+
+  const placesQuery = usePlaces(viewport)
+  const reverseGeocodeQuery = useReverseGeocode(
+    newPlaceDraft
+      ? { latitude: newPlaceDraft.latitude, longitude: newPlaceDraft.longitude }
+      : null,
+  )
 
   const handleContinue = useMutation({
-    mutationFn: async () => {
-      if (!checkInLocation) throw new Error("No check-in location selected.")
+    mutationFn: async ({
+      place,
+      newPlace,
+    }: {
+      place?: ApiPlace | null
+      newPlace?: NewPlaceDraft | null
+    }) => {
+      if (place) {
+        return { place, newPlace: null }
+      }
 
-      const address = newPlaceDraft
-        ? reverseGeocodeQuery.isLoading
+      if (newPlace) {
+        const geocodedAddress = reverseGeocodeQuery.isLoading
           ? ((await reverseGeocodeQuery.refetch()).data ?? null)
           : (reverseGeocodeQuery.data ?? null)
-        : null
-      const nextLocation =
-        checkInLocation.kind === "new"
-          ? { ...checkInLocation, address }
-          : checkInLocation
 
-      const place: CheckInPlaceDraft =
-        selectedPlace ??
-        ({
-          id: "new-place",
-          name: nextLocation.kind === "new" ? nextLocation.name : "",
-          address: nextLocation.kind === "new" ? nextLocation.address : null,
-          latitude: nextLocation.kind === "new" ? nextLocation.latitude : 0,
-          longitude: nextLocation.kind === "new" ? nextLocation.longitude : 0,
-        } satisfies CheckInPlaceDraft)
+        const address: ApiAddress = {
+          city: geocodedAddress?.city ?? null,
+          country: geocodedAddress?.country ?? null,
+          postalCode: geocodedAddress?.postalCode ?? null,
+          region: geocodedAddress?.region ?? null,
+          street: geocodedAddress?.street ?? null,
+          streetNumber: geocodedAddress?.streetNumber ?? null,
+        }
 
-      return { nextLocation, place }
+        return { place: null, newPlace: { ...newPlace, address } }
+      }
+
+      throw new Error("No place selected.")
     },
-    onSuccess: ({ nextLocation, place }) => {
-      router.push({
+    onSuccess: ({ place, newPlace }) => {
+      router.navigate({
         pathname: "/(app)/check-in/details",
         params: {
-          location: JSON.stringify(nextLocation),
-          place: JSON.stringify(place),
+          newPlace: newPlace ? JSON.stringify(newPlace) : undefined,
+          place: place ? JSON.stringify(place) : undefined,
         },
       } as never)
     },
@@ -145,7 +127,8 @@ export default function CheckInMap() {
           // click somewhere else on the map -> create new place
           setSelectedPlace(null)
           setNewPlaceDraft({
-            coordinates: coords,
+            latitude: coords.latitude,
+            longitude: coords.longitude,
             name: "",
           })
         }}
@@ -157,8 +140,8 @@ export default function CheckInMap() {
 
               // dont prefill the new place name if coords have changed
               if (
-                prev.coordinates.latitude !== coords.latitude ||
-                prev.coordinates.longitude !== coords.longitude
+                prev.latitude !== coords.latitude ||
+                prev.longitude !== coords.longitude
               ) {
                 return prev
               }
@@ -173,7 +156,8 @@ export default function CheckInMap() {
           // TODO: figure out, when my current location is on top of a marker,
           // if this will create a new marker on top of an existing one?
           setNewPlaceDraft({
-            coordinates: coords,
+            latitude: coords.latitude,
+            longitude: coords.longitude,
             name: "",
           })
         }}
@@ -221,7 +205,10 @@ export default function CheckInMap() {
             : newPlaceDraft
               ? {
                   properties: { name: newPlaceDraft.name },
-                  coords: newPlaceDraft.coordinates,
+                  coords: {
+                    longitude: newPlaceDraft.longitude,
+                    latitude: newPlaceDraft.latitude,
+                  },
                 }
               : undefined
         }
@@ -256,7 +243,6 @@ export default function CheckInMap() {
               place={selectedPlace}
               selected
               showSelectionIndicator={false}
-              showDistance={false}
               onPress={() => undefined}
             />
             <AppText style={styles.hint}>
@@ -273,6 +259,7 @@ export default function CheckInMap() {
                 )
               }
               placeholder={t("check_in.new_place_placeholder")}
+              accessibilityLabel={t("check_in.new_place_placeholder")}
               placeholderTextColor={colors.muted}
               maxLength={120}
               autoCorrect={false}
@@ -281,8 +268,9 @@ export default function CheckInMap() {
             <AppText style={styles.addressText}>
               {reverseGeocodeQuery.isLoading
                 ? t("check_in.address_loading")
-                : formatAddress(reverseGeocodeQuery.data) ||
-                  t("check_in.address_unavailable")}
+                : reverseGeocodeQuery.data
+                  ? formatAddress(reverseGeocodeQuery.data)
+                  : t("check_in.address_unavailable")}
             </AppText>
             <AppText style={styles.hint}>
               {t("check_in.new_place_description")}
@@ -298,29 +286,20 @@ export default function CheckInMap() {
         <AppButton
           title={t("check_in.continue_action")}
           loading={handleContinue.isPending}
-          disabled={!checkInLocation}
-          onPress={() => handleContinue.mutate()}
+          disabled={
+            !selectedPlace &&
+            (!newPlaceDraft || newPlaceDraft.name.trim() === "")
+          }
+          onPress={() =>
+            handleContinue.mutate({
+              place: selectedPlace,
+              newPlace: newPlaceDraft,
+            })
+          }
           style={styles.continueButton}
         />
       </View>
     </AppKeyboardAvoidingView>
-  )
-}
-
-function formatAddress(address?: Location.LocationGeocodedAddress | null) {
-  if (!address) return ""
-
-  const street = [address.street, address.streetNumber]
-    .filter((part): part is string => !!part)
-    .join(" ")
-  const locality = [address.postalCode, address.city]
-    .filter((part): part is string => !!part)
-    .join(" ")
-
-  return (
-    [street, locality].filter((part): part is string => !!part).join(", ") ||
-    address.formattedAddress ||
-    ""
   )
 }
 

@@ -41,6 +41,11 @@ export type ApiNewPlace = {
   longitude: number
 }
 
+export type ApiCreateActivity = {
+  note?: string | null
+  kids: string[]
+} & ({ placeId: string } | { newPlace: ApiNewPlace })
+
 export type ApiActivity = {
   id: string
   authorId: string | null

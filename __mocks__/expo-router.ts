@@ -27,6 +27,7 @@ export function useRootNavigationState() {
 
 export const router = {
   navigate: jest.fn(),
+  back: jest.fn(),
 }
 
 export function useRouter() {

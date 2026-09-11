@@ -1,9 +1,9 @@
 import { SymbolView } from "expo-symbols"
-import type { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
 import { Pressable, StyleSheet, View } from "react-native"
 
-import type { Place } from "@/lib/types"
+import { formatAddress } from "@/lib/address"
+import { ApiPlace } from "@/lib/models"
 
 import { AppText } from "../app-text"
 import { icons } from "../icons"
@@ -13,16 +13,14 @@ export function CheckInSelectedPlace({
   place,
   selected = false,
   showSelectionIndicator = true,
-  showDistance = true,
   onPress,
 }: {
-  place: Place
+  place: ApiPlace
   selected?: boolean
   showSelectionIndicator?: boolean
-  showDistance?: boolean
   onPress: () => void
 }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
 
   return (
     <Pressable
@@ -47,7 +45,7 @@ export function CheckInSelectedPlace({
         <AppText weight="semibold" style={styles.name}>
           {place.name}
         </AppText>
-        <AppText style={styles.address}>{place.address}</AppText>
+        <AppText style={styles.address}>{formatAddress(place.address)}</AppText>
         {!!place.attribution?.trim() && (
           <AppText style={styles.attribution}>
             {t("check_in.place_attribution", {
@@ -62,11 +60,6 @@ export function CheckInSelectedPlace({
           !showSelectionIndicator && styles.trailingWithoutIndicator,
         ]}
       >
-        {showDistance && !!place.distanceMeters && (
-          <AppText style={styles.distance}>
-            {formatDistance(place.distanceMeters, t, i18n.language)}
-          </AppText>
-        )}
         {showSelectionIndicator && (
           <View
             style={[styles.indicator, selected && styles.indicatorSelected]}
@@ -87,18 +80,6 @@ export function CheckInSelectedPlace({
       </View>
     </Pressable>
   )
-}
-
-function formatDistance(distanceMeters: number, t: TFunction, locale: string) {
-  if (distanceMeters < 1000) {
-    return t("check_in.distance_meters", { value: Math.round(distanceMeters) })
-  }
-
-  return t("check_in.distance_kilometers", {
-    value: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
-      distanceMeters / 1000,
-    ),
-  })
 }
 
 const styles = StyleSheet.create({

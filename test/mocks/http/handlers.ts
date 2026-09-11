@@ -2,6 +2,7 @@ import { http, HttpResponse, type JsonBodyType, type StrictRequest } from "msw"
 
 import {
   activityFactory,
+  placeFactory,
   profileFactory,
   pushRegFactory,
   remoteConfigFactory,
@@ -90,6 +91,11 @@ export const handlers = [
 
   createJsonApiHandler.get("/v1/activities", []),
   createJsonApiHandler.get("/v1/activities/:id", activityFactory.build()),
+  createJsonApiHandler.post("/v1/activities", (body) =>
+    activityFactory.params(body as any).build(),
+  ),
+
+  createJsonApiHandler.get("/v1/places", placeFactory.buildList(5)),
 
   createJsonApiHandler.post("/v1/activity_events", (body) =>
     activityEventFactory.params(body as any).build(),

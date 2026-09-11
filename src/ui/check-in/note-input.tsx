@@ -17,6 +17,7 @@ export function CheckInNoteInput({
       value={value}
       onChangeText={onChangeText}
       placeholder={t("check_in.note_placeholder")}
+      accessibilityLabel={t("check_in.note_placeholder")}
       placeholderTextColor={colors.muted}
       multiline
       maxLength={240}
