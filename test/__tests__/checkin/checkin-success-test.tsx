@@ -19,7 +19,7 @@ test("shows a success message", async () => {
 })
 
 test("can continue to the feed", async () => {
-  const user = await userEvent.setup()
+  const user = userEvent.setup()
   await render(<CheckInSuccess />)
 
   const continueButton = await screen.findByLabelText(
