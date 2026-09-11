@@ -1,4 +1,8 @@
-import { camelCase, snakeCase } from "change-case/keys"
+import { camelCase } from "change-case"
+import {
+  camelCase as camelCaseKeys,
+  snakeCase as snakeCaseKeys,
+} from "change-case/keys"
 import Jsona from "jsona"
 
 const jsona = new Jsona()
@@ -6,10 +10,18 @@ const jsona = new Jsona()
 export type JsonaSerializable<T> = T & { relationshipNames: string[] }
 
 export function apiDoc(doc: any, includes: string[] = []) {
-  return snakeCase(
+  // prepare document for jsona serialization, transform dates into iso strings
+  const prepared = JSON.parse(
+    JSON.stringify(doc, (_key, value) => {
+      if (value instanceof Date) return value.toISOString()
+      return value
+    }),
+  )
+
+  return snakeCaseKeys(
     jsona.serialize({
-      stuff: doc,
-      includeNames: includes,
+      stuff: prepared,
+      includeNames: includes.map((i) => camelCase(i)),
     }),
     Number.POSITIVE_INFINITY,
   ) as any
@@ -17,6 +29,6 @@ export function apiDoc(doc: any, includes: string[] = []) {
 
 export function apiBody(json: any) {
   return jsona.deserialize(
-    camelCase(json, Number.POSITIVE_INFINITY) as any,
+    camelCaseKeys(json, Number.POSITIVE_INFINITY) as any,
   ) as any
 }

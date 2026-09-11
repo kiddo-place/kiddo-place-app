@@ -21,6 +21,22 @@ type CreateClientOptions = {
 
 const jsona = new Jsona()
 
+function addDateMarker(value: string) {
+  return `__todate_${value}`
+}
+
+function hasDateMarker(value: any) {
+  return typeof value === "string" && value.startsWith("__todate_")
+}
+
+function parseDateMarker(value: string) {
+  const dateStr = value.replace("__todate_", "")
+  const date = new Date(dateStr)
+  const validDate = !Number.isNaN(date.getTime())
+  if (validDate) return date
+  return dateStr
+}
+
 export function createClient(options: CreateClientOptions = {}) {
   const baseUrl = normalizeBaseUrl(options.baseUrl ?? apiBaseUrl)
 
@@ -32,10 +48,14 @@ export function createClient(options: CreateClientOptions = {}) {
     },
     parseJson: (text) => {
       const json = JSON.parse(text, (key, value) => {
-        if (key.endsWith("_at")) {
+        if (
+          key.endsWith("_at") &&
+          typeof value === "string" &&
+          value.trim() !== ""
+        ) {
           const date = new Date(value)
           const validDate = !Number.isNaN(date.getTime())
-          if (validDate) return date
+          if (validDate) return addDateMarker(value)
           return value
         }
         return value
@@ -49,7 +69,20 @@ export function createClient(options: CreateClientOptions = {}) {
       ) as JsonApiResponse
 
       if (json.data) {
-        const jsonApiDeserialized = jsona.deserialize(camelCased)
+        let jsonApiDeserialized = jsona.deserialize(camelCased)
+
+        // jsonApiDeserialized turns dates into weird objects.
+        // this helps us to auto-transform valid dates.
+        jsonApiDeserialized = JSON.parse(
+          JSON.stringify(jsonApiDeserialized),
+          (_key, value) => {
+            if (hasDateMarker(value)) {
+              return parseDateMarker(value)
+            }
+            return value
+          },
+        )
+
         return jsonApiDeserialized
       }
 

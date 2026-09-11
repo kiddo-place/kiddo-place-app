@@ -2,7 +2,12 @@ import { router } from "expo-router"
 import { Alert } from "react-native"
 
 import InviteCode from "@/app/(onboarding)/invite-code"
+import { authenticate } from "@/test/mocks/credentials"
 import { render, screen, userEvent, waitFor } from "@/test/react"
+
+beforeEach(async () => {
+  await authenticate()
+})
 
 test("submits an invite code", async () => {
   const user = userEvent.setup()

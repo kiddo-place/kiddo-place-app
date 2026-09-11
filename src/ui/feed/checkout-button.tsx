@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 
-import type { FeedItem } from "@/lib/types"
+import { ApiActivity } from "@/lib/models"
 
 import { AppButton } from "../app-button"
 import { icons } from "../icons"
@@ -11,13 +11,13 @@ export function FeedCheckoutButton({
   onPress,
   loading = false,
 }: {
-  item: FeedItem
+  item: ApiActivity
   currentUserId?: string
   onPress?: (checkInId: string) => void
   loading?: boolean
 }) {
   const { t } = useTranslation()
-  const isCurrentUser = item.ownerId === currentUserId
+  const isCurrentUser = item.authorId === currentUserId
   const isActive = item.status === "active"
 
   if (!isCurrentUser || !isActive) return null
@@ -29,7 +29,7 @@ export function FeedCheckoutButton({
       icon={icons.checkOut}
       loading={loading}
       accessibilityLabel={t("feed.checkout_action")}
-      onPress={() => onPress?.(item.checkInId)}
+      onPress={() => onPress?.(item.id)}
     />
   )
 }

@@ -32,6 +32,8 @@ export type ApiPlace = {
   attribution: string | null
 }
 
+export type ApiPlaceSnapshot = Omit<ApiPlace, "id">
+
 export type ApiNewPlace = {
   name: string
   address: ApiAddress
@@ -42,10 +44,11 @@ export type ApiNewPlace = {
 export type ApiActivity = {
   id: string
   authorId: string | null
+  authorProfile: ApiProfile
   kids: string[]
   note: string | null
   placeId: string | null
-  placeSnapshot: ApiPlace
+  placeSnapshot: ApiPlaceSnapshot
   status: "active" | "ended"
   createdAt: Date
   endedAt: Date | null

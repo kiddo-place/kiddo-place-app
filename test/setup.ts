@@ -6,6 +6,18 @@ import { queryClient } from "@/query"
 
 import { server } from "./mocks/http/server"
 
+jest.mock("@react-native/virtualized-lists/Lists/VirtualizedList", () =>
+  require("./mocks/virtualized-list"),
+)
+
+const reanimated = require("react-native-reanimated")
+reanimated.createAnimatedComponent = reanimated.default.createAnimatedComponent
+reanimated.setUpTests()
+
+jest.mock("react-native-worklets", () =>
+  require("react-native-worklets/src/mock"),
+)
+
 beforeAll(async () => {
   server.listen({ onUnhandledRequest: "error" })
   await clearCredentials()

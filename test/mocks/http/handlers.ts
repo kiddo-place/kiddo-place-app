@@ -1,6 +1,7 @@
-import { http, HttpResponse, type JsonBodyType } from "msw"
+import { http, HttpResponse, type JsonBodyType, type StrictRequest } from "msw"
 
 import { profileFactory, pushRegFactory, userFactory } from "@/test/factories"
+import { activityEventFactory } from "@/test/factories/activity-event"
 
 import { apiBody, apiDoc } from "./json-api"
 
@@ -9,9 +10,31 @@ export function apiUrl(path: string) {
   return url.href
 }
 
+type HandlerUrl = string | { path: string; query: Record<string, string> }
+
+function handleUrl(handlerUrl: HandlerUrl) {
+  if (typeof handlerUrl === "string") return apiUrl(handlerUrl)
+
+  return ({ request }: { request: StrictRequest<JsonBodyType> }) => {
+    const url = new URL(request.url)
+
+    const queryMatches = Object.entries(handlerUrl.query)
+      .map(([key, value]) => {
+        return url.searchParams.get(key) === value
+      })
+      .every((match) => match === true)
+
+    return (
+      request.url.startsWith(apiUrl(handlerUrl.path)) &&
+      url.pathname === handlerUrl.path &&
+      queryMatches
+    )
+  }
+}
+
 export const createJsonApiHandler = {
-  get(url: string, json: JsonBodyType) {
-    return http.get(apiUrl(url), ({ request }) => {
+  get(url: HandlerUrl, json: JsonBodyType) {
+    return http.get(handleUrl(url), ({ request }) => {
       const url = new URL(request.url)
       const includeParam = url.searchParams.get("include")
       const includeNames = includeParam?.split(",") ?? []
@@ -20,8 +43,8 @@ export const createJsonApiHandler = {
     })
   },
 
-  patch(url: string, bodyFn: (body: JsonBodyType) => JsonBodyType) {
-    return http.patch(apiUrl(url), async ({ request }) => {
+  patch(url: HandlerUrl, bodyFn: (body: JsonBodyType) => JsonBodyType) {
+    return http.patch(handleUrl(url), async ({ request }) => {
       const url = new URL(request.url)
       const includeParam = url.searchParams.get("include")
       const includeNames = includeParam?.split(",") ?? []
@@ -32,8 +55,8 @@ export const createJsonApiHandler = {
     })
   },
 
-  post(url: string, bodyFn: (body: JsonBodyType) => JsonBodyType) {
-    return http.post(apiUrl(url), async ({ request }) => {
+  post(url: HandlerUrl, bodyFn: (body: JsonBodyType) => JsonBodyType) {
+    return http.post(handleUrl(url), async ({ request }) => {
       const url = new URL(request.url)
       const includeParam = url.searchParams.get("include")
       const includeNames = includeParam?.split(",") ?? []
@@ -57,6 +80,12 @@ export const handlers = [
       .onboarded()
       .params(body as any)
       .build(),
+  ),
+
+  createJsonApiHandler.get("/v1/activities", []),
+
+  createJsonApiHandler.post("/v1/activity_events", (body) =>
+    activityEventFactory.params(body as any).build(),
   ),
 
   createJsonApiHandler.post("/v1/push_registrations", (body) =>

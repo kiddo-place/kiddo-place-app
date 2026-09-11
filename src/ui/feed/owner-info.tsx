@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
-import type { FeedItem } from "@/lib/types"
+import { ApiActivity } from "@/lib/models"
 
 import { AppText } from "../app-text"
 import { PersonAvatar } from "../person-avatar"
@@ -12,17 +12,17 @@ export function FeedOwnerInfo({
   item,
   currentUserId,
 }: {
-  item: FeedItem
+  item: ApiActivity
   currentUserId?: string
 }) {
   const { t, i18n } = useTranslation()
-  const isCurrentUser = item.ownerId === currentUserId
+  const isCurrentUser = item.authorId === currentUserId
   const isActive = item.status === "active"
 
   return (
     <View style={styles.header}>
       <PersonAvatar
-        displayName={item.ownerDisplayName}
+        displayName={item.authorProfile.displayName}
         color={isCurrentUser && isActive ? "green" : "blue"}
       />
 
@@ -31,7 +31,7 @@ export function FeedOwnerInfo({
           <AppText weight="semibold" style={styles.ownerName}>
             {isCurrentUser
               ? t("feed.current_user_label")
-              : item.ownerDisplayName}
+              : item.authorProfile.displayName}
           </AppText>
           <FeedStatusPill active={isActive} />
         </View>
@@ -39,14 +39,14 @@ export function FeedOwnerInfo({
           {isActive
             ? t("feed.checked_in_at", {
                 time: activeTimeLabel(
-                  item.checkedInAt,
+                  item.createdAt,
                   i18n.language,
                   t("feed.just_now"),
                 ),
               })
             : t("feed.ended_at", {
                 date: pastTimeLabel(
-                  item.checkedOutAt,
+                  item.endedAt,
                   i18n.language,
                   t("feed.ended_unspecified"),
                 ),
@@ -57,20 +57,16 @@ export function FeedOwnerInfo({
   )
 }
 
-function activeTimeLabel(
-  timestamp: FeedItem["checkedInAt"],
-  locale: string,
-  fallback: string,
-) {
+function activeTimeLabel(timestamp: Date, locale: string, fallback: string) {
   if (!timestamp) return fallback
-  return timestamp.toLocaleTimeString(locale, {
+  return new Date(timestamp).toLocaleTimeString(locale, {
     hour: "numeric",
     minute: "2-digit",
   })
 }
 
 function pastTimeLabel(
-  timestamp: FeedItem["checkedOutAt"],
+  timestamp: Date | null,
   locale: string,
   fallback: string,
 ) {

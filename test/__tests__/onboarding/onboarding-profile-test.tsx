@@ -2,7 +2,12 @@ import { router, useLocalSearchParams } from "expo-router"
 import { Alert } from "react-native"
 
 import ProfileOnboarding from "@/app/(onboarding)/profile"
+import { authenticate } from "@/test/mocks/credentials"
 import { render, screen, userEvent, waitFor } from "@/test/react"
+
+beforeEach(async () => {
+  await authenticate()
+})
 
 beforeEach(async () => {
   jest.mocked(useLocalSearchParams).mockReturnValue({ inviteCode: "MOCKCODE" })

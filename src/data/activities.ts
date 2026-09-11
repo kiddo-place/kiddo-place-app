@@ -7,7 +7,39 @@ import {
   ApiNewPlace,
   ApiProfile,
 } from "@/lib/models"
-import { useAuth } from "@/providers/auth-provider"
+
+import { useSession } from "./session"
+
+const feedOptions = (userId?: string) =>
+  queryOptions({
+    queryKey: ["feed"],
+    queryFn: async () => {
+      if (!userId)
+        return {
+          currentUser: [],
+          activeFriends: [],
+          past: [],
+        }
+
+      const [currentUser, activeFriends, past] = await Promise.all([
+        getCurrentUserActiveActivities(userId),
+        getFriendsActiveActivities(userId),
+        getEndedActivities(),
+      ])
+
+      return { currentUser, activeFriends, past }
+    },
+  })
+
+export function useFeed() {
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
+
+  return useQuery({
+    ...feedOptions(user?.id),
+    enabled: !!user,
+  })
+}
 
 // ## current user's active activities
 
@@ -25,7 +57,8 @@ type CurrentUserActiveActivity = ApiActivity & {
 }
 
 export function useCurrentUserActiveActivities() {
-  const { user } = useAuth()
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
 
   return useQuery({
     ...currentUserActiveActivitiesOptions(user?.id),
@@ -65,7 +98,8 @@ type FriendsActiveActivity = ApiActivity & {
 }
 
 export function useFriendsActiveActivities() {
-  const { user } = useAuth()
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
 
   return useQuery({
     ...friendsActiveActivitiesOptions(user?.id),
@@ -105,7 +139,8 @@ type EndedActivity = ApiActivity & {
 }
 
 export function useEndedActivities() {
-  const { user } = useAuth()
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
 
   return useQuery({
     ...endedActivitiesOptions(user?.id),
@@ -143,7 +178,8 @@ type SingleActivity = ApiActivity & {
 }
 
 export function useActivity(id: string) {
-  const { user } = useAuth()
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
 
   return useQuery({
     ...activityOptions(id),

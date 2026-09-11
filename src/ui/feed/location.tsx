@@ -2,17 +2,17 @@ import { SymbolView } from "expo-symbols"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
-import type { FeedItem } from "@/lib/types"
+import { ApiPlaceSnapshot } from "@/lib/models"
 
 import { AppText } from "../app-text"
 import { icons } from "../icons"
 import { colors } from "../theme"
 
 export function FeedLocation({
-  location,
+  place,
   active,
 }: {
-  location: FeedItem["location"]
+  place: ApiPlaceSnapshot
   active: boolean
 }) {
   const { t } = useTranslation()
@@ -28,9 +28,9 @@ export function FeedLocation({
         </AppText>
       </View>
       <AppText weight="bold" style={styles.locationName}>
-        {location.name}
+        {place.name}
       </AppText>
-      <AppText style={styles.address}>{location.address}</AppText>
+      <AppText style={styles.address}>{JSON.stringify(place.address)}</AppText>
     </View>
   )
 }
