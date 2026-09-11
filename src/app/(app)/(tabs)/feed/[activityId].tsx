@@ -12,10 +12,9 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { useCheckIn } from "@/data/check-in"
-import { checkout } from "@/data/feed"
+import { endActivity, useActivity } from "@/data/activities"
+import { useSession } from "@/data/session"
 import { formatAuthError } from "@/lib/auth"
-import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
 import { AppMap } from "@/ui/app-map"
 import { AppText } from "@/ui/app-text"
@@ -29,27 +28,28 @@ import { StatusMessage } from "@/ui/status-message"
 import { colors } from "@/ui/theme"
 import { WithChildren } from "@/ui/with-children"
 
-export default function CheckInDetails() {
+export default function ActivityDetails() {
   const { t } = useTranslation()
-  const { user } = useAuth()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
-  const params = useLocalSearchParams<{
-    checkInId?: string | string[]
+  const { activityId } = useLocalSearchParams<{
+    activityId: string
   }>()
-  const checkInId = firstParam(params.checkInId)
-  const checkInQuery = useCheckIn(checkInId)
-  const item = checkInQuery.data
 
-  const handleCheckout = useMutation({
-    mutationFn: (id: string) => checkout(id),
-    onSuccess: () => checkInQuery.refetch(),
+  const sessionQuery = useSession()
+  const user = sessionQuery.data?.user
+  const activityQuery = useActivity(activityId)
+  const activity = activityQuery.data
+
+  const handleEnd = useMutation({
+    mutationFn: (id: string) => endActivity(id),
+    onSuccess: () => activityQuery.refetch(),
     onError: (error) => {
       Alert.alert(t("errors.checkout_failed"), formatAuthError(error))
     },
   })
 
-  function confirmCheckout(id: string) {
+  function confirmEndActivity(id: string) {
     Alert.alert(
       t("feed.checkout_confirmation_title"),
       t("feed.checkout_confirmation_description"),
@@ -58,16 +58,16 @@ export default function CheckInDetails() {
         {
           text: t("feed.checkout_action"),
           style: "destructive",
-          onPress: () => handleCheckout.mutate(id),
+          onPress: () => handleEnd.mutate(id),
         },
       ],
     )
   }
 
-  function openInMaps() {
-    if (!item) return
+  function handleOpenMapPress() {
+    if (!activity) return
 
-    const { latitude, longitude, name } = item.location
+    const { latitude, longitude, name } = activity.placeSnapshot
     const label = encodeURIComponent(name)
     const url = Platform.select({
       ios: `http://maps.apple.com/?ll=${latitude},${longitude}&q=${label}`,
@@ -95,7 +95,7 @@ export default function CheckInDetails() {
     />
   )
 
-  if (checkInQuery.isPending && checkInId) {
+  if (activityQuery.isPending && activityId) {
     return (
       <View style={styles.screen}>
         {screen}
@@ -109,23 +109,23 @@ export default function CheckInDetails() {
     )
   }
 
-  if (checkInQuery.error || !item) {
+  if (activityQuery.error || !activity) {
     return (
       <View style={styles.screen}>
         {screen}
         <View style={[styles.message, { paddingTop: headerHeight + 16 }]}>
           <StatusMessage
             title={
-              checkInQuery.error
+              activityQuery.error
                 ? t("feed.detail_error_title")
                 : t("feed.detail_unavailable_title")
             }
             detail={
-              checkInQuery.error
-                ? formatAuthError(checkInQuery.error)
+              activityQuery.error
+                ? formatAuthError(activityQuery.error)
                 : t("feed.detail_unavailable_detail")
             }
-            tone={checkInQuery.error ? "error" : undefined}
+            tone={activityQuery.error ? "error" : undefined}
           />
         </View>
       </View>
@@ -144,41 +144,38 @@ export default function CheckInDetails() {
           },
         ]}
       >
-        <FeedOwnerInfo item={item} currentUserId={user?.id} />
+        <FeedOwnerInfo item={activity} currentUserId={user?.id} />
         <CheckinDivider />
         <FeedLocation
-          location={item.location}
-          active={item.status === "active"}
+          place={activity.placeSnapshot}
+          active={activity.status === "active"}
         />
         <CheckinDivider />
         <WithChildren
-          names={item.children}
+          names={activity.kids}
           label={t("feed.children_label")}
           color="green"
         />
-        <FeedCheckInNote note={item.note} />
+        <FeedCheckInNote note={activity.note} />
         <FeedCheckoutButton
-          item={item}
+          item={activity}
           currentUserId={user?.id}
-          loading={
-            handleCheckout.isPending &&
-            handleCheckout.variables === item.checkInId
-          }
-          onPress={confirmCheckout}
+          loading={handleEnd.isPending}
+          onPress={confirmEndActivity}
         />
 
         <View style={styles.mapBox}>
           <AppMap
             defaultCenter={{
-              latitude: item.location.latitude,
-              longitude: item.location.longitude,
+              latitude: activity.placeSnapshot.latitude,
+              longitude: activity.placeSnapshot.longitude,
             }}
             defaultZoom={15}
             activePin={{
-              properties: { name: item.location.name },
+              properties: { name: activity.placeSnapshot.name },
               coords: {
-                latitude: item.location.latitude,
-                longitude: item.location.longitude,
+                latitude: activity.placeSnapshot.latitude,
+                longitude: activity.placeSnapshot.longitude,
               },
             }}
           />
@@ -188,15 +185,11 @@ export default function CheckInDetails() {
           title={t("feed.open_in_maps_action")}
           variant="outline"
           icon={icons.location}
-          onPress={openInMaps}
+          onPress={handleOpenMapPress}
         />
       </ScrollView>
     </View>
   )
-}
-
-function firstParam(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value
 }
 
 const styles = StyleSheet.create({

@@ -1,6 +1,12 @@
 import { http, HttpResponse, type JsonBodyType, type StrictRequest } from "msw"
 
-import { profileFactory, pushRegFactory, userFactory } from "@/test/factories"
+import {
+  activityFactory,
+  profileFactory,
+  pushRegFactory,
+  remoteConfigFactory,
+  userFactory,
+} from "@/test/factories"
 import { activityEventFactory } from "@/test/factories/activity-event"
 
 import { apiBody, apiDoc } from "./json-api"
@@ -83,6 +89,7 @@ export const handlers = [
   ),
 
   createJsonApiHandler.get("/v1/activities", []),
+  createJsonApiHandler.get("/v1/activities/:id", activityFactory.build()),
 
   createJsonApiHandler.post("/v1/activity_events", (body) =>
     activityEventFactory.params(body as any).build(),
@@ -90,6 +97,13 @@ export const handlers = [
 
   createJsonApiHandler.post("/v1/push_registrations", (body) =>
     pushRegFactory.params(body as any).build(),
+  ),
+
+  createJsonApiHandler.get(
+    "/v1/remote_config/mapbox-api-token",
+    remoteConfigFactory
+      .params({ key: "mapbox-api-token", value: "mapbox-api-token" })
+      .build(),
   ),
 
   createJsonApiHandler.post("/v1/profiles", (body) => {

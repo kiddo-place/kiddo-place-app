@@ -1,14 +1,14 @@
 import Mapbox from "@rnmapbox/maps"
 import { queryOptions, useQuery } from "@tanstack/react-query"
-import { useEffect } from "react"
 
 import { api } from "@/lib/api"
 import { ApiRemoteConfig } from "@/lib/models"
-import { useAuth } from "@/providers/auth-provider"
+
+import { useSession } from "./session"
 
 async function getMapboxToken() {
   const response = await api
-    .get("remove_config/mapbox-api-token")
+    .get("remote_config/mapbox-api-token")
     .json<ApiRemoteConfig>()
 
   return response
@@ -31,16 +31,13 @@ const mapboxTokenQueryOptions = () =>
   })
 
 export function useMapboxAccessToken() {
-  const { user } = useAuth()
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
+
   const query = useQuery({
     ...mapboxTokenQueryOptions(),
     enabled: !!user,
   })
-
-  useEffect(() => {
-    if (!query.data) return
-    void Mapbox.setAccessToken(query.data)
-  }, [query.data])
 
   return query
 }

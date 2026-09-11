@@ -18,9 +18,9 @@ class UserFactory extends Factory<UserParams> {
     return this.params({})
   }
 
-  onboarded() {
+  onboarded({ displayName = "Friendo" } = {}) {
     return this.params({}).associations({
-      profile: profileFactory.build(),
+      profile: profileFactory.params({ displayName }).build(),
       friendCode: friendCodeFactory.build(),
     })
   }

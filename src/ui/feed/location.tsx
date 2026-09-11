@@ -2,7 +2,7 @@ import { SymbolView } from "expo-symbols"
 import { useTranslation } from "react-i18next"
 import { StyleSheet, View } from "react-native"
 
-import { ApiPlaceSnapshot } from "@/lib/models"
+import { ApiAddress, ApiPlaceSnapshot } from "@/lib/models"
 
 import { AppText } from "../app-text"
 import { icons } from "../icons"
@@ -30,9 +30,18 @@ export function FeedLocation({
       <AppText weight="bold" style={styles.locationName}>
         {place.name}
       </AppText>
-      <AppText style={styles.address}>{JSON.stringify(place.address)}</AppText>
+      <AppText style={styles.address}>{formatAddress(place.address)}</AppText>
     </View>
   )
+}
+
+function formatAddress(address: ApiAddress) {
+  const street = [address.street, address.streetNumber]
+    .filter(Boolean)
+    .join(" ")
+  const city = [address.postalCode, address.city].filter(Boolean).join(" ")
+  const full = [street, city].filter(Boolean).join(", ")
+  return full
 }
 
 const styles = StyleSheet.create({

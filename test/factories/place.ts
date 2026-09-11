@@ -19,10 +19,10 @@ export const placeFactory = PlaceFactory.define(({ params, sequence }) => {
     address: params.address ?? {
       city: "Köln",
       country: "Deutschland",
-      postalCode: null,
+      postalCode: "50678",
       region: null,
-      street: null,
-      streetNumber: null,
+      street: "Teststraße",
+      streetNumber: "12",
     },
     relationshipNames: [],
   }

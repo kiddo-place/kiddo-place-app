@@ -92,8 +92,8 @@ describe("activity list", () => {
     )
 
     expect(router.navigate).toHaveBeenCalledWith({
-      pathname: "/(app)/(tabs)/feed/[checkInId]",
-      params: { checkInId: "current-user-activity-id" },
+      pathname: "/(app)/(tabs)/feed/[activityId]",
+      params: { activityId: "current-user-activity-id" },
     })
   })
 

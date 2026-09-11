@@ -86,6 +86,7 @@ export type ApiPushRegistration = {
 }
 
 export type ApiRemoteConfig = {
+  id: string
   key: string
   value: string
 }

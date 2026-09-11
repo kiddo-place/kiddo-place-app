@@ -34,3 +34,5 @@ export function useRouter() {
 }
 
 export const useLocalSearchParams = jest.fn(() => {})
+
+export const useIsFocused = () => true

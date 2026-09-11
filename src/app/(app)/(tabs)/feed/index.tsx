@@ -47,7 +47,7 @@ export default function Feed() {
     },
   })
 
-  function confirmCheckout(checkInId: string) {
+  function confirmCheckout(activityId: string) {
     Alert.alert(
       t("feed.checkout_confirmation_title"),
       t("feed.checkout_confirmation_description"),
@@ -59,7 +59,7 @@ export default function Feed() {
         {
           text: t("feed.checkout_action"),
           style: "destructive",
-          onPress: () => handleCheckout.mutate(checkInId),
+          onPress: () => handleCheckout.mutate(activityId),
         },
       ],
     )
@@ -128,8 +128,8 @@ export default function Feed() {
                   onCheckOut={() => confirmCheckout(item.id)}
                   onPress={() =>
                     router.navigate({
-                      pathname: "/(app)/(tabs)/feed/[checkInId]",
-                      params: { checkInId: item.id },
+                      pathname: "/(app)/(tabs)/feed/[activityId]",
+                      params: { activityId: item.id },
                     })
                   }
                 />
