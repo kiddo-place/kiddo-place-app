@@ -3,16 +3,18 @@ import { useHeaderHeight } from "expo-router/react-navigation"
 import { Alert, SectionList, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { debugFriendRequests, debugFriends } from "@/lib/mock-data"
-import type { Friend, FriendRequest } from "@/lib/types"
+import { useSession } from "@/data/session"
+import type { ApiFriendRequest, ApiFriendship } from "@/lib/models"
 import { FriendListCard } from "@/ui/friends/friend-list-card"
 import { FriendRequestCard } from "@/ui/friends/friend-request-card"
 import { SectionHeader } from "@/ui/section-header"
 import { colors } from "@/ui/theme"
 
+import { debugFriendRequests, debugFriendships } from "./data"
+
 type FriendsPreviewItem =
-  | { type: "request"; request: FriendRequest }
-  | { type: "friend"; friend: Friend }
+  | { type: "request"; request: ApiFriendRequest }
+  | { type: "friendship"; friendship: ApiFriendship }
 
 type FriendsPreviewSection = {
   title: string
@@ -24,8 +26,17 @@ type FriendsPreviewSection = {
 export default function DebugFriends() {
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
+  const sessionQuery = useSession()
 
   if (!__DEV__) return null
+
+  const currentUserId = sessionQuery.data?.user?.id
+  const friendships = currentUserId
+    ? debugFriendships.map((friendship) => ({
+        ...friendship,
+        recipientId: currentUserId,
+      }))
+    : []
 
   const sections: FriendsPreviewSection[] = [
     {
@@ -40,10 +51,10 @@ export default function DebugFriends() {
     {
       title: "Your friends",
       color: "green",
-      count: debugFriends.length,
-      data: debugFriends.map((friend) => ({
-        type: "friend" as const,
-        friend,
+      count: friendships.length,
+      data: friendships.map((friendship) => ({
+        type: "friendship" as const,
+        friendship,
       })),
     },
   ]
@@ -62,8 +73,8 @@ export default function DebugFriends() {
         sections={sections}
         keyExtractor={(item) =>
           item.type === "request"
-            ? `request-${item.request.requesterId}`
-            : `friend-${item.friend.uid}`
+            ? `request-${item.request.id}`
+            : `friend-${item.friendship.id}`
         }
         renderItem={({ item }) => (
           <View style={styles.itemContainer}>
@@ -79,7 +90,7 @@ export default function DebugFriends() {
               />
             ) : (
               <FriendListCard
-                friend={item.friend}
+                friendship={item.friendship}
                 onRemove={() =>
                   Alert.alert("Preview only", "Remove is disabled here.")
                 }
