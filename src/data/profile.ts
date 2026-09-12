@@ -26,7 +26,7 @@ export async function createProfile(input: {
 
 export async function updateProfile(
   profileId: string,
-  input: { displayName: string; children: string[] },
+  input: { displayName: string; kids: string[] },
 ) {
   const response = await api
     .patch(`profiles/${profileId}`, {
@@ -36,7 +36,7 @@ export async function updateProfile(
           id: profileId,
           attributes: {
             displayName: input.displayName,
-            kids: input.children,
+            kids: input.kids,
           },
         },
       },

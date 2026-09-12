@@ -107,6 +107,9 @@ export const handlers = [
       .params(body as any)
       .build(),
   ),
+  createJsonApiHandler.delete("/v1/users/me", (body) =>
+    userFactory.params(body as any).build(),
+  ),
 
   createJsonApiHandler.get("/v1/activities", []),
   createJsonApiHandler.get("/v1/activities/:id", activityFactory.build()),
@@ -141,6 +144,9 @@ export const handlers = [
   createJsonApiHandler.post("/v1/push_registrations", (body) =>
     pushRegFactory.params(body as any).build(),
   ),
+  createJsonApiHandler.delete("/v1/push_registrations/:id", (body) =>
+    pushRegFactory.params(body as any).build(),
+  ),
 
   createJsonApiHandler.get(
     "/v1/remote_config/mapbox-api-token",
@@ -166,6 +172,9 @@ export const handlers = [
 
     return profileFactory.params(rest as any).build()
   }),
+  createJsonApiHandler.patch("/v1/profiles/:id", (body) =>
+    profileFactory.params(body as any).build(),
+  ),
 
   http.post(apiUrl("/v1/invite_codes/validate"), async ({ request }) => {
     const body = (await request.json()) as any
@@ -235,6 +244,24 @@ export const handlers = [
     throw new Error(
       "/auth/token mock api handler has unimplemented behavior for given body",
     )
+  }),
+
+  http.post(apiUrl("/auth/revoke"), async ({ request }) => {
+    const body = await request.formData()
+
+    if (body.getAll("token_type_hint")[0] !== "refresh_token") {
+      throw new Error(
+        '/auth/token received incorrect token_type_hint. In testing, it should be "refresh_token"',
+      )
+    }
+
+    if (body.getAll("token")[0] !== "refresh-token") {
+      throw new Error(
+        '/auth/token received incorrect token. In testing, it should be "refresh-token"',
+      )
+    }
+
+    return HttpResponse.text("")
   }),
 
   http.post(apiUrl("/auth/verifications"), async ({ request }) => {

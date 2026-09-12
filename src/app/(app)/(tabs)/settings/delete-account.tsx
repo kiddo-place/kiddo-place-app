@@ -6,8 +6,9 @@ import { useTranslation } from "react-i18next"
 import { Alert, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { deleteAccount } from "@/data/profile"
-import { formatAuthError, signOut } from "@/lib/auth"
+import { useSession } from "@/data/session"
+import { deleteUser } from "@/data/user"
+import { clearCredentials, formatAuthError } from "@/lib/auth"
 import { AppButton } from "@/ui/app-button"
 import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { AppText } from "@/ui/app-text"
@@ -19,23 +20,30 @@ export default function DeleteAccount() {
   const router = useRouter()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
+
+  const sessionQuery = useSession()
   const [confirmation, setConfirmation] = useState("")
 
   const handleDeleteAccount = useMutation({
-    mutationFn: () => deleteAccount(confirmation.trim()),
+    mutationFn: async (confirmationInput: string) => {
+      if (!isValidConfirmation(confirmationInput)) {
+        throw new Error("Wrong confirmation code")
+      }
+
+      await deleteUser()
+    },
     onSuccess: async () => {
-      await signOut()
+      await sessionQuery.refetch()
+      await clearCredentials()
+      router.navigate("/")
     },
     onError: (error) => {
       Alert.alert(t("errors.account_delete_failed"), formatAuthError(error))
     },
   })
 
-  const normalizedConfirmation = confirmation.trim().toUpperCase()
   const canDelete =
-    !handleDeleteAccount.isPending &&
-    (normalizedConfirmation === "DELETE" ||
-      normalizedConfirmation === "LÖSCHEN")
+    !handleDeleteAccount.isPending && isValidConfirmation(confirmation)
 
   return (
     <AppKeyboardAvoidingView style={styles.screen}>
@@ -72,6 +80,7 @@ export default function DeleteAccount() {
             value={confirmation}
             onChangeText={setConfirmation}
             placeholder={t("settings.delete_account_confirmation_hint")}
+            accessibilityLabel={t("settings.delete_account_confirmation_label")}
             placeholderTextColor={colors.muted}
             autoCapitalize="characters"
             autoCorrect={false}
@@ -91,13 +100,17 @@ export default function DeleteAccount() {
             variant="danger"
             loading={handleDeleteAccount.isPending}
             disabled={!canDelete}
-            onPress={() => handleDeleteAccount.mutate()}
+            onPress={() => handleDeleteAccount.mutate(confirmation)}
             style={styles.action}
           />
         </View>
       </ScrollView>
     </AppKeyboardAvoidingView>
   )
+}
+
+function isValidConfirmation(code: string) {
+  return ["DELETE", "LÖSCHEN"].includes(code.trim().toUpperCase())
 }
 
 const styles = StyleSheet.create({

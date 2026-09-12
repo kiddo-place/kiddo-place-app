@@ -34,7 +34,9 @@ export default function Account() {
         <AppButton
           title={t("settings.account_delete_account")}
           variant="danger"
-          onPress={() => router.push("/(app)/(tabs)/settings/delete-account")}
+          onPress={() =>
+            router.navigate("/(app)/(tabs)/settings/delete-account")
+          }
         />
       </ScrollView>
     </View>

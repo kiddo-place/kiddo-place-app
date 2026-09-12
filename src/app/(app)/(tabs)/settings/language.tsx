@@ -12,7 +12,8 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { updateLocale } from "@/data/profile"
+import { useSession } from "@/data/session"
+import { updateUserLocale } from "@/data/user"
 import {
   changeAppLanguage,
   changeAppLocale,
@@ -22,7 +23,6 @@ import {
   type AppLocale,
 } from "@/i18n"
 import { formatAuthError } from "@/lib/auth"
-import { useAuth } from "@/providers/auth-provider"
 import { AppText } from "@/ui/app-text"
 import { colors } from "@/ui/theme"
 
@@ -30,9 +30,11 @@ const locales: AppLanguage[] = ["en", "de", "cimode"]
 
 export default function Language() {
   const { t, i18n } = useTranslation()
-  const { profile, user, refreshProfile } = useAuth()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
+  const sessionQuery = useSession()
+  const user = sessionQuery.data?.user
+
   const [selectedLocale, setSelectedLocale] = useState<AppLanguage>(() =>
     i18n.language === "cimode"
       ? "cimode"
@@ -41,12 +43,12 @@ export default function Language() {
 
   const saveLocale = useMutation({
     mutationFn: async (locale: AppLocale) => {
-      if (!profile || !user) throw new Error("Profile is not available.")
+      if (!user) throw new Error("User is not available.")
       await changeAppLocale(locale)
-      return updateLocale(user.id, locale)
+      return updateUserLocale(user.id, locale)
     },
     onSuccess: async () => {
-      await refreshProfile()
+      await sessionQuery.refetch()
     },
     onError: (error, locale) => {
       const previousLocale = locale === "de" ? "en" : "de"

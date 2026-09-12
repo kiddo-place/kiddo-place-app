@@ -7,8 +7,8 @@ import { Alert, ScrollView, StyleSheet } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { updateProfile } from "@/data/profile"
+import { useSession } from "@/data/session"
 import { formatAuthError } from "@/lib/auth"
-import { useAuth } from "@/providers/auth-provider"
 import { AppButton } from "@/ui/app-button"
 import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { ProfileForm } from "@/ui/profile/profile-form"
@@ -20,10 +20,13 @@ export default function Profile() {
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
 
-  const { profile, refreshProfile } = useAuth()
+  const sessionQuery = useSession()
+  const user = sessionQuery.data?.user
 
-  const [displayName, setDisplayName] = useState(profile?.displayName ?? "")
-  const [children, setChildren] = useState(profile?.children ?? [])
+  const [displayName, setDisplayName] = useState(
+    user?.profile?.displayName ?? "",
+  )
+  const [children, setChildren] = useState(user?.profile?.kids ?? [])
 
   const handleSubmit = useMutation({
     mutationFn: ({
@@ -33,14 +36,14 @@ export default function Profile() {
       displayName: string
       children: string[]
     }) => {
-      if (!profile?.id) throw new Error("Profile is not available.")
-      return updateProfile(profile.id, {
+      if (!user?.profile?.id) throw new Error("Profile is not available.")
+      return updateProfile(user.profile.id, {
         displayName: displayName.trim(),
-        children: children.map((child) => child.trim()).filter(Boolean),
+        kids: children.map((child) => child.trim()).filter(Boolean),
       })
     },
     onSuccess: async () => {
-      await refreshProfile()
+      await sessionQuery.refetch()
       router.back()
     },
     onError: (error) => {
