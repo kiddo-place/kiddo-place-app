@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
-import { signOut } from "@/lib/auth"
+import { logoutSession } from "@/data/session"
 import { unregisterCurrentDeviceInstallation } from "@/lib/push-notifications"
 
 import { AppButton } from "../app-button"
@@ -19,7 +19,7 @@ export function OnboardingHeader({ step }: { step: number }) {
       } catch {
         // Signing out should still work if token cleanup is unavailable.
       } finally {
-        await signOut()
+        await logoutSession()
       }
     },
   })
