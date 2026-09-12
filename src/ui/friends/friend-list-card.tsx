@@ -28,7 +28,7 @@ export function FriendListCard({
 
   const friend = useMemo(() => {
     return getFriend(friendship, user?.id)
-  }, [friendship])
+  }, [friendship, user?.id])
 
   return (
     <View style={styles.card} testID="friend-list-card">

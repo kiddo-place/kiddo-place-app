@@ -137,6 +137,24 @@
         ]
       },
       "plugins": ["typescript"]
+    },
+    {
+      "files": [
+        "test/**/*.ts",
+        "test/**/*.tsx",
+        "**/test/**/*.ts",
+        "**/test/**/*.tsx",
+        "__mocks__/**/*.ts",
+        "__mocks__/**/*.tsx",
+        "**/__mocks__/**/*.ts",
+        "**/__mocks__/**/*.tsx"
+      ],
+      "rules": {
+        "import/first": "off",
+        "import/no-named-as-default": "off",
+        "typescript/no-require-imports": "off"
+      },
+      "plugins": ["typescript"]
     }
   ]
 }

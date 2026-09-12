@@ -18,6 +18,7 @@ const MapView = ({
         bounds: { ne: [6.99, 50.99], sw: [7.01, 51.01] },
       },
     } as any)
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [])
 
   return (
