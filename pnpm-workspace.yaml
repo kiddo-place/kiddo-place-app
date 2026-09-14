@@ -3,6 +3,7 @@ packages:
 
 allowBuilds:
   "@firebase/util": true
+  "@swc/core": true
   dtrace-provider: true
   msw: false
   protobufjs: true

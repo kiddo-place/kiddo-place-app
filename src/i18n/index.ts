@@ -32,8 +32,8 @@ void i18next.use(initReactI18next).init({
   fallbackLng: "en",
   lng: getDeviceLocale(),
   resources: {
-    en: { translation: en },
-    de: { translation: de },
+    en: { translation: en.translation },
+    de: { translation: de.translation },
   },
   interpolation: {
     escapeValue: false,
