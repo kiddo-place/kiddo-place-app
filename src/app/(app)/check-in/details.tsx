@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next"
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { createActivity } from "@/data/activities"
+import { createActivity, useFeed } from "@/data/activities"
 import { useSession } from "@/data/session"
 import { formatAddress } from "@/lib/address"
 import { formatAuthError } from "@/lib/auth"
@@ -40,6 +40,7 @@ export default function CheckInDetails() {
     newPlace?: string
     place?: string
   }>()
+  const feedQuery = useFeed()
 
   const newPlace = useMemo(() => {
     if (!params.newPlace) return null
@@ -74,6 +75,7 @@ export default function CheckInDetails() {
       })
     },
     onSuccess: () => {
+      feedQuery.refetch()
       router.navigate("/(app)/check-in/success")
     },
     onError: (error) => {

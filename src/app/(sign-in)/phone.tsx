@@ -100,22 +100,22 @@ export default function PhoneSignIn() {
         throw new Error(t("auth.invalid_german_number"))
       }
 
-      if (!cooldownReady) {
-        throw new Error(t("auth.code_cooldown_checking"))
-      }
+      // if (!cooldownReady) {
+      //   throw new Error(t("auth.code_cooldown_checking"))
+      // }
 
-      const currentTime = Date.now()
-      const currentCooldownUntil = cooldownUntilRef.current ?? 0
-      if (currentTime < currentCooldownUntil) {
-        const seconds = Math.ceil((currentCooldownUntil - currentTime) / 1_000)
-        throw new Error(t("auth.code_wait", { seconds }))
-      }
+      // const currentTime = Date.now()
+      // const currentCooldownUntil = cooldownUntilRef.current ?? 0
+      // if (currentTime < currentCooldownUntil) {
+      //   const seconds = Math.ceil((currentCooldownUntil - currentTime) / 1_000)
+      //   throw new Error(t("auth.code_wait", { seconds }))
+      // }
 
-      const nextCooldownUntil = currentTime + SMS_COOLDOWN_MS
-      cooldownUntilRef.current = nextCooldownUntil
-      setCooldownUntil(nextCooldownUntil)
-      setNow(currentTime)
-      await setStorageItem(SMS_COOLDOWN_STORAGE_KEY, String(currentTime))
+      // const nextCooldownUntil = currentTime + SMS_COOLDOWN_MS
+      // cooldownUntilRef.current = nextCooldownUntil
+      // setCooldownUntil(nextCooldownUntil)
+      // setNow(currentTime)
+      // await setStorageItem(SMS_COOLDOWN_STORAGE_KEY, String(currentTime))
 
       return requestPhoneCode(normalizedPhone)
     },
@@ -259,7 +259,8 @@ function PhoneNumberStep({
         title={t("auth.request_code")}
         icon={icons.send}
         loading={busy}
-        disabled={!phone.trim() || !cooldownReady || cooldownSeconds > 0}
+        // disabled={!phone.trim() || !cooldownReady || cooldownSeconds > 0}
+        disabled={!phone.trim()}
         onPress={onSubmit}
       />
     </View>

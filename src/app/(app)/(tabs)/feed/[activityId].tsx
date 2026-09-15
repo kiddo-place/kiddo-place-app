@@ -12,7 +12,7 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { endActivity, useActivity } from "@/data/activities"
+import { endActivity, useActivity, useFeed } from "@/data/activities"
 import { useSession } from "@/data/session"
 import { formatAuthError } from "@/lib/auth"
 import { AppButton } from "@/ui/app-button"
@@ -39,11 +39,15 @@ export default function ActivityDetails() {
   const sessionQuery = useSession()
   const user = sessionQuery.data?.user
   const activityQuery = useActivity(activityId)
+  const feedQuery = useFeed()
   const activity = activityQuery.data
 
   const handleEnd = useMutation({
     mutationFn: (id: string) => endActivity(id),
-    onSuccess: () => activityQuery.refetch(),
+    onSuccess: async () => {
+      feedQuery.refetch()
+      await activityQuery.refetch()
+    },
     onError: (error) => {
       Alert.alert(t("errors.checkout_failed"), formatAuthError(error))
     },

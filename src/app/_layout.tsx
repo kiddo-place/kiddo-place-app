@@ -8,7 +8,11 @@ import { GestureHandlerRootView } from "react-native-gesture-handler"
 
 import { useSession } from "@/data/session"
 import { usePushNotifications } from "@/hooks/use-push-notifications"
-import { queryClient } from "@/query"
+import {
+  queryClient,
+  useRefreshQueriesOnAppForeground,
+  useRefreshQueriesOnFocus,
+} from "@/query"
 import { colors, darkTheme } from "@/ui/theme"
 
 SplashScreen.preventAutoHideAsync()
@@ -26,7 +30,10 @@ export default function TabLayout() {
 }
 
 export function RootNavigator() {
-  useRefreshOnFocus()
+  useCheckForUpdatesOnAppForeground()
+  useRefreshQueriesOnFocus()
+  useRefreshQueriesOnAppForeground()
+
   const sessionQuery = useSession()
   const rootNavigationState = useRootNavigationState()
   const navigationReady = Boolean(rootNavigationState?.key)
@@ -88,7 +95,7 @@ async function checkForAppUpdate() {
   await Updates.checkForUpdateAsync().catch(() => undefined)
 }
 
-function useRefreshOnFocus() {
+function useCheckForUpdatesOnAppForeground() {
   useEffect(() => {
     void checkForAppUpdate()
 

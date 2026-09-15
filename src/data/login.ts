@@ -11,6 +11,9 @@ type VerificationResponse = {
 export async function requestPhoneCode(recipient: string) {
   const response = await authClient
     .post("auth/verifications", {
+      headers: {
+        "content-type": "application/json",
+      },
       json: { recipient },
     })
     .json<VerificationResponse>()

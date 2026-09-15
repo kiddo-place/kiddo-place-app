@@ -13,7 +13,7 @@ export default function TabsLayout() {
   const feedQuery = useFeed()
   const friendsQuery = useFriends()
   const activeCheckinCount =
-    (feedQuery.data?.currentUser ? 1 : 0) +
+    (feedQuery.data?.currentUser.length ?? 0) +
     (feedQuery.data?.activeFriends.length ?? 0)
   const friendRequestCount = friendsQuery.data?.incomingRequests.length ?? 0
 

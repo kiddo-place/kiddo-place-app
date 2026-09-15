@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
+import { useIsFocused } from "expo-router"
 
 import { ApiFriendship } from "@/lib/models"
 
@@ -25,12 +26,14 @@ const friendsQueryOptions = (userId?: string) =>
   })
 
 export function useFriends() {
+  const isFocused = useIsFocused()
   const sessionQuery = useSession()
   const user = sessionQuery?.data?.user
 
   return useQuery({
     ...friendsQueryOptions(user?.id),
     enabled: !!user,
+    subscribed: isFocused,
   })
 }
 

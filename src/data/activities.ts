@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
+import { useIsFocused } from "expo-router"
 
 import { api } from "@/lib/api"
 import {
@@ -32,12 +33,14 @@ const feedOptions = (userId?: string) =>
   })
 
 export function useFeed() {
+  const isFocused = useIsFocused()
   const sessionQuery = useSession()
   const user = sessionQuery?.data?.user
 
   return useQuery({
     ...feedOptions(user?.id),
     enabled: !!user,
+    subscribed: isFocused,
   })
 }
 
@@ -57,12 +60,14 @@ type CurrentUserActiveActivity = ApiActivity & {
 }
 
 export function useCurrentUserActiveActivities() {
+  const isFocused = useIsFocused()
   const sessionQuery = useSession()
   const user = sessionQuery?.data?.user
 
   return useQuery({
     ...currentUserActiveActivitiesOptions(user?.id),
     enabled: !!user,
+    subscribed: isFocused,
   })
 }
 
@@ -98,12 +103,14 @@ type FriendsActiveActivity = ApiActivity & {
 }
 
 export function useFriendsActiveActivities() {
+  const isFocused = useIsFocused()
   const sessionQuery = useSession()
   const user = sessionQuery?.data?.user
 
   return useQuery({
     ...friendsActiveActivitiesOptions(user?.id),
     enabled: !!user,
+    subscribed: isFocused,
   })
 }
 
@@ -139,12 +146,14 @@ type EndedActivity = ApiActivity & {
 }
 
 export function useEndedActivities() {
+  const isFocused = useIsFocused()
   const sessionQuery = useSession()
   const user = sessionQuery?.data?.user
 
   return useQuery({
     ...endedActivitiesOptions(user?.id),
     enabled: !!user,
+    subscribed: isFocused,
   })
 }
 
@@ -178,12 +187,14 @@ type SingleActivity = ApiActivity & {
 }
 
 export function useActivity(id: string) {
+  const isFocused = useIsFocused()
   const sessionQuery = useSession()
   const user = sessionQuery?.data?.user
 
   return useQuery({
     ...activityOptions(id),
     enabled: !!user,
+    subscribed: isFocused,
   })
 }
 

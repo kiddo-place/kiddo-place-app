@@ -57,7 +57,14 @@ export default (): ExpoConfig => ({
     softwareKeyboardLayoutMode: "pan",
   },
   plugins: [
-    "@react-native-firebase/app",
+    [
+      "@react-native-firebase/app",
+      {
+        ios: {
+          disableSPM: true,
+        },
+      },
+    ],
     "expo-secure-store",
     [
       "expo-notifications",

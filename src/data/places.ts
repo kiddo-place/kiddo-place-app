@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
+import { useIsFocused } from "expo-router"
 
 import { api } from "@/lib/api"
 import { ApiPlace } from "@/lib/models"
@@ -19,11 +20,13 @@ const placesQueryOptions = (viewport?: PlacesViewport | null) =>
   })
 
 export function usePlaces(viewport?: PlacesViewport | null) {
+  const isFocused = useIsFocused()
   const debouncedViewport = useDebouncedValue(viewport, 350)
 
   return useQuery({
     ...placesQueryOptions(debouncedViewport),
     enabled: !!debouncedViewport,
+    subscribed: isFocused,
   })
 }
 
@@ -55,27 +58,3 @@ function viewportRadiusMeters(viewport: PlacesViewport) {
     Math.sqrt(latitudeRadius ** 2 + longitudeRadius ** 2) * 1.35,
   )
 }
-
-// function _distanceBetweenMeters(
-//   latitudeA: number,
-//   longitudeA: number,
-//   latitudeB: number,
-//   longitudeB: number,
-// ) {
-//   const earthRadiusMeters = 6_371_000
-//   const latitudeDelta = degreesToRadians(latitudeB - latitudeA)
-//   const longitudeDelta = degreesToRadians(longitudeB - longitudeA)
-//   const latitudeARadians = degreesToRadians(latitudeA)
-//   const latitudeBRadians = degreesToRadians(latitudeB)
-//   const haversine =
-//     Math.sin(latitudeDelta / 2) ** 2 +
-//     Math.cos(latitudeARadians) *
-//       Math.cos(latitudeBRadians) *
-//       Math.sin(longitudeDelta / 2) ** 2
-
-//   return 2 * earthRadiusMeters * Math.asin(Math.sqrt(haversine))
-// }
-
-// function degreesToRadians(value: number) {
-//   return (value * Math.PI) / 180
-// }
