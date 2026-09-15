@@ -1,13 +1,5 @@
 # Decision Log
 
-## Firebase as Backend
-
-It makes development very fast. Firestore's noSQL denormalized structure is painful and it breaks my small normalized-relational-heart, but it gets the job done. Developing a backend in parallel would just be much slower.
-
-But Firebase automatically takes care of auth, tokens, etc.
-
-I'd eventually love to move this to Phoenix + Ash.
-
 ## Mapbox Maps
 
 The Google Maps SDK on Android sucks ass big time. It looks bad, its UX and default UI is bad, and it's pricing is horrendous ($7 per 1k map loads, 10k map loads free).
@@ -29,3 +21,15 @@ We're using curated places that we store in our own database, and not from Googl
 We can import places ourselves e.g. from open data sources, and users can add new places themselves. Eventually we should have a report feature for places.
 
 This is also a nice USP of the app, because we can control which places we want to emphasize: kiddo places!
+
+# Decision Log Archive
+
+These are not anymore true:
+
+## Firebase as Backend
+
+It makes development very fast. Firestore's noSQL denormalized structure is painful and it breaks my small normalized-relational-heart, but it gets the job done. Developing a backend in parallel would just be much slower.
+
+But Firebase automatically takes care of auth, tokens, etc.
+
+I'd eventually love to move this to Phoenix + Ash.
