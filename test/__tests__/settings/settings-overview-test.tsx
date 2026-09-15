@@ -94,7 +94,7 @@ test("can sign out", async () => {
 
   await waitFor(() => {
     expect(clearCredentialsSpy).toHaveBeenCalled()
-    expect(router.navigate).toHaveBeenCalledWith("/")
+    expect(router.navigate).toHaveBeenCalledWith("/(sign-in)")
   })
 })
 

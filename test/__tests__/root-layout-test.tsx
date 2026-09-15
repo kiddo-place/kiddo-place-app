@@ -2,6 +2,8 @@ import * as SplashScreen from "expo-splash-screen"
 import * as Updates from "expo-updates"
 
 import * as DataPush from "@/data/push"
+import { clearCredentials } from "@/lib/auth"
+import { queryClient } from "@/query"
 
 jest.mock("expo-splash-screen", () => ({
   hideAsync: jest.fn(),
@@ -84,5 +86,15 @@ describe("with a profile", () => {
         platform: "ios",
       })
     })
+  })
+
+  test("switches to sign in after the session becomes unauthenticated", async () => {
+    await render(<RootNavigator />)
+    expect(await screen.findByTestId("screen-(app)")).toBeOnTheScreen()
+
+    await clearCredentials()
+    await queryClient.refetchQueries({ queryKey: ["session"] })
+
+    expect(await screen.findByTestId("screen-(sign-in)")).toBeOnTheScreen()
   })
 })

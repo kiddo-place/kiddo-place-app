@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { useState } from "react"
@@ -20,6 +20,7 @@ export default function DeleteAccount() {
   const router = useRouter()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
+  const queryClient = useQueryClient()
 
   const sessionQuery = useSession()
   const [confirmation, setConfirmation] = useState("")
@@ -33,9 +34,12 @@ export default function DeleteAccount() {
       await deleteUser()
     },
     onSuccess: async () => {
-      await sessionQuery.refetch()
       await clearCredentials()
-      router.navigate("/")
+      await sessionQuery.refetch()
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== "session",
+      })
+      router.navigate("/(sign-in)")
     },
     onError: (error) => {
       Alert.alert(t("errors.account_delete_failed"), formatAuthError(error))

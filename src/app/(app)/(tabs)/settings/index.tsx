@@ -59,7 +59,7 @@ export default function Settings() {
     },
     onSuccess: async () => {
       await sessionQuery.refetch()
-      router.navigate("/")
+      router.navigate("/(sign-in)")
     },
   })
 

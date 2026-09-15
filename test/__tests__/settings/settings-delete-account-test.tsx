@@ -137,7 +137,7 @@ describe("delete confirmation", () => {
     await waitFor(() => {
       expect(deleteUserSpy).toHaveBeenCalled()
       expect(clearCredentialsSpy).toHaveBeenCalled()
-      expect(router.navigate).toHaveBeenCalledWith("/")
+      expect(router.navigate).toHaveBeenCalledWith("/(sign-in)")
     })
   })
 })

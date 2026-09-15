@@ -48,6 +48,7 @@ async function getCurrentUser() {
 export function useSession() {
   return useQuery({
     ...sessionQueryOptions(),
+    staleTime: Infinity,
   })
 }
 

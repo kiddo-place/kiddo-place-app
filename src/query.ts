@@ -10,7 +10,8 @@ import { AppState, AppStateStatus, Platform } from "react-native"
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: Infinity,
+      refetchOnWindowFocus: true,
+      refetchOnMount: true,
     },
   },
 })
