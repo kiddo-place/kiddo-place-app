@@ -19,11 +19,11 @@ const mapboxTokenQueryOptions = () =>
     queryKey: ["app-config", "mapbox"],
     queryFn: async () => {
       const config = await getMapboxToken()
-      if (typeof config.value !== "string" || !config.value.trim()) {
-        throw new Error("Mapbox access token is missing")
-      }
+      // if (typeof config.value !== "string" || !config.value.trim()) {
+      //   throw new Error("Mapbox access token is missing")
+      // }
 
-      const token = config.value.trim()
+      const token = config.value.token.trim()
       await Mapbox.setAccessToken(token)
       return token
     },

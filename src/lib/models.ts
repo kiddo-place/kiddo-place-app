@@ -93,8 +93,17 @@ export type ApiPushRegistration = {
   platform: "ios" | "android"
 }
 
-export type ApiRemoteConfig = {
+export type ApiRemoteConfig<TKey extends string = string> = {
   id: string
-  key: string
-  value: string
+  key: TKey
+  value: ApiRemoteConfigValue<TKey>
 }
+
+type ApiRemoteConfigValues = {
+  "mapbox-api-token": { token: string }
+}
+
+type ApiRemoteConfigValue<TKey extends string> =
+  TKey extends keyof ApiRemoteConfigValues
+    ? ApiRemoteConfigValues[TKey]
+    : Record<string, any>

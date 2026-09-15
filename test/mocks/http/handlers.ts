@@ -150,9 +150,7 @@ export const handlers = [
 
   createJsonApiHandler.get(
     "/v1/remote_config/mapbox-api-token",
-    remoteConfigFactory
-      .params({ key: "mapbox-api-token", value: "mapbox-api-token" })
-      .build(),
+    remoteConfigFactory.mapboxApiToken().build(),
   ),
 
   createJsonApiHandler.post("/v1/profiles", (body) => {
