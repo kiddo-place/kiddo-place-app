@@ -139,7 +139,7 @@ export default (): ExpoConfig => ({
       projectId: "9fb796ca-ddfa-47a0-8ae5-eaa410071935",
     },
     googleWebClientId:
-      "333479490317-irh22b8o63cqdd53f50uhebv1fb7rrl4.apps.googleusercontent.com",
+      "333479490317-5tvo870sdl7l7m7h1ogjj3m4id7lddod.apps.googleusercontent.com",
   },
   owner: "synpro",
 })
