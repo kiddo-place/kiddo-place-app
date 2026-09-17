@@ -2,11 +2,8 @@ import { camelCase, snakeCase } from "change-case/keys"
 import { Jsona } from "jsona"
 import ky from "ky"
 
+import { apiBaseUrl, normalizeApiBaseUrl } from "./api-url"
 import { getAccessToken } from "./auth"
-
-const apiBaseUrl = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000")
-  .replace(/\/+$/, "")
-  .replace(/\/v1$/, "")
 
 type JsonApiResponse = Exclude<Parameters<Jsona["deserialize"]>[0], string> & {
   included?: unknown[]
@@ -109,5 +106,5 @@ export function createClient(options: CreateClientOptions = {}) {
 export const api = createClient({ getAccessToken })
 
 function normalizeBaseUrl(value: string) {
-  return value.replace(/\/+$/, "").replace(/\/v1$/, "")
+  return normalizeApiBaseUrl(value)
 }

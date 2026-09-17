@@ -60,13 +60,14 @@ pnpm expo prebuild --clean
 ### Running on a real android device
 
 You can run the development build on a real device. Your device needs to be able
-to reach the firebase emulators. You can do this by forwarding the ports to your machine:
+to reach the local services. You can do this by forwarding the ports to your machine:
 
 ```sh
 adb reverse tcp:8081 tcp:8081
 adb reverse tcp:9099 tcp:9099
 adb reverse tcp:8080 tcp:8080
 adb reverse tcp:5001 tcp:5001
+adb reverse tcp:4000 tcp:4000
 ```
 
 ## [Releasing](./docs/releasing.md)

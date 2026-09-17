@@ -65,6 +65,7 @@ export default (): ExpoConfig => ({
         },
       },
     ],
+    "./plugins/with-fcm-installation-id",
     "expo-secure-store",
     [
       "expo-notifications",
@@ -114,6 +115,9 @@ export default (): ExpoConfig => ({
     [
       "expo-build-properties",
       {
+        android: {
+          usesCleartextTraffic: variant === "development",
+        },
         ios: {
           useFrameworks: "static",
           forceStaticLinking: ["RNFBApp", "RNFBInstallations"],

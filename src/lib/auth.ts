@@ -4,11 +4,7 @@ import ky from "ky"
 
 import i18n from "@/i18n"
 
-export const apiBaseUrl = (
-  process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000"
-)
-  .replace(/\/+$/, "")
-  .replace(/\/v1$/, "")
+import { apiBaseUrl } from "./api-url"
 
 const credentialsStorageKey = "auth.credentials"
 const refreshThresholdMs = 5 * 60_000

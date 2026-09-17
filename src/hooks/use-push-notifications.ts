@@ -7,6 +7,8 @@ import { registerPushRegistration } from "@/data/push"
 import { useSession } from "@/data/session"
 import { notificationChannels } from "@/lib/notification-channels"
 
+import FcmRegistration from "../../modules/fcm-registration/src/FcmRegistrationModule"
+
 const channelConfigs = [
   {
     ...notificationChannels.friendRequests,
@@ -68,6 +70,12 @@ export function usePushNotifications() {
         permission.ios?.status ===
           Notifications.IosAuthorizationStatus.PROVISIONAL
       if (!enabled || stopped) return
+
+      // Initialize Android's FCM registration before uploading the FID.
+      if (Platform.OS === "android") {
+        await FcmRegistration.registerAsync()
+        if (stopped) return
+      }
 
       const installationId = await getId(getInstallations())
       if (stopped) return
