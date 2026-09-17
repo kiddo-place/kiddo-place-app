@@ -75,6 +75,9 @@ export function usePushNotifications() {
       if (Platform.OS === "android") {
         await FcmRegistration.registerAsync()
         if (stopped) return
+      } else if (Platform.OS === "ios") {
+        await Notifications.getDevicePushTokenAsync?.()
+        if (stopped) return
       }
 
       const installationId = await getId(getInstallations())
