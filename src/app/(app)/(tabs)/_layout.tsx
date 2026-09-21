@@ -4,7 +4,6 @@ import { Platform } from "react-native"
 
 import { useFeed } from "@/data/activities"
 import { useFriends } from "@/data/friends"
-import { useLocation } from "@/data/location"
 import { colors } from "@/ui/theme"
 
 export default function TabsLayout() {
@@ -16,10 +15,6 @@ export default function TabsLayout() {
     (feedQuery.data?.currentUser.length ?? 0) +
     (feedQuery.data?.activeFriends.length ?? 0)
   const friendRequestCount = friendsQuery.data?.incomingRequests.length ?? 0
-
-  // preload current location, so that when we navigate to the checkin screen,
-  // we already have the current location loaded!
-  useLocation()
 
   return (
     <NativeTabs

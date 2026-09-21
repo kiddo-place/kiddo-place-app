@@ -62,6 +62,45 @@ describe("map initialization", () => {
       /"centerCoordinate":\[7,51\]/,
     )
   })
+
+  test("waits for the current location before mounting the map", async () => {
+    let resolveLocation: (location: Location.LocationObject) => void
+    const locationPromise = new Promise<Location.LocationObject>((resolve) => {
+      resolveLocation = resolve
+    })
+    jest
+      .mocked(Location.getCurrentPositionAsync)
+      .mockReturnValueOnce(locationPromise)
+
+    await render(<CheckInMap />)
+    expect(screen.queryByTestId("map-view")).not.toBeOnTheScreen()
+
+    resolveLocation!({
+      coords: { latitude: 51, longitude: 7 },
+      timestamp: new Date().getTime(),
+    } as Location.LocationObject)
+
+    expect(await screen.findByTestId("map-camera")).toHaveTextContent(
+      /"centerCoordinate":\[7,51\]/,
+    )
+  })
+
+  test("uses live location updates when recentering", async () => {
+    const user = userEvent.setup()
+    await render(<CheckInMap />)
+    await screen.findByTestId("map-camera")
+
+    await user.press(screen.getByTestId("map-user-location-update"))
+    await user.press(
+      screen.getByRole("button", {
+        name: "check_in.current_location_action",
+      }),
+    )
+
+    expect(screen.getByTestId("map-camera")).toHaveTextContent(
+      /"coordinates":\[8,52\]/,
+    )
+  })
 })
 
 describe("selecting a place", () => {

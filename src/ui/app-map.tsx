@@ -1,5 +1,5 @@
 import Mapbox from "@rnmapbox/maps"
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ActivityIndicator, Platform, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -88,6 +88,11 @@ export function AppMap({
     loadOnFocus: needsCurrentLocation,
   })
   const currentLocation = locationQuery.data?.location
+  const [liveLocation, setLiveLocation] = useState<Coords | null>(null)
+  const currentLocationCoords = liveLocation ?? currentLocation?.coords
+  const waitingForInitialLocation =
+    needsCurrentLocation && locationQuery.isPending
+  const mapReady = mapboxTokenQuery.isSuccess && !waitingForInitialLocation
 
   const mapRef = useRef<Mapbox.MapView>(null)
   const cameraRef = useRef<Mapbox.Camera>(null)
@@ -136,14 +141,14 @@ export function AppMap({
   }
 
   function handleCurrentLocationPress() {
-    if (!currentLocation) return
+    if (!currentLocationCoords) return
 
     if (onCurrentLocationPress) {
       onCurrentLocationPress({
-        latitude: currentLocation.coords.latitude,
-        longitude: currentLocation.coords.longitude,
+        latitude: currentLocationCoords.latitude,
+        longitude: currentLocationCoords.longitude,
       })
-      centerMapAt(currentLocation.coords)
+      centerMapAt(currentLocationCoords)
     }
   }
 
@@ -195,7 +200,7 @@ export function AppMap({
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.mapLoading }}>
-      {mapboxTokenQuery.isSuccess && (
+      {mapReady && (
         <>
           <Mapbox.MapView
             ref={mapRef}
@@ -234,6 +239,13 @@ export function AppMap({
               locationQuery.data?.permissionGranted === true && (
                 <Mapbox.UserLocation
                   visible
+                  minDisplacement={5}
+                  onUpdate={(location) => {
+                    setLiveLocation({
+                      latitude: location.coords.latitude,
+                      longitude: location.coords.longitude,
+                    })
+                  }}
                   onPress={handleCurrentLocationPress}
                 />
               )}
@@ -299,14 +311,14 @@ export function AppMap({
               </Mapbox.ShapeSource>
             )}
           </Mapbox.MapView>
-          {currentLocation &&
+          {currentLocationCoords &&
             renderCenterCurrentPosition?.({
-              center: () => handleCenterLocation(currentLocation.coords),
+              center: () => handleCenterLocation(currentLocationCoords),
             })}
         </>
       )}
 
-      {mapboxTokenQuery.isLoading && (
+      {(mapboxTokenQuery.isLoading || waitingForInitialLocation) && (
         <View
           style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
         >

@@ -3,7 +3,6 @@ import { useIsFocused } from "expo-router"
 
 import { api } from "@/lib/api"
 import { ApiPlace } from "@/lib/models"
-import { useDebouncedValue } from "@/lib/useDebounceValue"
 
 export type PlacesViewport = {
   center: { latitude: number; longitude: number }
@@ -21,11 +20,10 @@ const placesQueryOptions = (viewport?: PlacesViewport | null) =>
 
 export function usePlaces(viewport?: PlacesViewport | null) {
   const isFocused = useIsFocused()
-  const debouncedViewport = useDebouncedValue(viewport, 350)
 
   return useQuery({
-    ...placesQueryOptions(debouncedViewport),
-    enabled: !!debouncedViewport,
+    ...placesQueryOptions(viewport),
+    enabled: !!viewport,
     subscribed: isFocused,
   })
 }

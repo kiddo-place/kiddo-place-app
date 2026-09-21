@@ -58,7 +58,7 @@ const Camera = ({
 
   const settings = {
     ...defaultSettings,
-    coordinates: defaultSettings?.centerCoordinate ?? coordinates,
+    coordinates: coordinates ?? defaultSettings?.centerCoordinate,
   }
 
   useImperativeHandle(ref, () => {
@@ -78,15 +78,28 @@ const Camera = ({
 }
 const UserLocation = ({
   onPress,
+  onUpdate,
 }: {
   onPress?: React.ComponentProps<typeof RNMapbox.UserLocation>["onPress"]
+  onUpdate?: React.ComponentProps<typeof RNMapbox.UserLocation>["onUpdate"]
 }) => {
   return (
-    <Pressable
-      accessibilityRole="button"
-      testID="map-user-location"
-      onPress={() => onPress?.()}
-    />
+    <>
+      <Pressable
+        accessibilityRole="button"
+        testID="map-user-location"
+        onPress={() => onPress?.()}
+      />
+      <Pressable
+        testID="map-user-location-update"
+        onPress={() =>
+          onUpdate?.({
+            coords: { latitude: 52, longitude: 8 },
+            timestamp: new Date().getTime(),
+          } as any)
+        }
+      />
+    </>
   )
 }
 const ShapeSource = ({
