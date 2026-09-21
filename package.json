@@ -8,10 +8,6 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "emulators": "pnpm functions:build && firebase --project kiddoplace-53c0c emulators:start --import=./emulator-data --export-on-exit=./emulator-data",
-    "import:places": "node functions/scripts/import-places.mjs",
-    "seed:emulators": "node scripts/seed-emulator.mjs",
-    "functions:build": "pnpm --filter kiddo-place-functions build",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
@@ -23,9 +19,7 @@
     "deploy:app:ota": "APP_VARIANT=production eas update",
     "deploy:app:build": "APP_VARIANT=production eas build",
     "deploy:app:build-local": "APP_VARIANT=production eas build --local",
-    "deploy:app:submit": "APP_VARIANT=production eas submit",
-    "deploy:functions": "pnpm --dir functions deploy",
-    "deploy:firestore": "firebase deploy --project kiddoplace-53c0c --only firestore"
+    "deploy:app:submit": "APP_VARIANT=production eas submit"
   },
   "dependencies": {
     "@expo-google-fonts/fredoka": "^0.4.1",
@@ -87,7 +81,6 @@
     "@types/react": "~19.2.2",
     "eslint-config-expo": "^57.0.1",
     "expo-dev-client": "^57.0.10",
-    "firebase-tools": "^15.25.1",
     "fishery": "^2.4.0",
     "i18next-cli": "^1.73.2",
     "jest": "~29.7.0",

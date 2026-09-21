@@ -15,7 +15,7 @@ respective directory.
 
 ### `google-services.json`
 
-Firebase SDK file for Android, used so the app can authenticate to firebase.
+Firebase SDK file for Android, used so the app can authenticate to firebase (e.g. for notifications and Login with Google).
 
 Download it:
 
@@ -28,7 +28,7 @@ Download it:
 
 ### `GoogleService-Info.plist`
 
-Firebase SDK file for iOS, used so the app can authenticate to firebase.
+Firebase SDK file for iOS, used so the app can authenticate to firebase (e.g. for notifications and Login with Google).
 
 Download it:
 
@@ -38,4 +38,3 @@ Download it:
 4. Scroll down to "My Apps"
 5. Click on the iOS app for the release variant
 6. Click the button to download the `GoogleService-Info.plist` file for this release variant
-
