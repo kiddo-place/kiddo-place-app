@@ -2,10 +2,9 @@ import { NativeTabs } from "expo-router/unstable-native-tabs"
 import { useTranslation } from "react-i18next"
 import { Platform } from "react-native"
 
-import { useFeed } from "@/data/feed"
+import { useFeed } from "@/data/activities"
 import { useFriends } from "@/data/friends"
 import { useLocation } from "@/data/location"
-import { useCheckInReminder } from "@/hooks/use-check-in-reminder"
 import { colors } from "@/ui/theme"
 
 export default function TabsLayout() {
@@ -14,15 +13,13 @@ export default function TabsLayout() {
   const feedQuery = useFeed()
   const friendsQuery = useFriends()
   const activeCheckinCount =
-    (feedQuery.data?.currentUserCheckin ? 1 : 0) +
-    (feedQuery.data?.activeFriendCheckins.length ?? 0)
-  const friendRequestCount = friendsQuery.data?.friendRequests.length ?? 0
+    (feedQuery.data?.currentUser.length ?? 0) +
+    (feedQuery.data?.activeFriends.length ?? 0)
+  const friendRequestCount = friendsQuery.data?.incomingRequests.length ?? 0
 
   // preload current location, so that when we navigate to the checkin screen,
   // we already have the current location loaded!
   useLocation()
-
-  useCheckInReminder(feedQuery.data?.currentUserCheckin, feedQuery.isSuccess)
 
   return (
     <NativeTabs

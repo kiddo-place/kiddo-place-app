@@ -1,15 +1,22 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 import * as Location from "expo-location"
 import { useIsFocused } from "expo-router"
-import { useEffect, useState } from "react"
 
 const locationQueryOptions = () =>
   queryOptions({
     queryKey: ["location", "current"],
-    queryFn: () =>
-      Location.getCurrentPositionAsync({
+    queryFn: async () => {
+      const granted = await requestLocationPermission()
+      if (!granted) {
+        return { permissionGranted: false, location: null } as const
+      }
+
+      const location = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.Balanced,
-      }),
+      })
+
+      return { location, permissionGranted: true } as const
+    },
     staleTime: Infinity,
   })
 
@@ -26,30 +33,12 @@ export function useLocation(opts: UseLocationOptions = {}) {
   const shouldLoadLocation = Boolean(
     queryOpts.enabled || (loadOnFocus && isFocused),
   )
-  const [permissionGranted, setPermissionGranted] = useState<boolean | null>(
-    null,
-  )
 
-  useEffect(() => {
-    if (!shouldLoadLocation) return
-
-    let cancelled = false
-    void requestLocationPermission().then((granted) => {
-      if (!cancelled) setPermissionGranted(granted)
-    })
-
-    return () => {
-      cancelled = true
-    }
-  }, [shouldLoadLocation])
-
-  const query = useQuery({
+  return useQuery({
     ...locationQueryOptions(),
     ...queryOpts,
-    enabled: shouldLoadLocation && permissionGranted === true,
+    enabled: shouldLoadLocation,
   })
-
-  return { ...query, permissionGranted }
 }
 
 type ReverseGeocodeCoordinates = Pick<

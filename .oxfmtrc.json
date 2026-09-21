@@ -1,6 +1,12 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["android/app/build", "dist/*", "data/**", "*.md"],
+  "ignorePatterns": [
+    "android/app/build",
+    "dist/*",
+    "data/**",
+    "*.md",
+    "**/i18n/locales/*.ts"
+  ],
   "printWidth": 80,
   "semi": false,
   "sortImports": true

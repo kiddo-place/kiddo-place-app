@@ -2,8 +2,8 @@ import { useMutation } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
-import { firebaseAuth } from "@/lib/firebase"
-import { unregisterCurrentDeviceToken } from "@/lib/push-notifications"
+import { logoutSession } from "@/data/session"
+import { unregisterCurrentDeviceInstallation } from "@/lib/push-notifications"
 
 import { AppButton } from "../app-button"
 import { AuthBrand } from "../auth/auth-brand"
@@ -15,11 +15,11 @@ export function OnboardingHeader({ step }: { step: number }) {
   const abortSignUp = useMutation({
     mutationFn: async () => {
       try {
-        await unregisterCurrentDeviceToken()
+        await unregisterCurrentDeviceInstallation()
       } catch {
         // Signing out should still work if token cleanup is unavailable.
       } finally {
-        await firebaseAuth.signOut()
+        await logoutSession()
       }
     },
   })

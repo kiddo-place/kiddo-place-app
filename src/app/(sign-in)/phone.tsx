@@ -1,12 +1,12 @@
-import type { ConfirmationResult } from "@react-native-firebase/auth"
-import { signInWithPhoneNumber } from "@react-native-firebase/auth"
 import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
-import { formatAuthError, firebaseAuth } from "@/lib/auth"
+import { requestPhoneCode, verifyPhoneCode } from "@/data/login"
+import { useSession } from "@/data/session"
+import { formatAuthError } from "@/lib/auth"
 import { getStorageItem, setStorageItem } from "@/lib/storage"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
@@ -25,6 +25,7 @@ const SMS_COOLDOWN_STORAGE_KEY = "auth.smsCooldownStartedAt"
 export default function PhoneSignIn() {
   const { t } = useTranslation()
   const router = useRouter()
+  const sessionQuery = useSession()
   const [step, setStep] = useState<PhoneStep>("phone")
   const [phone, setPhone] = useState("")
   const [code, setCode] = useState("")
@@ -32,9 +33,7 @@ export default function PhoneSignIn() {
   const [cooldownUntil, setCooldownUntil] = useState(0)
   const [now, setNow] = useState(() => Date.now())
   const cooldownUntilRef = useRef<number | null>(null)
-  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(
-    null,
-  )
+  const [confirmation, setConfirmation] = useState<string | null>(null)
 
   useEffect(() => {
     let isMounted = true
@@ -118,18 +117,19 @@ export default function PhoneSignIn() {
       setNow(currentTime)
       await setStorageItem(SMS_COOLDOWN_STORAGE_KEY, String(currentTime))
 
-      return signInWithPhoneNumber(firebaseAuth, normalizedPhone)
+      return requestPhoneCode(normalizedPhone)
     },
-    onSuccess: (nextConfirmation) => {
-      setConfirmation(nextConfirmation)
+    onSuccess: (nextVerification) => {
+      setConfirmation(nextVerification.id)
       setCode("")
       setStep("code")
     },
-    onError: (requestError) =>
+    onError: (requestError) => {
       Alert.alert(
         t("errors.auth_code_request_failed"),
         formatAuthError(requestError),
-      ),
+      )
+    },
   })
 
   const verifyCode = useMutation({
@@ -137,7 +137,11 @@ export default function PhoneSignIn() {
       if (!confirmation) {
         throw new Error(t("auth.session_expired"))
       }
-      return confirmation.confirm(code.trim())
+      return verifyPhoneCode(confirmation, code.trim())
+    },
+    onSuccess: async () => {
+      await sessionQuery.refetch()
+      router.navigate("/")
     },
     onError: (verifyError) =>
       Alert.alert(
@@ -240,6 +244,7 @@ function PhoneNumberStep({
           keyboardType="phone-pad"
           autoComplete="tel"
           autoCorrect={false}
+          accessibilityLabel={t("auth.phone_number_label")}
           style={styles.input}
         />
         <AppText style={styles.hint}>{t("auth.country_code_hint")}</AppText>
@@ -329,6 +334,7 @@ function VerificationCodeStep({
           placeholderTextColor="#52627D"
           keyboardType="number-pad"
           autoComplete="one-time-code"
+          accessibilityLabel={t("auth.verification_code_label")}
           autoFocus
           maxLength={6}
           style={styles.codeInput}

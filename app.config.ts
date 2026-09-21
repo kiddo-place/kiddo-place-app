@@ -19,17 +19,10 @@ const names: Record<Variant, string> = {
 }
 const name = names[variant]
 
-const firestoreDatabaseIds: Record<Variant, string> = {
-  production: "kiddo-place-prod",
-  preview: "kiddo-place-prod",
-  development: "",
-}
-const firestoreDatabaseId = firestoreDatabaseIds[variant]
-
 export default (): ExpoConfig => ({
   name,
   slug: "kiddoplace",
-  version: "1.0.0",
+  version: "1.1.0",
   orientation: "portrait",
   icon: "./assets/images/icon.png",
   scheme: "kiddoplace",
@@ -64,9 +57,16 @@ export default (): ExpoConfig => ({
     softwareKeyboardLayoutMode: "pan",
   },
   plugins: [
-    "@react-native-firebase/app",
-    "@react-native-firebase/auth",
-    "@react-native-firebase/messaging",
+    [
+      "@react-native-firebase/app",
+      {
+        ios: {
+          disableSPM: true,
+        },
+      },
+    ],
+    "./plugins/with-fcm-installation-id",
+    "expo-secure-store",
     [
       "expo-notifications",
       {
@@ -115,20 +115,16 @@ export default (): ExpoConfig => ({
     [
       "expo-build-properties",
       {
+        android: {
+          usesCleartextTraffic: variant === "development",
+        },
         ios: {
           useFrameworks: "static",
-          forceStaticLinking: [
-            "RNFBApp",
-            "RNFBAuth",
-            "RNFBFirestore",
-            "RNFBMessaging",
-            "RNFBFunctions",
-          ],
+          forceStaticLinking: ["RNFBApp", "RNFBInstallations"],
         },
       },
     ],
     "@rnmapbox/maps",
-    "./plugins/with-rnfirebase-static",
   ],
   experiments: {
     typedRoutes: true,
@@ -146,14 +142,8 @@ export default (): ExpoConfig => ({
     eas: {
       projectId: "9fb796ca-ddfa-47a0-8ae5-eaa410071935",
     },
-    firestoreDatabaseId,
-
-    // Client ID for Google Login. This is a public value, inlined for simplicity.
-    // Where is this value from?
-    // https://console.firebase.google.com/u/0/project/kiddoplace-53c0c/authentication/providers
-    // then click on Google, Web SDK configuration
-    firebaseGoogleWebClientId:
-      "333479490317-irh22b8o63cqdd53f50uhebv1fb7rrl4.apps.googleusercontent.com",
+    googleWebClientId:
+      "333479490317-5tvo870sdl7l7m7h1ogjj3m4id7lddod.apps.googleusercontent.com",
   },
   owner: "synpro",
 })

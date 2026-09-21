@@ -7,8 +7,8 @@ import { useTranslation } from "react-i18next"
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { sendFriendRequest } from "@/data/friendRequests"
 import { formatAuthError } from "@/lib/auth"
-import { sendFriendRequest } from "@/lib/data"
 import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { AppText } from "@/ui/app-text"
 import { FriendCodeForm } from "@/ui/friends/friend-code-form"
@@ -32,7 +32,7 @@ export default function AddFriend() {
           {
             text: t("common.ok"),
             style: "default",
-            onPress: () => router.push("../"),
+            onPress: () => router.back(),
           },
         ],
       )

@@ -6,12 +6,11 @@ import { useTranslation } from "react-i18next"
 import { Alert, RefreshControl, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { useFeed } from "@/data/feed"
+import { endActivity, useFeed } from "@/data/activities"
+import { useSession } from "@/data/session"
 import { useAppUpdate } from "@/hooks/use-app-update"
 import { formatAuthError } from "@/lib/auth"
-import { checkout } from "@/lib/data"
-import type { FeedItem } from "@/lib/types"
-import { useAuth } from "@/providers/auth-provider"
+import { ApiActivity } from "@/lib/models"
 import { FeedEmptyState } from "@/ui/feed/feed-empty-state"
 import { FeedListCard } from "@/ui/feed/feed-list-card"
 import { FeedUpdateBanner } from "@/ui/feed/feed-update-banner"
@@ -26,27 +25,29 @@ type FeedSection = {
   title: string
   color?: "green" | "blue"
   count?: number
-  data: FeedItem[]
+  data: ApiActivity[]
 }
 
 export default function Feed() {
   const { t } = useTranslation()
   const router = useRouter()
-  const { firebaseUser } = useAuth()
+  const sessionQuery = useSession()
   const headerHeight = useHeaderHeight()
   const feedQuery = useFeed()
   const appUpdate = useAppUpdate()
   const insets = useSafeAreaInsets()
 
+  const user = sessionQuery.data?.user
+
   const handleCheckout = useMutation({
-    mutationFn: (checkInId: string) => checkout(checkInId),
+    mutationFn: (activityId: string) => endActivity(activityId),
     onSuccess: () => feedQuery.refetch(),
     onError: (error) => {
       Alert.alert(t("errors.checkout_failed"), formatAuthError(error))
     },
   })
 
-  function confirmCheckout(checkInId: string) {
+  function confirmCheckout(activityId: string) {
     Alert.alert(
       t("feed.checkout_confirmation_title"),
       t("feed.checkout_confirmation_description"),
@@ -58,43 +59,38 @@ export default function Feed() {
         {
           text: t("feed.checkout_action"),
           style: "destructive",
-          onPress: () => handleCheckout.mutate(checkInId),
+          onPress: () => handleCheckout.mutate(activityId),
         },
       ],
     )
   }
 
-  const data = feedQuery.data
-  const hasFeedItems = Boolean(
-    data?.currentUserCheckin ||
-    data?.activeFriendCheckins.length ||
-    data?.pastCheckins.length,
-  )
   const sections = (
     [
-      data?.currentUserCheckin
+      feedQuery.data?.currentUser.length
         ? {
             title: t("feed.current_section_title"),
             color: "blue",
-            data: [data.currentUserCheckin],
+            data: feedQuery.data?.currentUser,
           }
         : undefined,
-      data?.activeFriendCheckins.length
+      feedQuery.data?.activeFriends.length
         ? {
             title: t("feed.friends_nearby_section_title"),
             color: "green",
-            count: data.activeFriendCheckins.length,
-            data: data.activeFriendCheckins,
+            count: feedQuery.data.activeFriends.length,
+            data: feedQuery.data.activeFriends,
           }
         : undefined,
-      data?.pastCheckins.length
+      feedQuery.data?.past.length
         ? {
             title: t("feed.past_section_title"),
-            data: data.pastCheckins,
+            data: feedQuery.data.past,
           }
         : undefined,
     ] as (FeedSection | undefined)[]
   ).filter((section): section is FeedSection => section !== undefined)
+  const hasFeedItems = sections.length > 0
 
   return (
     <View style={styles.screen}>
@@ -102,7 +98,7 @@ export default function Feed() {
         renderContent={() => (
           <FloatingActionButton
             accessibilityLabel={t("check_in.start_action")}
-            onPress={() => router.push("/(app)/check-in")}
+            onPress={() => router.navigate("/(app)/check-in")}
             renderIcon={({ color, size }) => (
               <SymbolView name={icons.location} size={size} tintColor={color} />
             )}
@@ -110,29 +106,30 @@ export default function Feed() {
         )}
       >
         {({ onScroll, SectionList }) => (
-          <SectionList<FeedItem, FeedSection>
+          <SectionList<ApiActivity, FeedSection>
             style={styles.list}
             contentContainerStyle={[
               styles.content,
               { paddingTop: headerHeight, paddingBottom: insets.bottom + 24 },
             ]}
+            testID="feed-list"
             sections={sections}
             onScroll={onScroll}
-            keyExtractor={(item: FeedItem) => item.checkInId}
-            renderItem={({ item }: { item: FeedItem }) => (
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
               <View style={styles.cardContainer}>
                 <FeedListCard
                   item={item}
-                  currentUserId={firebaseUser?.uid}
+                  currentUserId={user?.id}
                   checkoutLoading={
                     handleCheckout.isPending &&
-                    handleCheckout.variables === item.checkInId
+                    handleCheckout.variables === item.id
                   }
-                  onCheckOut={() => confirmCheckout(item.checkInId)}
+                  onCheckOut={() => confirmCheckout(item.id)}
                   onPress={() =>
-                    router.push({
-                      pathname: "/(app)/(tabs)/feed/[checkInId]",
-                      params: { checkInId: item.checkInId },
+                    router.navigate({
+                      pathname: "/(app)/(tabs)/feed/[activityId]",
+                      params: { activityId: item.id },
                     })
                   }
                 />

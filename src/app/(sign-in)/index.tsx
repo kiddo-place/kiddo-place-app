@@ -1,26 +1,12 @@
-import {
-  GoogleAuthProvider,
-  OAuthProvider,
-  signInWithCredential,
-} from "@react-native-firebase/auth"
 import { useMutation } from "@tanstack/react-query"
-import {
-  AppleAuthenticationScope,
-  isAvailableAsync,
-  signInAsync,
-} from "expo-apple-authentication"
-import Constants from "expo-constants"
-import * as Crypto from "expo-crypto"
 import { useRouter } from "expo-router"
 import { useTranslation } from "react-i18next"
 import { Alert, Platform, StyleSheet, View } from "react-native"
-import {
-  GoogleOneTapSignIn,
-  isNoSavedCredentialFoundResponse,
-  isSuccessResponse,
-} from "react-native-nitro-google-signin"
 
-import { formatAuthError, firebaseAuth } from "@/lib/auth"
+import { exchangeIdentityToken } from "@/data/login"
+import { useSession } from "@/data/session"
+import { formatAuthError } from "@/lib/auth"
+import { loginWithApple, loginWithGoogle } from "@/lib/social-login"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
 import { AppleSignInButton } from "@/ui/auth/apple-sign-in-button"
@@ -34,30 +20,24 @@ import { colors } from "@/ui/theme"
 export default function SignIn() {
   const { t } = useTranslation()
   const router = useRouter()
+  const sessionQuery = useSession()
 
   const googleSignIn = useMutation({
     mutationFn: async () => {
-      const webClientId = Constants.expoConfig?.extra
-        ?.firebaseGoogleWebClientId as string | undefined
-      if (!webClientId) {
-        throw new Error("You found a bug! Google Login is misconfigured.")
-      }
-
-      GoogleOneTapSignIn.configure({ webClientId })
-      await GoogleOneTapSignIn.checkPlayServices()
-      let response = await GoogleOneTapSignIn.signIn()
-      if (isNoSavedCredentialFoundResponse(response)) {
-        response = await GoogleOneTapSignIn.createAccount()
-      }
-      if (isNoSavedCredentialFoundResponse(response)) {
-        response = await GoogleOneTapSignIn.presentExplicitSignIn()
-      }
-      if (!isSuccessResponse(response) || !response.data.idToken) {
+      const res = await loginWithGoogle()
+      if (res.error === "cancelled") {
         throw new Error(t("auth.google_sign_in_cancelled"))
       }
 
-      const credential = GoogleAuthProvider.credential(response.data.idToken)
-      await signInWithCredential(firebaseAuth, credential)
+      await exchangeIdentityToken(
+        res.data.idToken,
+        res.data.nonce,
+        res.data.displayName,
+      )
+    },
+    onSuccess: async () => {
+      await sessionQuery.refetch()
+      router.navigate("/")
     },
     onError: (error) => {
       Alert.alert(t("errors.sign_in_failed"), formatAuthError(error))
@@ -66,32 +46,24 @@ export default function SignIn() {
 
   const appleSignIn = useMutation({
     mutationFn: async () => {
-      if (Platform.OS !== "ios" || !(await isAvailableAsync())) {
+      const res = await loginWithApple()
+      if (res.error === "unavailable") {
         throw new Error(t("auth.apple_sign_in_unavailable"))
       }
 
-      const rawNonce = Crypto.randomUUID()
-      const nonce = await Crypto.digestStringAsync(
-        Crypto.CryptoDigestAlgorithm.SHA256,
-        rawNonce,
-      )
-      const credential = await signInAsync({
-        requestedScopes: [
-          AppleAuthenticationScope.FULL_NAME,
-          AppleAuthenticationScope.EMAIL,
-        ],
-        nonce,
-      })
-      if (!credential.identityToken) {
+      if (res.error === "no_token") {
         throw new Error(t("auth.apple_token_missing"))
       }
 
-      const appleCredential = new OAuthProvider("apple.com").credential({
-        idToken: credential.identityToken,
-        rawNonce,
-        fullName: credential.fullName ?? undefined,
-      })
-      await signInWithCredential(firebaseAuth, appleCredential)
+      await exchangeIdentityToken(
+        res.data.idToken,
+        res.data.nonce,
+        res.data.displayName,
+      )
+    },
+    onSuccess: async () => {
+      await sessionQuery.refetch()
+      router.navigate("/")
     },
     onError: (error) => {
       Alert.alert(t("errors.sign_in_failed"), formatAuthError(error))
@@ -133,7 +105,7 @@ export default function SignIn() {
             variant="outline"
             icon={icons.phone}
             disabled={providerBusy}
-            onPress={() => router.push("/(sign-in)/phone")}
+            onPress={() => router.navigate("/(sign-in)/phone")}
           />
         </View>
 

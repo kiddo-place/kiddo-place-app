@@ -79,11 +79,12 @@ export default function CheckInSuccess() {
           </View>
 
           <Pressable
-            onPress={() => router.replace("/(app)/(tabs)/feed")}
+            onPress={() => router.navigate("/(app)/(tabs)/feed")}
             style={({ pressed }) => [
               styles.button,
               pressed && styles.buttonPressed,
             ]}
+            accessibilityLabel={t("check_in.back_to_feed_action")}
           >
             <AppText weight="semibold" style={styles.buttonText}>
               {t("check_in.back_to_feed_action")}

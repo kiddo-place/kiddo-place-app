@@ -1,17 +1,8 @@
-import {
-  collection,
-  endAt,
-  getDocs,
-  orderBy,
-  query,
-  startAt,
-  where,
-} from "@react-native-firebase/firestore"
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
-import { distanceBetween, geohashQueryBounds } from "geofire-common"
+import { useIsFocused } from "expo-router"
 
-import { firebaseFirestore } from "@/lib/firebase"
-import type { Place } from "@/lib/types"
+import { api } from "@/lib/api"
+import { ApiPlace } from "@/lib/models"
 import { useDebouncedValue } from "@/lib/useDebounceValue"
 
 export type PlacesViewport = {
@@ -20,7 +11,7 @@ export type PlacesViewport = {
   longitudeDelta: number
 }
 
-const placesQueryOptions = (viewport?: PlacesViewport) =>
+const placesQueryOptions = (viewport?: PlacesViewport | null) =>
   queryOptions({
     queryKey: ["places", viewport],
     queryFn: () => (viewport ? getPlacesInViewport(viewport) : []),
@@ -28,72 +19,30 @@ const placesQueryOptions = (viewport?: PlacesViewport) =>
     staleTime: 30_000,
   })
 
-export function usePlaces(viewport?: PlacesViewport) {
+export function usePlaces(viewport?: PlacesViewport | null) {
+  const isFocused = useIsFocused()
   const debouncedViewport = useDebouncedValue(viewport, 350)
 
   return useQuery({
     ...placesQueryOptions(debouncedViewport),
     enabled: !!debouncedViewport,
+    subscribed: isFocused,
   })
 }
 
 async function getPlacesInViewport(viewport: PlacesViewport) {
   const radiusMeters = viewportRadiusMeters(viewport)
-  const bounds = geohashQueryBounds(
-    [viewport.center.latitude, viewport.center.longitude],
-    radiusMeters,
-  )
-  const places = collection(firebaseFirestore, "places")
-  const snapshots = await Promise.all(
-    bounds.map(([start, end]) =>
-      getDocs(
-        query(
-          places,
-          where("status", "==", "published"),
-          orderBy("geohash"),
-          startAt(start),
-          endAt(end),
-        ),
-      ),
-    ),
-  )
-  const uniquePlaces = new Map<string, Place>()
+  const response = await api
+    .get("places", {
+      searchParams: {
+        latitude: String(viewport.center.latitude),
+        longitude: String(viewport.center.longitude),
+        radius_meters: String(Math.ceil(radiusMeters)),
+      },
+    })
+    .json<ApiPlace[]>()
 
-  for (const snapshot of snapshots) {
-    for (const document of snapshot.docs) {
-      const data = document.data()
-      if (
-        typeof data.name !== "string" ||
-        typeof data.address !== "string" ||
-        typeof data.latitude !== "number" ||
-        typeof data.longitude !== "number"
-      ) {
-        continue
-      }
-
-      const distanceMeters =
-        distanceBetween(
-          [viewport.center.latitude, viewport.center.longitude],
-          [data.latitude, data.longitude],
-        ) * 1000
-
-      if (distanceMeters <= radiusMeters) {
-        const attribution =
-          typeof data.attribution === "string" ? data.attribution.trim() : ""
-        uniquePlaces.set(document.id, {
-          id: document.id,
-          name: data.name,
-          address: data.address,
-          ...(attribution ? { attribution } : {}),
-          latitude: data.latitude,
-          longitude: data.longitude,
-          distanceMeters: Math.round(distanceMeters),
-        })
-      }
-    }
-  }
-
-  return [...uniquePlaces.values()]
+  return response
 }
 
 function viewportRadiusMeters(viewport: PlacesViewport) {

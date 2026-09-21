@@ -1,8 +1,8 @@
-import { getMessaging, getToken } from "@react-native-firebase/messaging"
+import { getInstallations, getId } from "@react-native-firebase/installations"
 
-import { unregisterDeviceToken } from "./data"
+import { unregisterPushRegistration } from "@/data/push"
 
-export async function unregisterCurrentDeviceToken() {
-  const token = await getToken(getMessaging())
-  await unregisterDeviceToken(token)
+export async function unregisterCurrentDeviceInstallation() {
+  const installationId = await getId(getInstallations())
+  await unregisterPushRegistration(installationId)
 }

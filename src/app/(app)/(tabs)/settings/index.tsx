@@ -15,8 +15,8 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { firebaseAuth } from "@/lib/auth"
-import { unregisterCurrentDeviceToken } from "@/lib/push-notifications"
+import { logoutSession, useSession } from "@/data/session"
+import { unregisterCurrentDeviceInstallation } from "@/lib/push-notifications"
 import { AppText } from "@/ui/app-text"
 import { colors } from "@/ui/theme"
 
@@ -46,14 +46,20 @@ export default function Settings() {
   const router = useRouter()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
+  const sessionQuery = useSession()
   const updateId = Updates.updateId
 
   const signOut = useMutation({
     mutationFn: async () => {
-      await unregisterCurrentDeviceToken().catch(() => {
+      await unregisterCurrentDeviceInstallation().catch((error) => {
+        console.error(error)
         /* intentionally left blank. TODO fix in the future */
       })
-      await firebaseAuth.signOut()
+      await logoutSession()
+    },
+    onSuccess: async () => {
+      await sessionQuery.refetch()
+      router.navigate("/(sign-in)")
     },
   })
 
@@ -68,7 +74,7 @@ export default function Settings() {
             android: "person",
             web: "person",
           },
-          onPress: () => router.push("/(app)/(tabs)/settings/profile"),
+          onPress: () => router.navigate("/(app)/(tabs)/settings/profile"),
           chevron: true,
         },
         {
@@ -78,7 +84,7 @@ export default function Settings() {
             android: "language",
             web: "language",
           },
-          onPress: () => router.push("/(app)/(tabs)/settings/language"),
+          onPress: () => router.navigate("/(app)/(tabs)/settings/language"),
           chevron: true,
         },
         {
@@ -88,7 +94,7 @@ export default function Settings() {
             android: "verified_user",
             web: "verified_user",
           },
-          onPress: () => router.push("/(app)/(tabs)/settings/account"),
+          onPress: () => router.navigate("/(app)/(tabs)/settings/account"),
           chevron: true,
         },
         {
@@ -141,7 +147,7 @@ export default function Settings() {
               {
                 label: t("settings.debug"),
                 icon: debugIcon,
-                onPress: () => router.push("/(app)/(tabs)/settings/debug"),
+                onPress: () => router.navigate("/(app)/(tabs)/settings/debug"),
                 chevron: true,
               },
             ],

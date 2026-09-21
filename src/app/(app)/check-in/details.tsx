@@ -1,21 +1,17 @@
 import { useMutation } from "@tanstack/react-query"
-import type * as Location from "expo-location"
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { SymbolView } from "expo-symbols"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { createActivity, useFeed } from "@/data/activities"
+import { useSession } from "@/data/session"
+import { formatAddress } from "@/lib/address"
 import { formatAuthError } from "@/lib/auth"
-import { createCheckIn } from "@/lib/data"
-import type {
-  CheckInLocation,
-  CheckInLocationDraft,
-  CheckInPlaceDraft,
-} from "@/lib/types"
-import { useAuth } from "@/providers/auth-provider"
+import { ApiNewPlace, ApiPlace } from "@/lib/models"
 import { AppButton } from "@/ui/app-button"
 import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { AppText } from "@/ui/app-text"
@@ -41,49 +37,54 @@ export default function CheckInDetails() {
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
   const params = useLocalSearchParams<{
-    location?: string | string[]
-    place?: string | string[]
+    newPlace?: string
+    place?: string
   }>()
-  const { profile } = useAuth()
+  const feedQuery = useFeed()
+
+  const newPlace = useMemo(() => {
+    if (!params.newPlace) return null
+    return JSON.parse(params.newPlace) as ApiNewPlace
+  }, [params.newPlace])
+
+  const place = useMemo(() => {
+    if (!params.place) return null
+    return JSON.parse(params.place) as ApiPlace
+  }, [params.place])
+
+  const sessionQuery = useSession()
+  const user = sessionQuery.data?.user
   const [selectedChildren, setSelectedChildren] = useState<string[]>(
-    profile?.children || [],
+    user?.profile?.kids || [],
   )
   const [note, setNote] = useState("")
-  const locationDraft = parseCheckInLocationDraft(firstParam(params.location))
-  const place = parsePlace(firstParam(params.place))
 
   useEffect(() => {
-    if (locationDraft && place) return
-    router.replace("/(app)/check-in")
-  }, [locationDraft, place, router])
+    if (!newPlace && !place) {
+      router.navigate("/(app)/check-in")
+    }
+  }, [place, newPlace, router])
 
   const handleSubmit = useMutation({
-    mutationFn: (input: {
-      location: CheckInLocation
-      children: string[]
-      note: string
-    }) => createCheckIn(input),
+    mutationFn: (input: { kids: string[]; note: string }) => {
+      return createActivity({
+        kids: input.kids,
+        note: input.note,
+        placeId: place?.id ?? undefined,
+        newPlace: newPlace ?? undefined,
+      })
+    },
     onSuccess: () => {
-      router.replace("/(app)/check-in/success")
+      feedQuery.refetch()
+      router.navigate("/(app)/check-in/success")
     },
     onError: (error) => {
       Alert.alert(t("errors.check_in_failed"), formatAuthError(error))
     },
   })
 
-  if (!locationDraft || !place) return null
-
-  const placeAddress = formatPlaceAddress(place.address)
-  const location: CheckInLocation =
-    locationDraft.kind === "existing"
-      ? locationDraft
-      : {
-          kind: "new",
-          name: locationDraft.name,
-          address: formatAddress(locationDraft.address),
-          latitude: locationDraft.latitude,
-          longitude: locationDraft.longitude,
-        }
+  const selectedPlace = place || newPlace
+  if (!selectedPlace) return null
 
   function handlePressChild(child: string) {
     setSelectedChildren((current) =>
@@ -146,18 +147,13 @@ export default function CheckInDetails() {
             </View>
             <View style={styles.placeCopy}>
               <AppText weight="semibold" style={styles.placeName}>
-                {place.name}
+                {selectedPlace.name}
               </AppText>
               <AppText style={styles.placeAddress}>
-                {placeAddress || t("check_in.address_unavailable")}
+                {selectedPlace.address
+                  ? formatAddress(selectedPlace.address)
+                  : t("check_in.address_unavailable")}
               </AppText>
-              {!!place.attribution?.trim() && (
-                <AppText style={styles.attribution}>
-                  {t("check_in.place_attribution", {
-                    attribution: place.attribution,
-                  })}
-                </AppText>
-              )}
             </View>
           </View>
         </View>
@@ -168,14 +164,14 @@ export default function CheckInDetails() {
             color="green"
             count={selectedChildren.length}
           />
-          {profile?.children.length ? (
+          {user?.profile?.kids.length ? (
             <View style={styles.cardList}>
-              {profile.children.map((child) => (
+              {user.profile.kids.map((kid, i) => (
                 <CheckInChildOption
-                  key={child}
-                  name={child}
-                  selected={selectedChildren.includes(child)}
-                  onPress={() => handlePressChild(child)}
+                  key={i}
+                  name={kid}
+                  selected={selectedChildren.includes(kid)}
+                  onPress={() => handlePressChild(kid)}
                 />
               ))}
             </View>
@@ -203,13 +199,12 @@ export default function CheckInDetails() {
           title={
             handleSubmit.isPending
               ? t("check_in.submitting")
-              : t("check_in.submit_action", { place: place.name })
+              : t("check_in.submit_action", { place: selectedPlace.name })
           }
           loading={handleSubmit.isPending}
           onPress={() =>
             handleSubmit.mutate({
-              location,
-              children: selectedChildren,
+              kids: selectedChildren,
               note,
             })
           }
@@ -217,103 +212,6 @@ export default function CheckInDetails() {
         />
       </ScrollView>
     </AppKeyboardAvoidingView>
-  )
-}
-
-function firstParam(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value
-}
-
-function parseCheckInLocationDraft(
-  value?: string,
-): CheckInLocationDraft | null {
-  if (!value) return null
-
-  try {
-    const parsed = JSON.parse(value) as Record<string, unknown>
-    if (parsed.kind === "existing" && typeof parsed.placeId === "string") {
-      return { kind: "existing", placeId: parsed.placeId }
-    }
-    if (
-      parsed.kind === "new" &&
-      typeof parsed.name === "string" &&
-      (parsed.address === null || isGeocodedAddress(parsed.address)) &&
-      typeof parsed.latitude === "number" &&
-      typeof parsed.longitude === "number"
-    ) {
-      return {
-        kind: "new",
-        name: parsed.name,
-        address: parsed.address,
-        latitude: parsed.latitude,
-        longitude: parsed.longitude,
-      }
-    }
-  } catch {
-    return null
-  }
-
-  return null
-}
-
-function parsePlace(value?: string): CheckInPlaceDraft | null {
-  if (!value) return null
-
-  try {
-    const parsed = JSON.parse(value) as Record<string, unknown>
-    if (
-      typeof parsed.id === "string" &&
-      typeof parsed.name === "string" &&
-      (typeof parsed.address === "string" ||
-        parsed.address === null ||
-        isGeocodedAddress(parsed.address)) &&
-      typeof parsed.latitude === "number" &&
-      typeof parsed.longitude === "number"
-    ) {
-      return {
-        id: parsed.id,
-        name: parsed.name,
-        address: parsed.address,
-        latitude: parsed.latitude,
-        longitude: parsed.longitude,
-        ...(typeof parsed.attribution === "string"
-          ? { attribution: parsed.attribution }
-          : {}),
-      }
-    }
-  } catch {
-    return null
-  }
-
-  return null
-}
-
-function isGeocodedAddress(
-  value: unknown,
-): value is Location.LocationGeocodedAddress {
-  return Boolean(value && typeof value === "object")
-}
-
-function formatPlaceAddress(address: CheckInPlaceDraft["address"]) {
-  return typeof address === "string" ? address : formatAddress(address)
-}
-
-function formatAddress(
-  address: Exclude<CheckInPlaceDraft["address"], string> | undefined,
-) {
-  if (!address) return ""
-
-  const street = [address.streetNumber, address.street]
-    .filter((part): part is string => !!part)
-    .join(" ")
-  const locality = [address.postalCode, address.city]
-    .filter((part): part is string => !!part)
-    .join(" ")
-
-  return (
-    [street, locality].filter((part): part is string => !!part).join(", ") ||
-    address.formattedAddress ||
-    ""
   )
 }
 

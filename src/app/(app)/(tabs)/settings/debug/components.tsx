@@ -132,7 +132,7 @@ export default function DebugComponents() {
         <AppLabel>Friends empty states</AppLabel>
         <View style={{ gap: 10 }}>
           <FriendEmptyState kind="requests" />
-          <FriendEmptyState kind="friends" />
+          <FriendEmptyState kind="friendships" />
         </View>
       </ScrollView>
     </View>

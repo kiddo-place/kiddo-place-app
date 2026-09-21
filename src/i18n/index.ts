@@ -1,5 +1,5 @@
 import { getLocales } from "expo-localization"
-import i18next from "i18next"
+import i18next, { changeLanguage } from "i18next"
 import { initReactI18next } from "react-i18next"
 
 import de from "./locales/de"
@@ -22,15 +22,18 @@ export function changeAppLocale(locale: unknown) {
 }
 
 export function changeAppLanguage(language: AppLanguage) {
-  return i18next.changeLanguage(language)
+  return changeLanguage(language)
 }
 
+// The default export is i18next's configured singleton; the named `use` export
+// is incorrectly identified as a React hook by the hooks linter.
+// oxlint-disable-next-line import/no-named-as-default-member
 void i18next.use(initReactI18next).init({
   fallbackLng: "en",
   lng: getDeviceLocale(),
   resources: {
-    en: { translation: en },
-    de: { translation: de },
+    en: { translation: en.translation },
+    de: { translation: de.translation },
   },
   interpolation: {
     escapeValue: false,

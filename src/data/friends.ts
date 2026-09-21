@@ -1,57 +1,62 @@
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useEffect } from "react"
+import { queryOptions, useQuery } from "@tanstack/react-query"
+import { useIsFocused } from "expo-router"
 
-import {
-  getFriendRequests,
-  getFriends,
-  subscribeToFriendRequests,
-  subscribeToFriends,
-} from "@/lib/data"
-import { useAuth } from "@/providers/auth-provider"
+import { ApiFriendship } from "@/lib/models"
 
-const friendsQueryOptions = (uid?: string) =>
+import { getIncomingFriendRequests } from "./friendRequests"
+import { getFriendships } from "./friendships"
+import { useSession } from "./session"
+
+const friendsQueryOptions = (userId?: string) =>
   queryOptions({
-    queryKey: ["friends", uid ?? "anonymous"],
+    queryKey: ["friends", userId ?? "anonymous"],
     queryFn: async () => {
-      const [friends, friendRequests] = await Promise.all([
-        getFriends(uid || ""),
-        getFriendRequests(uid || ""),
+      if (!userId)
+        return {
+          friendships: [],
+          incomingRequests: [],
+        }
+
+      const [friendships, incomingRequests] = await Promise.all([
+        getFriendships(userId),
+        getIncomingFriendRequests(userId),
       ])
-      return { friends, friendRequests }
+      return { friendships, incomingRequests }
     },
   })
 
 export function useFriends() {
-  const { firebaseUser } = useAuth()
-  const uid = firebaseUser?.uid
-  const queryClient = useQueryClient()
+  const isFocused = useIsFocused()
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
 
-  const query = useQuery({
-    ...friendsQueryOptions(uid),
-    enabled: !!uid,
+  return useQuery({
+    ...friendsQueryOptions(user?.id),
+    enabled: !!user,
+    subscribed: isFocused,
   })
+}
 
-  useEffect(() => {
-    if (!uid) return
+export function getFriend(
+  friendship: ApiFriendship,
+  currentUserId: string | undefined,
+) {
+  // TODO: having this function is kinda ugly. would be neat if "friend" is a calculated
+  // property from the API?
 
-    return subscribeToFriends(uid, (friends) => {
-      queryClient.setQueryData(friendsQueryOptions(uid).queryKey, (prev) => ({
-        friends,
-        friendRequests: prev?.friendRequests || [],
-      }))
-    })
-  }, [uid, queryClient])
+  if (!currentUserId) {
+    throw new Error("User not loaded")
+  }
 
-  useEffect(() => {
-    if (!uid) return
+  if (friendship.recipientId === currentUserId) {
+    return {
+      id: friendship.requesterId,
+      profile: friendship.requesterProfile,
+    }
+  }
 
-    return subscribeToFriendRequests(uid, (friendRequests) => {
-      queryClient.setQueryData(friendsQueryOptions(uid).queryKey, (prev) => ({
-        friends: prev?.friends || [],
-        friendRequests,
-      }))
-    })
-  }, [uid, queryClient])
-
-  return query
+  return {
+    id: friendship.recipientId,
+    profile: friendship.recipientProfile,
+  }
 }

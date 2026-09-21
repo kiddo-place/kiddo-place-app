@@ -4,13 +4,14 @@ import { useState } from "react"
 import { Alert, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { debugCheckInPlaces } from "@/lib/mock-data"
 import { AppButton } from "@/ui/app-button"
 import { AppText } from "@/ui/app-text"
 import { CheckInChildOption } from "@/ui/check-in/child-card"
 import { CheckInSelectedPlace } from "@/ui/check-in/selected-place"
 import { SectionHeader } from "@/ui/section-header"
 import { colors } from "@/ui/theme"
+
+import { debugCheckInPlaces } from "./data"
 
 const debugChildren = ["Mia", "Leo", "Nora"]
 

@@ -5,8 +5,8 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Alert, StyleSheet, View } from "react-native"
 
+import { validateFriendCode } from "@/data/friendRequests"
 import { formatAuthError } from "@/lib/auth"
-import { validateFriendCode } from "@/lib/data"
 import { AppText } from "@/ui/app-text"
 import { AuthShell } from "@/ui/auth/auth-shell"
 import { FriendCodeForm } from "@/ui/friends/friend-code-form"
@@ -20,9 +20,17 @@ export default function InviteCode() {
   const [code, setCode] = useState("")
 
   const validateCode = useMutation({
-    mutationFn: (normalizedCode: string) => validateFriendCode(normalizedCode),
+    mutationFn: async (normalizedCode: string) => {
+      const { valid } = await validateFriendCode(normalizedCode)
+
+      if (!valid) {
+        throw new Error(t("errors.invite_code_validation_failed"))
+      }
+
+      return
+    },
     onSuccess: (_, normalizedCode) => {
-      router.push({
+      router.navigate({
         pathname: "/(onboarding)/profile",
         params: { inviteCode: normalizedCode },
       })

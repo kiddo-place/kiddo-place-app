@@ -3,18 +3,19 @@ import { useHeaderHeight } from "expo-router/react-navigation"
 import { Alert, SectionList, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { debugCurrentUserId, debugFeedItems } from "@/lib/mock-data"
-import type { FeedItem } from "@/lib/types"
+import type { ApiActivity } from "@/lib/models"
 import { FeedEmptyState } from "@/ui/feed/feed-empty-state"
 import { FeedListCard } from "@/ui/feed/feed-list-card"
 import { SectionHeader } from "@/ui/section-header"
 import { colors } from "@/ui/theme"
 
+import { debugCurrentUserId, debugFeedItems } from "./data"
+
 type PreviewSection = {
   title: string
   color?: "green" | "blue"
   count?: number
-  data: FeedItem[]
+  data: ApiActivity[]
 }
 
 export default function DebugFeed() {
@@ -24,12 +25,12 @@ export default function DebugFeed() {
   if (!__DEV__) return null
 
   const current = debugFeedItems.filter(
-    (item) => item.ownerId === debugCurrentUserId,
+    (item) => item.authorId === debugCurrentUserId,
   )
   const friends = debugFeedItems.filter(
-    (item) => item.ownerId !== debugCurrentUserId && item.status === "active",
+    (item) => item.authorId !== debugCurrentUserId && item.status === "active",
   )
-  const past = debugFeedItems.filter((item) => item.status === "checkedOut")
+  const past = debugFeedItems.filter((item) => item.status === "ended")
   const sections = (
     [
       current.length
@@ -53,14 +54,14 @@ export default function DebugFeed() {
         options={{ title: "Feed Preview", headerTitle: "Feed Preview" }}
       />
 
-      <SectionList<FeedItem, PreviewSection>
+      <SectionList<ApiActivity, PreviewSection>
         style={styles.list}
         contentContainerStyle={[
           styles.content,
           { paddingTop: headerHeight, paddingBottom: insets.bottom + 24 },
         ]}
         sections={sections}
-        keyExtractor={(item) => item.checkInId}
+        keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.cardContainer}>
             <FeedListCard

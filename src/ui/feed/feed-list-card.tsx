@@ -6,7 +6,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated"
 
-import type { FeedItem } from "@/lib/types"
+import { ApiActivity } from "@/lib/models"
 
 import { colors } from "../theme"
 import { WithChildren } from "../with-children"
@@ -23,7 +23,7 @@ export function FeedListCard({
   checkoutLoading = false,
   onPress,
 }: {
-  item: FeedItem
+  item: ApiActivity
   currentUserId?: string
   onCheckOut?: (checkInId: string) => void
   checkoutLoading?: boolean
@@ -39,15 +39,17 @@ export function FeedListCard({
     <Animated.View
       style={[
         styles.card,
-        item.ownerId === currentUserId && item.status === "active"
+        item.authorId === currentUserId && item.status === "active"
           ? styles.currentCard
           : item.status === "active"
             ? styles.activeCard
             : styles.pastCard,
         animatedStyle,
       ]}
+      testID="feed-card"
     >
       <Pressable
+        accessibilityRole="button"
         onPress={onPress}
         onPressIn={
           onPress
@@ -64,12 +66,12 @@ export function FeedListCard({
         <FeedOwnerInfo item={item} currentUserId={currentUserId} />
         <CheckinDivider />
         <FeedLocation
-          location={item.location}
+          place={item.placeSnapshot}
           active={item.status === "active"}
         />
         <CheckinDivider />
         <WithChildren
-          names={item.children}
+          names={item.kids}
           label={t("feed.children_label")}
           color="green"
         />

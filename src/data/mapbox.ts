@@ -1,24 +1,29 @@
-import { doc, getDoc } from "@react-native-firebase/firestore"
 import Mapbox from "@rnmapbox/maps"
 import { queryOptions, useQuery } from "@tanstack/react-query"
-import { useEffect } from "react"
 
-import { firebaseFirestore } from "@/lib/firebase"
-import { useAuth } from "@/providers/auth-provider"
+import { api } from "@/lib/api"
+import { ApiRemoteConfig } from "@/lib/models"
+
+import { useSession } from "./session"
+
+async function getMapboxToken() {
+  const response = await api
+    .get("remote_config/mapbox-api-token")
+    .json<ApiRemoteConfig>()
+
+  return response
+}
 
 const mapboxTokenQueryOptions = () =>
   queryOptions({
     queryKey: ["app-config", "mapbox"],
     queryFn: async () => {
-      const snapshot = await getDoc(
-        doc(firebaseFirestore, "appConfig", "mapbox"),
-      )
-      const accessToken = snapshot.data()?.accessToken
-      if (typeof accessToken !== "string" || !accessToken.trim()) {
-        throw new Error("Mapbox access token is missing")
-      }
+      const config = await getMapboxToken()
+      // if (typeof config.value !== "string" || !config.value.trim()) {
+      //   throw new Error("Mapbox access token is missing")
+      // }
 
-      const token = accessToken.trim()
+      const token = config.value.token.trim()
       await Mapbox.setAccessToken(token)
       return token
     },
@@ -26,16 +31,13 @@ const mapboxTokenQueryOptions = () =>
   })
 
 export function useMapboxAccessToken() {
-  const { firebaseUser } = useAuth()
+  const sessionQuery = useSession()
+  const user = sessionQuery?.data?.user
+
   const query = useQuery({
     ...mapboxTokenQueryOptions(),
-    enabled: !!firebaseUser,
+    enabled: !!user,
   })
-
-  useEffect(() => {
-    if (!query.data) return
-    void Mapbox.setAccessToken(query.data)
-  }, [query.data])
 
   return query
 }

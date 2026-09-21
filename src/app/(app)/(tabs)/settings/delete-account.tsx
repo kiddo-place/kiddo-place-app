@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { useState } from "react"
@@ -6,8 +6,9 @@ import { useTranslation } from "react-i18next"
 import { Alert, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { formatAuthError, firebaseAuth } from "@/lib/auth"
-import { deleteAccount } from "@/lib/data"
+import { useSession } from "@/data/session"
+import { deleteUser } from "@/data/user"
+import { clearCredentials, formatAuthError } from "@/lib/auth"
 import { AppButton } from "@/ui/app-button"
 import { AppKeyboardAvoidingView } from "@/ui/app-keyboard-avoiding-view"
 import { AppText } from "@/ui/app-text"
@@ -19,23 +20,34 @@ export default function DeleteAccount() {
   const router = useRouter()
   const headerHeight = useHeaderHeight()
   const insets = useSafeAreaInsets()
+  const queryClient = useQueryClient()
+
+  const sessionQuery = useSession()
   const [confirmation, setConfirmation] = useState("")
 
   const handleDeleteAccount = useMutation({
-    mutationFn: () => deleteAccount({ confirmation: confirmation.trim() }),
+    mutationFn: async (confirmationInput: string) => {
+      if (!isValidConfirmation(confirmationInput)) {
+        throw new Error("Wrong confirmation code")
+      }
+
+      await deleteUser()
+    },
     onSuccess: async () => {
-      await firebaseAuth.signOut()
+      await clearCredentials()
+      await sessionQuery.refetch()
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== "session",
+      })
+      router.navigate("/(sign-in)")
     },
     onError: (error) => {
       Alert.alert(t("errors.account_delete_failed"), formatAuthError(error))
     },
   })
 
-  const normalizedConfirmation = confirmation.trim().toUpperCase()
   const canDelete =
-    !handleDeleteAccount.isPending &&
-    (normalizedConfirmation === "DELETE" ||
-      normalizedConfirmation === "LÖSCHEN")
+    !handleDeleteAccount.isPending && isValidConfirmation(confirmation)
 
   return (
     <AppKeyboardAvoidingView style={styles.screen}>
@@ -72,6 +84,7 @@ export default function DeleteAccount() {
             value={confirmation}
             onChangeText={setConfirmation}
             placeholder={t("settings.delete_account_confirmation_hint")}
+            accessibilityLabel={t("settings.delete_account_confirmation_label")}
             placeholderTextColor={colors.muted}
             autoCapitalize="characters"
             autoCorrect={false}
@@ -91,13 +104,17 @@ export default function DeleteAccount() {
             variant="danger"
             loading={handleDeleteAccount.isPending}
             disabled={!canDelete}
-            onPress={() => handleDeleteAccount.mutate()}
+            onPress={() => handleDeleteAccount.mutate(confirmation)}
             style={styles.action}
           />
         </View>
       </ScrollView>
     </AppKeyboardAvoidingView>
   )
+}
+
+function isValidConfirmation(code: string) {
+  return ["DELETE", "LÖSCHEN"].includes(code.trim().toUpperCase())
 }
 
 const styles = StyleSheet.create({
