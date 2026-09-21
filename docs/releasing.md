@@ -40,19 +40,3 @@ Uploads the built app bundle to Play Store / App Store. This does not yet submit
 ```sh
 pnpm deploy:app:submit
 ```
-
-### Deploy firebase firestore
-
-Deploys stuff like firestore rules and indexes.
-
-```sh
-pnpm deploy:firestore
-```
-
-### Deploy firebase cloud functions
-
-Deploys cloud functions.
-
-```sh
-pnpm deploy:functions
-```

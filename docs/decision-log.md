@@ -26,10 +26,10 @@ This is also a nice USP of the app, because we can control which places we want 
 
 These are not anymore true:
 
-## Firebase as Backend
+## ~~Firebase as Backend~~
 
-It makes development very fast. Firestore's noSQL denormalized structure is painful and it breaks my small normalized-relational-heart, but it gets the job done. Developing a backend in parallel would just be much slower.
+~~It makes development very fast. Firestore's noSQL denormalized structure is painful and it breaks my small normalized-relational-heart, but it gets the job done. Developing a backend in parallel would just be much slower.~~
 
-But Firebase automatically takes care of auth, tokens, etc.
+~~But Firebase automatically takes care of auth, tokens, etc.~~
 
-I'd eventually love to move this to Phoenix + Ash.
+~~I'd eventually love to move this to Phoenix + Ash.~~

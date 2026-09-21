@@ -8,10 +8,6 @@ config/development/*
 !.gitkeep
 
 *.log
-emulator-data/
-
-# Cloud Functions build dir
-functions/lib/
 
 # Expo
 .expo/
