@@ -1,9 +1,19 @@
 import type { ExpoConfig } from "expo/config"
 
 type Variant = "development" | "preview" | "production"
+const productionApiUrl = "https://api.kiddo.place"
 
 const variant: Variant =
   (process.env.APP_VARIANT as Variant | null) ?? "development"
+
+if (
+  variant === "production" &&
+  process.env.EXPO_PUBLIC_API_URL !== productionApiUrl
+) {
+  throw new Error(
+    `Production builds require EXPO_PUBLIC_API_URL=${productionApiUrl}`,
+  )
+}
 
 const bundleIdentifiers: Record<Variant, string> = {
   production: "place.kiddo.app",

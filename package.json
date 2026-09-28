@@ -16,7 +16,7 @@
     "i18n:sync": "i18next-cli sync",
     "i18n:extract": "i18next-cli extract",
     "i18n:status": "i18next-cli status",
-    "deploy:app:ota": "APP_VARIANT=production eas update",
+    "deploy:app:ota": "APP_VARIANT=production eas update --environment production --channel production",
     "deploy:app:build": "APP_VARIANT=production eas build",
     "deploy:app:build-local": "APP_VARIANT=production eas build --local",
     "deploy:app:submit": "APP_VARIANT=production eas submit"
