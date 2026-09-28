@@ -8,6 +8,7 @@ const variant: Variant =
 
 if (
   variant === "production" &&
+  process.env.EXPO_PUBLIC_API_URL !== undefined &&
   process.env.EXPO_PUBLIC_API_URL !== productionApiUrl
 ) {
   throw new Error(
